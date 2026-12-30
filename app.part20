@@ -30,6 +30,22 @@
     anchor.classList.remove('hidden');
   }
 
+  window.nexoraToggleVideoFullscreen = async function () {
+    const screen = field('nexora-video-link-screen');
+    if (!screen) return;
+    try {
+      if (document.fullscreenElement === screen) {
+        await document.exitFullscreen();
+      } else if (screen.requestFullscreen) {
+        await screen.requestFullscreen();
+      } else {
+        setStatus('Trình duyệt này chưa hỗ trợ chế độ toàn màn hình.', true, 'video');
+      }
+    } catch (error) {
+      setStatus('Không thể mở toàn màn hình. Hãy bấm nút khi trình phát đang hiển thị.', true, 'video');
+    }
+  };
+
   window.nexoraConnectVideoLink = function (which, autoplay) {
     try {
       const data = getForm(which === 'image' ? 'image' : 'video');
@@ -68,6 +84,8 @@
         const embed = new URL(`https://www.youtube.com/embed/${encodeURIComponent(data.videoId)}`);
         embed.searchParams.set('playsinline', '1');
         embed.searchParams.set('rel', '0');
+        embed.searchParams.set('loop', '1');
+        embed.searchParams.set('playlist', data.videoId);
         embed.searchParams.set('start', String(Math.floor(data.start)));
         embed.searchParams.set('end', String(Math.ceil(data.end)));
         embed.searchParams.set('autoplay', autoplay ? '1' : '0');
@@ -76,12 +94,13 @@
         embed.searchParams.set('origin', window.location.origin);
         if (autoplay) embed.searchParams.set('mute', '1');
         frame.src = embed.toString();
-        setStatus(`Đã gửi yêu cầu nhúng YouTube từ ${window.location.origin}. Đoạn được chọn: ${formatSeconds(data.start)} → ${formatSeconds(data.end)}. Nếu vẫn báo lỗi 153, máy chủ website có thể đang chặn HTTP Referer; hãy kiểm tra Referrer-Policy ở máy chủ.`, false, 'video');
+        setStatus(`YouTube đang được yêu cầu phát lặp đoạn ${formatSeconds(data.start)} → ${formatSeconds(data.end)}. Nếu không tự phát, nhấn Play trong khung video; dùng nút Toàn màn hình để phóng lớn.`, false, 'video');
       } else {
         frame.src = 'about:blank';
         frameWrap.classList.add('hidden');
         video.classList.remove('hidden');
         video.pause();
+        video.loop = false;
         video.onerror = () => setStatus('Không mở được URL video trực tiếp. Hãy kiểm tra liên kết công khai và định dạng được trình duyệt hỗ trợ (MP4/WebM).', true, 'video');
         video.onloadedmetadata = () => {
           const duration = Number(video.duration);
@@ -98,11 +117,12 @@
           if (autoplay) video.play().catch(() => setStatus('Trình duyệt chặn tự phát. Hãy bấm nút Play trên trình phát.', false, 'video'));
         };
         video.ontimeupdate = () => {
+          const currentStart = Number(field('nexora-video-link-start')?.value);
           const currentEnd = Number(field('nexora-video-link-end')?.value);
-          if (Number.isFinite(currentEnd) && video.currentTime >= currentEnd) {
-            video.pause();
-            video.ontimeupdate = null;
-            setStatus('Đã phát đến mốc kết thúc đã chọn.', false, 'video');
+          if (!video.paused && Number.isFinite(currentStart) && Number.isFinite(currentEnd) &&
+              currentStart >= 0 && currentEnd > currentStart && video.currentTime >= currentEnd - 0.05) {
+            try { video.currentTime = currentStart; } catch (_) {}
+            video.play().catch(() => setStatus('Video đã tới cuối đoạn. Hãy bấm Play để tiếp tục phát lặp.', false, 'video'));
           }
         };
         video.src = data.url;
