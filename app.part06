@@ -1,0 +1,999 @@
+      <button onclick="closeFileApp()" class="absolute top-4 right-4 z-50 w-8 h-8 rounded-full bg-slate-800 hover:bg-red-500 text-white flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+      <h2 id="file-app-title" class="text-lg font-bold text-violet-300 mb-3 flex items-center gap-2 pr-10"><i class="fa-solid fa-cube"></i> <span>Ứng dụng</span></h2>
+      <div id="file-app-body" class="flex-1 overflow-auto bg-slate-950/50 rounded-xl border border-slate-700 p-4 min-h-[200px]"></div>
+      <div class="mt-3 flex gap-2">
+        <a id="file-app-download" href="#" download class="px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-2"><i class="fa-solid fa-download"></i> Tải về</a>
+        <button onclick="uninstallFileApp()" id="file-app-uninstall-btn" class="px-4 py-2 bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white rounded-xl text-xs font-bold transition flex items-center gap-2"><i class="fa-solid fa-trash"></i> Gỡ ứng dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP 1: PHÒNG THÍ NGHIỆM -->
+  <div id="app-chem" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+    <div class="glass-panel w-full max-w-3xl h-[80vh] rounded-3xl p-6 relative border border-emerald-500/40 shadow-2xl flex flex-col overflow-hidden">
+      <button onclick="toggleApp('app-chem')" class="absolute top-4 right-4 z-50 w-8 h-8 rounded-full bg-slate-800 hover:bg-red-500 text-white flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+      <h2 class="text-xl font-bold text-emerald-400 mb-4 flex items-center gap-2"><i class="fa-solid fa-flask"></i> Lò Phản Ứng Hóa Học</h2>
+      <p class="text-[11px] text-slate-400 mb-3">Nhập <b class="text-emerald-400">số lượng</b> + chọn nguyên tố. Hệ thống ưu tiên nhận diện phản ứng đã có; mọi tổ hợp khác vẫn tạo ra <b class="text-cyan-400">sản phẩm sáng tạo mô phỏng</b>.</p>
+      
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+        <div class="flex gap-2 items-center bg-slate-900/80 border border-slate-700 rounded-xl p-2">
+          <input type="number" id="chem-qty-1" min="1" max="20" value="1" class="w-14 bg-slate-800 border border-slate-600 text-white text-center text-sm rounded-lg py-1.5 font-mono focus:outline-none focus:border-emerald-400" title="Số lượng">
+          <select id="chem-el-1" class="flex-1 bg-slate-900 border-0 text-xs text-white outline-none focus:ring-0"><option value="">Nguyên tố 1</option></select>
+        </div>
+        <div class="flex gap-2 items-center bg-slate-900/80 border border-slate-700 rounded-xl p-2">
+          <input type="number" id="chem-qty-2" min="1" max="20" value="1" class="w-14 bg-slate-800 border border-slate-600 text-white text-center text-sm rounded-lg py-1.5 font-mono focus:outline-none focus:border-emerald-400" title="Số lượng">
+          <select id="chem-el-2" class="flex-1 bg-slate-900 border-0 text-xs text-white outline-none focus:ring-0"><option value="">Nguyên tố 2</option></select>
+        </div>
+        <div class="flex gap-2 items-center bg-slate-900/80 border border-slate-700 rounded-xl p-2">
+          <input type="number" id="chem-qty-3" min="1" max="20" value="1" class="w-14 bg-slate-800 border border-slate-600 text-white text-center text-sm rounded-lg py-1.5 font-mono focus:outline-none focus:border-emerald-400" title="Số lượng">
+          <select id="chem-el-3" class="flex-1 bg-slate-900 border-0 text-xs text-white outline-none focus:ring-0"><option value="">Nguyên tố 3 (Tùy chọn)</option></select>
+        </div>
+      </div>
+      <button onclick="combineElements()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-white font-bold text-sm transition shadow-[0_0_15px_rgba(16,185,129,0.4)]">KẾT HỢP THEO TỈ LỆ</button>
+      
+      <div class="mt-4 flex-1 overflow-auto bg-slate-950/50 rounded-xl border border-slate-700 p-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h3 class="text-xs text-slate-400 font-mono">KHO LƯU TRỮ PHẢN ỨNG (Lưu trên thiết bị):</h3>
+          <button type="button" onclick="clearChemHistory()" class="shrink-0 px-3 py-2 rounded-lg bg-rose-600/20 border border-rose-500/50 text-rose-300 hover:bg-rose-600 hover:text-white text-[11px] font-bold transition">
+            <i class="fa-solid fa-trash-can mr-1"></i> XÓA KHO
+          </button>
+        </div>
+        <ul id="chem-history" class="flex flex-col gap-2"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP 2: TRUNG TÂM TRÒ CHƠI TRÍ TUỆ -->
+  <div id="app-games" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+    <div class="glass-panel w-full max-w-5xl h-[85vh] rounded-3xl p-6 relative border border-amber-500/40 shadow-2xl flex flex-col overflow-hidden">
+      <button onclick="toggleApp('app-games')" class="absolute top-4 right-4 z-50 w-8 h-8 rounded-full bg-slate-800 hover:bg-red-500 text-white flex items-center justify-center transition shadow-lg"><i class="fa-solid fa-xmark"></i></button>
+      <h2 class="text-xl font-bold text-amber-400 mb-4 flex items-center gap-2"><i class="fa-solid fa-chess-knight"></i> Thư viện 20 trò chơi</h2>
+      
+      <!-- Lưới danh sách game -->
+      <div id="games-grid" class="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-4 overflow-auto flex-1 p-2">
+      </div>
+
+      <!-- Khung chơi game trực tiếp -->
+      <div id="active-game-area" class="absolute inset-0 bg-[#070913]/95 backdrop-blur-md z-40 hidden flex-col">
+        <div class="p-4 border-b border-slate-700/50 flex justify-between items-center bg-slate-900/50 shadow-md">
+          <h3 id="active-game-title" class="text-lg font-bold text-amber-400 flex items-center gap-2">Tên Trò Chơi</h3>
+          <button onclick="closeActiveGame()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-xl text-white text-xs font-bold transition flex items-center gap-2"><i class="fa-solid fa-arrow-left"></i> Quay lại Thư viện</button>
+        </div>
+        <div id="active-game-content" class="flex-1 overflow-auto p-3 sm:p-4 flex flex-col items-center justify-start focus:outline-none" tabindex="0">
+          <!-- Logic game sẽ render nội dung vào đây -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP 3: QUẢN LÝ TỆP TIN -->
+  <div id="app-files" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+    <div class="glass-panel w-full max-w-3xl h-[70vh] rounded-3xl p-6 relative border border-blue-500/40 shadow-2xl flex flex-col overflow-hidden">
+      <button onclick="toggleApp('app-files')" class="absolute top-4 right-4 z-50 w-8 h-8 rounded-full bg-slate-800 hover:bg-red-500 text-white flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+      <h2 class="text-xl font-bold text-blue-400 mb-4 flex items-center gap-2"><i class="fa-solid fa-hard-drive"></i> Hệ Thống Tệp & Cài Ứng Dụng</h2>
+      <p class="text-[11px] text-slate-400 mb-3">Tải tệp lên → tự động <b class="text-cyan-400">cài thành ứng dụng</b> trên thanh dock. Từ 4 ứng dụng trở lên sẽ có <b class="text-amber-400">Kho ứng dụng</b>.</p>
+      
+      <div class="flex gap-2 mb-4">
+        <label class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold cursor-pointer transition flex items-center gap-2">
+          <i class="fa-solid fa-puzzle-piece"></i> Cài ứng dụng từ tệp
+          <input type="file" id="file-upload" class="hidden" onchange="handleFileUpload(event)">
+        </label>
+        <button onclick="clearFiles()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition">Gỡ toàn bộ app tệp</button>
+      </div>
+
+      <div class="flex-1 overflow-auto bg-slate-900/60 rounded-xl border border-slate-700 p-2">
+        <div id="file-list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          <!-- Các ứng dụng từ tệp sẽ hiện ở đây -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KHO ỨNG DỤNG: ANTIVIRUS + DUNG LƯỢNG -->
+  <div id="app-antivirus" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/90 backdrop-blur-md hidden">
+    <div class="w-full max-w-6xl h-[94vh] rounded-2xl relative border border-cyan-500/30 bg-[#07111f] shadow-[0_0_50px_rgba(6,182,212,.12)] flex overflow-hidden text-slate-200">
+      <aside class="hidden md:flex w-44 shrink-0 flex-col border-r border-slate-800 bg-[#081526] p-3">
+        <div class="flex items-center gap-2 px-2 py-3 mb-3"><div class="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-400/40 flex items-center justify-center text-cyan-300"><i class="fa-solid fa-shield-halved"></i></div><div><div class="text-xs font-black tracking-wide text-white">PTOS SHIELD</div><div class="text-[9px] text-slate-500">Protect. Detect. Perform.</div></div></div>
+        <div class="text-[9px] uppercase tracking-widest text-slate-500 px-2 mb-2">Bảo vệ</div>
+        <button onclick="scanAllFiles()" class="text-left text-xs rounded-lg px-3 py-2.5 bg-blue-600/20 border border-blue-500/30 text-cyan-200"><i class="fa-solid fa-gauge-high w-5"></i> Dashboard</button>
+        <button onclick="scanAllFiles()" class="text-left text-xs rounded-lg px-3 py-2.5 hover:bg-slate-800 text-slate-300"><i class="fa-solid fa-magnifying-glass w-5"></i> Quét nhanh</button>
+        <button onclick="scanAllFiles()" class="text-left text-xs rounded-lg px-3 py-2.5 hover:bg-slate-800 text-slate-300"><i class="fa-solid fa-user-shield w-5"></i> Quyền riêng tư</button>
+        <button onclick="scanAllFiles()" class="text-left text-xs rounded-lg px-3 py-2.5 hover:bg-slate-800 text-slate-300"><i class="fa-solid fa-bug-slash w-5"></i> Lỗ hổng</button>
+        <button onclick="scanAllFiles()" class="text-left text-xs rounded-lg px-3 py-2.5 hover:bg-slate-800 text-slate-300"><i class="fa-solid fa-virus-slash w-5"></i> Diệt mã độc</button>
+        <div class="mt-auto rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-3"><i class="fa-solid fa-shield-heart text-cyan-300"></i><p class="text-[10px] font-bold text-white mt-2">PTOS Shield</p><p class="text-[9px] text-slate-500">Bảo vệ ứng dụng trong PTOS</p></div>
+      </aside>
+      <main class="flex-1 min-w-0 flex flex-col overflow-hidden">
+        <header class="h-12 shrink-0 border-b border-slate-800 flex items-center justify-between px-4 sm:px-5 bg-[#091727]"><div class="text-xs text-slate-400">PTOS Security Center <span class="text-slate-600">/</span> <b class="text-cyan-300">Dashboard</b></div><div class="flex items-center gap-3"><span class="text-[10px] text-emerald-400"><i class="fa-solid fa-circle text-[6px] mr-1"></i> Giám sát nền đang bật</span><button onclick="toggleApp('app-antivirus')" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-red-500 text-white"><i class="fa-solid fa-xmark"></i></button></div></header>
+        <div class="flex-1 overflow-auto p-3 sm:p-5 space-y-4">
+          <section class="grid grid-cols-1 lg:grid-cols-[1.7fr_1fr] gap-3">
+            <div class="rounded-2xl border border-blue-500/20 bg-gradient-to-br from-[#102b4b] to-[#0a1729] p-4 sm:p-5 relative overflow-hidden"><div class="relative z-10"><div class="text-[10px] text-cyan-300 mb-2">Xin chào!</div><h2 class="text-lg sm:text-xl font-black text-white">Máy tính của bạn đang được<br class="hidden sm:block"> PTOS Shield bảo vệ</h2><p class="text-[10px] text-slate-400 mt-2">Quét nội dung mã trước khi cài, chặn mẫu nguy hiểm và giám sát ứng dụng đã thêm. Premium tăng cường quét sâu và tần suất giám sát.</p><div class="flex flex-wrap gap-2 mt-4"><span class="text-[9px] rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 px-3 py-1"><i class="fa-solid fa-shield-check mr-1"></i>Quét trước cài đặt: BẬT</span><span class="text-[9px] rounded-full bg-slate-800 border border-slate-700 text-slate-300 px-3 py-1">Tệp đã cài: <b id="av-file-count">0</b></span><span class="text-[9px] rounded-full bg-slate-800 border border-slate-700 text-slate-300 px-3 py-1">Lần quét: <b id="av-last-scan">Chưa có</b></span></div></div><i class="fa-solid fa-shield-halved absolute right-5 top-7 text-7xl sm:text-8xl text-cyan-400/10"></i><i class="fa-solid fa-check absolute right-10 top-12 text-4xl text-cyan-300/30"></i></div>
+            <div class="rounded-2xl border border-slate-800 bg-[#0b1a2b] p-4 flex items-center gap-4"><div class="relative w-24 h-24 shrink-0 rounded-full flex items-center justify-center" style="background:conic-gradient(#22d3ee 0deg,#2563eb 300deg,#1e293b 300deg)"><div class="absolute inset-2 rounded-full bg-[#0b1a2b] flex flex-col items-center justify-center"><strong id="av-health-score" class="text-2xl text-white">100</strong><span class="text-[8px] text-emerald-300">ĐIỂM</span></div></div><div><div class="text-xs font-bold text-white">System Health Score</div><div id="av-health-label" class="text-[10px] text-emerald-300 mt-1">Tốt</div><p class="text-[9px] text-slate-500 mt-2">Điểm dựa trên ứng dụng được quét, đang giám sát và bị chặn.</p></div></div>
+          </section>
+          <section><div class="flex items-center justify-between mb-2"><h3 class="text-xs font-bold text-white">Quick Actions</h3><span class="text-[9px] text-slate-500">Công cụ bảo vệ</span></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2"><button onclick="scanAllFiles()" class="rounded-xl border border-cyan-500/20 bg-[#0c2034] p-3 text-left hover:border-cyan-400/60"><i class="fa-solid fa-magnifying-glass text-cyan-300"></i><b class="block text-[10px] text-white mt-2">Quick Scan</b><span class="text-[9px] text-slate-500">Quét ứng dụng</span></button><button onclick="scanAllFiles()" class="rounded-xl border border-teal-500/20 bg-[#0c2034] p-3 text-left hover:border-teal-400/60"><i class="fa-solid fa-user-shield text-teal-300"></i><b class="block text-[10px] text-white mt-2">Privacy Scan</b><span class="text-[9px] text-slate-500">Kiểm tra quyền riêng tư</span></button><button onclick="scanAllFiles()" class="rounded-xl border border-amber-500/20 bg-[#0c2034] p-3 text-left hover:border-amber-400/60"><i class="fa-solid fa-bug-slash text-amber-300"></i><b class="block text-[10px] text-white mt-2">Vulnerability</b><span class="text-[9px] text-slate-500">Tìm dấu hiệu rủi ro</span></button><button onclick="scanAllFiles()" class="rounded-xl border border-emerald-500/20 bg-[#0c2034] p-3 text-left hover:border-emerald-400/60"><i class="fa-solid fa-shield-virus text-emerald-300"></i><b class="block text-[10px] text-white mt-2">Malware Removal</b><span class="text-[9px] text-slate-500">Quét và cách ly</span></button></div></section>
+          <section class="grid grid-cols-1 lg:grid-cols-2 gap-3"><div class="rounded-xl border border-slate-800 bg-[#0b1a2b] p-3"><div class="flex justify-between items-center mb-3"><h3 class="text-xs font-bold text-white">Scan Overview</h3><span class="text-[9px] text-cyan-300">PTOS Apps</span></div><div class="flex items-center gap-4"><div class="w-20 h-20 rounded-full border-[7px] border-cyan-500/70 border-r-rose-500/70 flex items-center justify-center"><div class="text-center"><b id="av-risk-count" class="text-xl text-white">0</b><div class="text-[8px] text-slate-500">RỦI RO</div></div></div><div class="flex-1 space-y-2 text-[10px]"><div class="flex justify-between"><span class="text-slate-400">Đã quét</span><b id="av-scanned-count" class="text-white">0</b></div><div class="flex justify-between"><span class="text-slate-400">An toàn theo kiểm tra</span><b id="av-safe-count" class="text-emerald-300">0</b></div><div class="flex justify-between"><span class="text-slate-400">Cần xem xét</span><b id="av-warning-count" class="text-rose-300">0</b></div></div></div><div id="antivirus-status" class="mt-3 rounded-lg bg-slate-950/70 border border-slate-800 p-2 text-[10px] text-slate-400">PTOS Shield sẽ tự quét khi có tệp mới và giám sát kho ứng dụng.</div></div>
+          <div class="rounded-xl border border-slate-800 bg-[#0b1a2b] p-3"><div class="flex justify-between items-center mb-2"><h3 class="text-xs font-bold text-white">Recent Activity</h3><button onclick="renderAntivirusResults()" class="text-[9px] text-cyan-300">Làm mới</button></div><div id="antivirus-results" class="max-h-44 overflow-auto space-y-2"><p class="text-[10px] text-slate-500 py-4 text-center">Nhấn Quick Scan để bắt đầu kiểm tra.</p></div></div></section>
+          <div class="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 text-[9px] text-amber-200/80"><i class="fa-solid fa-triangle-exclamation mr-1"></i> PTOS Shield quét tĩnh nội dung văn bản/mã, chặn định dạng thực thi và giám sát thay đổi trong kho PTOS. Vì đây là ứng dụng HTML chạy trong trình duyệt, nó không thể thay thế antivirus của hệ điều hành, không phân tích được mọi tệp nhị phân và không thể cam kết phát hiện 100% mã độc.</div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="app-storage" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#030712]/90 backdrop-blur-md hidden">
+    <div class="w-full max-w-6xl h-[94vh] rounded-2xl border border-slate-700 bg-[#0b1020] shadow-2xl overflow-hidden flex text-slate-200">
+      <aside class="hidden md:flex w-48 shrink-0 bg-[#0d1425] border-r border-slate-800 flex-col p-3">
+        <div class="flex items-center gap-2 px-2 py-3 mb-3"><span class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-white"><i class="fa-solid fa-chart-pie"></i></span><div><b class="text-sm text-white">PTOS Storage</b><div class="text-[9px] text-slate-500">Disk Analyzer</div></div></div>
+        <div class="space-y-1 text-[11px]">
+          <div class="rounded-lg bg-slate-800/90 text-white px-3 py-2 flex items-center gap-2"><i class="fa-solid fa-chart-pie text-cyan-400"></i> Disk Analyzer</div>
+          <div class="px-3 py-2 text-slate-500 flex items-center gap-2"><i class="fa-solid fa-box-archive"></i> Kho ứng dụng</div>
+        </div>
+        <div class="mt-auto text-[10px] text-slate-600 px-2">Giới hạn PTOS: <span id="storage-limit-sidebar">500 MB</span></div>
+      </aside>
+      <main class="min-w-0 flex-1 flex flex-col">
+        <header class="h-12 shrink-0 border-b border-slate-800 flex items-center justify-between px-4 bg-[#0d1425]">
+          <div class="text-xs text-slate-400"><i class="fa-solid fa-hard-drive mr-2 text-cyan-400"></i>Storage Center <span class="text-slate-600">/</span> <b class="text-white">Disk Analyzer</b></div>
+          <button onclick="toggleApp('app-storage')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-600 text-white"><i class="fa-solid fa-xmark"></i></button>
+        </header>
+        <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 space-y-4">
+          <section class="rounded-2xl border border-slate-700 bg-[#171f36] p-4 sm:p-5">
+            <div class="grid grid-cols-1 sm:grid-cols-[minmax(180px,1fr)_minmax(220px,1fr)] gap-4 sm:gap-6 items-center">
+              <div class="flex justify-center">
+                <div id="storage-donut" class="relative w-44 h-44 sm:w-52 sm:h-52 rounded-full flex items-center justify-center" style="background:conic-gradient(#38bdf8 0% 0%,#30394f 0% 100%)">
+                  <div class="w-[62%] h-[62%] rounded-full bg-[#171f36] flex flex-col items-center justify-center shadow-inner">
+                    <strong id="storage-percent" class="text-2xl font-black text-white">0%</strong><span class="text-[10px] text-slate-400">Đã sử dụng</span>
+                  </div>
+                </div>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Disk Usage</div>
+                <div id="storage-used-label" class="text-2xl sm:text-3xl font-black text-white font-mono">0 MB</div>
+                <div class="text-xs text-slate-400 mt-1">trên tổng <b id="storage-limit-main">500 MB</b></div>
+                <div class="h-px bg-slate-700 my-3"></div>
+                <div class="flex justify-between items-center text-xs"><span class="text-emerald-400"><i class="fa-solid fa-circle text-[7px] mr-2"></i>Còn trống</span><b id="storage-free" class="text-white font-mono">500 MB</b></div>
+                <div class="flex justify-between items-center text-[10px] text-slate-500 mt-3"><span><i class="fa-solid fa-cubes mr-1"></i>Ứng dụng đã cài</span><b id="storage-app-count" class="text-slate-300">0 ứng dụng</b></div>
+              </div>
+            </div>
+            <div id="storage-legend" class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 border-t border-slate-700 mt-5 pt-4 text-[10px]"></div>
+          </section>
+          <section class="rounded-2xl border border-slate-700 bg-[#171f36] p-4">
+            <div class="flex justify-between items-center mb-3"><b class="text-xs text-white">Storage Overview</b><span id="storage-limit-overview" class="text-[10px] text-slate-500">500 MB</span></div>
+            <div id="storage-overview-bar" class="h-4 rounded-md overflow-hidden flex bg-slate-800"></div>
+            <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[9px] text-slate-400"><span><i class="fa-solid fa-circle text-cyan-400 mr-1"></i>Đã sử dụng: <b id="storage-overview-used">0 MB</b></span><span><i class="fa-solid fa-circle text-slate-600 mr-1"></i>Còn trống: <b id="storage-overview-free">500 MB</b></span></div>
+          </section>
+          <section>
+            <div class="flex items-center justify-between mb-3"><h3 class="text-xs font-bold text-white">Categories</h3><span class="text-[10px] text-slate-500">Phân loại theo tệp đã cài</span></div>
+            <div id="storage-category-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+          </section>
+          <section class="rounded-2xl border border-slate-700 bg-[#171f36] overflow-hidden">
+            <div class="flex items-center justify-between p-3 border-b border-slate-700"><div><b class="text-xs text-white">Kho lưu trữ ứng dụng</b><p class="text-[9px] text-slate-500 mt-1">Các ứng dụng được thêm từ ứng dụng Tệp</p></div><span id="storage-list-count" class="text-[10px] text-cyan-300">0 mục</span></div>
+            <div id="storage-details" class="p-3 space-y-2 text-xs text-slate-300"></div>
+          </section>
+          <p class="text-[9px] text-amber-300/80"><i class="fa-solid fa-circle-info mr-1"></i>Đây là dung lượng logic dành cho các tệp ứng dụng được lưu trong PTOS. Trình duyệt có thể có giới hạn lưu trữ riêng.</p>
+        </div>
+        <footer class="h-10 shrink-0 border-t border-slate-800 bg-[#0d1425] flex items-center justify-between px-4"><span class="text-[10px] text-slate-400">PTOS Storage <b id="storage-limit-footer" class="text-white">500 MB</b></span><button onclick="refreshStorageApp()" class="rounded-full bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-[10px] text-white"><i class="fa-solid fa-rotate mr-1"></i>Refresh</button></footer>
+      </main>
+    </div>
+  </div>
+
+
+  <!-- APP: THƯ VIỆN ẢNH -->
+  <div id="app-image-switcher" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-md hidden">
+    <div class="glass-panel w-full max-w-5xl h-[88vh] rounded-3xl p-5 sm:p-6 relative border border-fuchsia-500/40 shadow-2xl flex flex-col overflow-hidden">
+      <button onclick="toggleApp('app-image-switcher')" class="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-slate-800 hover:bg-red-500 text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      <div class="flex items-center gap-3 mb-3 pr-10">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-500 to-violet-600 flex items-center justify-center text-white"><i class="fa-solid fa-images"></i></div>
+        <div><h2 class="text-lg font-black text-fuchsia-300">THƯ VIỆN ẢNH</h2><p class="text-[10px] text-slate-400">Thêm ảnh, xem trước và chuyển nhanh giữa các ảnh đã chọn.</p></div>
+      </div>
+      <div class="flex flex-wrap gap-2 mb-3">
+        <label class="cursor-pointer rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 px-4 py-2 text-xs font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-plus"></i> Thêm ảnh
+          <input id="image-switcher-upload" type="file" accept="image/*" multiple class="hidden" onchange="addSwitcherImages(event)">
+        </label>
+        <button onclick="clearSwitcherImages()" class="rounded-xl bg-slate-800 hover:bg-rose-600 px-4 py-2 text-xs font-bold text-slate-200"><i class="fa-solid fa-trash mr-1"></i> Xóa tất cả</button>
+        <span id="image-switcher-count" class="self-center text-[10px] text-slate-400 ml-auto">0 ảnh</span>
+      </div>
+      <div id="image-switcher-drop" class="flex-1 min-h-0 rounded-2xl border border-dashed border-slate-600 bg-slate-950/60 p-3 flex flex-col overflow-hidden">
+        <div id="image-switcher-empty" class="flex-1 flex flex-col items-center justify-center text-center text-slate-500">
+          <i class="fa-regular fa-image text-5xl mb-3 text-fuchsia-400/70"></i>
+          <b class="text-sm text-slate-300">Thả ảnh vào đây hoặc nhấn “Thêm ảnh”</b>
+          <span class="text-[10px] mt-2">Hỗ trợ PNG, JPG, GIF, WEBP và các định dạng ảnh trình duyệt đọc được.</span>
+        </div>
+        <div id="image-switcher-view" class="hidden flex-1 min-h-0 flex flex-col">
+          <div class="flex-1 min-h-0 flex items-center justify-center relative">
+            <img id="image-switcher-main" alt="Ảnh đang xem" class="max-w-full max-h-full object-contain rounded-xl shadow-2xl cursor-context-menu" draggable="false" oncontextmenu="event.preventDefault(); nextSwitcherImage();">
+            <button onclick="previousSwitcherImage()" title="Ảnh trước" class="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/60 hover:bg-fuchsia-600 text-white w-10 h-10"><i class="fa-solid fa-chevron-left"></i></button>
+            <button onclick="nextSwitcherImage()" title="Ảnh tiếp theo" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/60 hover:bg-fuchsia-600 text-white w-10 h-10"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+          <div class="flex items-center justify-between gap-2 mt-3 text-[10px] text-slate-300">
+            <span id="image-switcher-name" class="truncate">Tên ảnh</span>
+            <span id="image-switcher-index" class="shrink-0 font-mono text-fuchsia-300">1 / 1</span>
+          </div>
+          <div id="image-switcher-thumbs" class="flex gap-2 overflow-x-auto pt-3 pb-1"></div>
+        </div>
+      </div>
+      <p class="text-[10px] text-slate-500 mt-2">Chọn một ảnh thu nhỏ để xem ảnh đó trong khung xem trước.</p>
+      <section class="mt-3 shrink-0 rounded-2xl border border-fuchsia-400/25 bg-[#090f20]/95 p-3 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div><h3 class="text-xs font-black tracking-wide text-fuchsia-200"><i class="fa-brands fa-youtube mr-1.5"></i>GẮN VIDEO YOUTUBE / VIDEO BẰNG LIÊN KẾT</h3><p class="text-[9px] text-slate-400 mt-1">Chọn ảnh này làm ảnh liên kết, sau đó dán URL YouTube hoặc đường dẫn tệp video.</p></div>
+          <span id="nexora-image-video-source" class="max-w-[48%] truncate text-[9px] text-fuchsia-200/80">Chưa chọn ảnh</span>
+        </div>
+        <label class="block text-[10px] text-slate-300">Liên kết video
+          <input id="nexora-image-video-link-input" class="ptos-video-control-input mt-1 w-full" type="url" inputmode="url" placeholder="https://youtu.be/... hoặc https://.../video.mp4" autocomplete="url">
+        </label>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="text-[10px] text-slate-300">Thời điểm bắt đầu (giây)<input id="nexora-image-video-start" class="ptos-video-control-input mt-1" type="number" min="0" step="0.1" value="0" oninput="updateNexoraImageVideoDuration()"></label>
+          <label class="text-[10px] text-slate-300">Thời điểm kết thúc (giây)<input id="nexora-image-video-end" class="ptos-video-control-input mt-1" type="number" min="0.1" step="0.1" value="10" oninput="updateNexoraImageVideoDuration()"></label>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[9px]">
+          <span id="nexora-image-video-duration" class="text-slate-400">Độ dài đoạn chọn: 10,0 giây</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="nexoraConnectFromImageLibrary()" class="rounded-xl bg-gradient-to-r from-fuchsia-600 to-violet-600 hover:brightness-110 px-4 py-2.5 text-[10px] font-black text-white"><i class="fa-solid fa-play mr-1.5"></i>Kết nối & xem đoạn</button>
+          <button type="button" onclick="nexoraSaveVideoLinkFromImageLibrary()" class="rounded-xl border border-emerald-400/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-4 py-2.5 text-[10px] font-bold text-emerald-200"><i class="fa-solid fa-link mr-1"></i>Lưu liên kết cho ảnh</button>
+        </div>
+        <p id="nexora-image-video-status" class="text-[9px] text-slate-400" aria-live="polite">Liên kết sẽ được lưu cùng ảnh đang chọn. YouTube được phát nhúng; NEXORA không tải tệp video từ YouTube.</p>
+      </section>
+    </div>
+  </div>
+
+  <!-- APP: NEXORA VIDEO CLIP LIBRARY — LƯU CLIP CỤC BỘ -->
+  <div id="app-video-wallpaper" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md hidden">
+    <section class="glass-panel w-full max-w-4xl h-[92vh] rounded-3xl relative border border-sky-400/35 shadow-2xl flex flex-col overflow-hidden">
+      <header class="shrink-0 flex items-center justify-between gap-3 px-5 py-4 border-b border-sky-400/15 bg-[#071225]/90">
+        <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-700 grid place-items-center text-white"><i class="fa-solid fa-film text-xl"></i></div><div><h2 class="text-lg font-black text-sky-200">NEXORA VIDEO LIBRARY</h2><p class="text-[10px] text-slate-400">Kết nối YouTube / URL video · chọn đoạn · lưu liên kết</p></div></div>
+        <button onclick="toggleApp('app-video-wallpaper')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-red-500 text-white"><i class="fa-solid fa-xmark"></i></button>
+      </header>
+      <div class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4">
+        <label class="block rounded-xl border border-dashed border-sky-500/40 bg-slate-950/60 p-4 text-center cursor-pointer hover:bg-sky-950/20"><i class="fa-solid fa-cloud-arrow-up text-2xl text-sky-300"></i><b class="block text-xs text-white mt-2">Chọn video từ thiết bị</b><span class="block text-[9px] text-slate-500 mt-1">MP4, WebM hoặc định dạng video trình duyệt hỗ trợ</span><input id="ptos-wallpaper-file" type="file" accept="video/*" class="hidden" onchange="ptosHandleWallpaperVideoInput(event)"></label>
+        <div class="rounded-2xl border border-slate-700 bg-[#050b17] p-2 sm:p-3"><video id="ptos-wallpaper-preview" class="w-full max-h-[42vh] object-contain rounded-xl bg-black" controls playsinline muted preload="metadata"></video><div id="ptos-wallpaper-file-name" class="text-[10px] text-slate-400 mt-2 truncate">Chưa chọn video</div></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="text-[10px] text-slate-300">Điểm bắt đầu (giây)<input id="ptos-wallpaper-start" class="ptos-video-control-input mt-1" type="number" min="0" step="0.1" value="0"></label>
+          <label class="text-[10px] text-slate-300">Điểm kết thúc (giây)<input id="ptos-wallpaper-end" class="ptos-video-control-input mt-1" type="number" min="0.1" step="0.1" value="10"></label>
+        </div>
+        <div id="ptos-wallpaper-duration" class="text-[9px] text-slate-500">Thời lượng video: chưa xác định</div>
+        <div class="flex flex-wrap gap-2"><button onclick="ptosPreviewWallpaperClip()" class="rounded-xl bg-slate-700 hover:bg-slate-600 px-4 py-2.5 text-xs font-bold text-white"><i class="fa-solid fa-play mr-1"></i>Xem thử đoạn đã chọn</button><button onclick="ptosApplyVideoWallpaper()" class="rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2.5 text-xs font-bold text-white"><i class="fa-solid fa-floppy-disk mr-1"></i>Lưu clip vào thư viện</button><button onclick="ptosClearVideoWallpaper()" class="rounded-xl bg-rose-950/70 hover:bg-rose-700 border border-rose-700/50 px-4 py-2.5 text-xs font-bold text-rose-200"><i class="fa-solid fa-trash mr-1"></i>Xóa clip đã lưu</button></div>
+        <p id="ptos-wallpaper-status" class="text-[10px] text-slate-400" aria-live="polite">Chọn một video, đặt thời gian bắt đầu và kết thúc, sau đó lưu clip vào thư viện cục bộ (IndexedDB). Hoạt ảnh NEXORA trên màn hình chính luôn tiếp tục chạy.</p>
+        <p class="text-[9px] text-amber-200/70">Lưu ý: Trình duyệt phải hỗ trợ định dạng video đã chọn và còn đủ dung lượng IndexedDB. Clip được lưu trên thiết bị hiện tại, không tải lên máy chủ.</p>
+        <section class="rounded-2xl border border-red-400/30 bg-[#120b14] p-3 sm:p-4 space-y-3">
+          <div class="flex items-center gap-2"><span class="w-9 h-9 rounded-xl bg-red-600/20 grid place-items-center text-red-300"><i class="fa-brands fa-youtube text-xl"></i></span><div><h3 class="text-xs font-black text-red-200">KẾT NỐI YOUTUBE / LIÊN KẾT VIDEO</h3><p class="text-[9px] text-slate-400 mt-1">Dán link YouTube hoặc URL trực tiếp đến MP4 / WebM / video công khai.</p></div></div>
+          <label class="block text-[10px] text-slate-300">Liên kết video
+            <input id="nexora-video-link-input" class="ptos-video-control-input mt-1 w-full" type="url" inputmode="url" placeholder="Dán link YouTube hoặc liên kết video tại đây" autocomplete="url">
+          </label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="text-[10px] text-slate-300">Thời điểm bắt đầu (giây)<input id="nexora-video-link-start" class="ptos-video-control-input mt-1" type="number" min="0" step="0.1" value="0"></label>
+            <label class="text-[10px] text-slate-300">Thời điểm kết thúc (giây)<input id="nexora-video-link-end" class="ptos-video-control-input mt-1" type="number" min="0.1" step="0.1" value="10"></label>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="nexoraConnectVideoLink('video', false)" class="rounded-xl bg-red-600 hover:bg-red-500 px-4 py-2.5 text-[10px] font-black text-white"><i class="fa-solid fa-link mr-1"></i>Kết nối video</button>
+            <button type="button" onclick="nexoraConnectVideoLink('video', true)" class="rounded-xl bg-slate-700 hover:bg-slate-600 px-4 py-2.5 text-[10px] font-bold text-white"><i class="fa-solid fa-play mr-1"></i>Xem đoạn đã chọn</button>
+            <button type="button" onclick="nexoraSaveVideoLinkFromVideoLibrary()" class="rounded-xl border border-emerald-400/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-4 py-2.5 text-[10px] font-bold text-emerald-200"><i class="fa-solid fa-bookmark mr-1"></i>Lưu liên kết</button>
+            <a id="nexora-video-link-open-external" href="#" target="_blank" rel="noopener noreferrer" class="hidden rounded-xl border border-sky-400/40 bg-sky-500/10 px-4 py-2.5 text-[10px] font-bold text-sky-200"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Mở video gốc</a>
+          </div>
+          <div class="rounded-xl border border-slate-700 bg-black p-2">
+            <div id="nexora-video-link-frame-wrap" class="hidden aspect-video w-full overflow-hidden rounded-lg"><iframe id="nexora-video-link-frame" class="h-full w-full" title="Trình phát video liên kết" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+            <video id="nexora-video-link-player" class="hidden w-full max-h-[42vh] rounded-lg bg-black" controls playsinline preload="metadata"></video>
+            <div id="nexora-video-link-empty" class="flex min-h-28 items-center justify-center text-center text-[10px] text-slate-500"><span><i class="fa-solid fa-circle-play text-2xl block mb-2 text-sky-300/70"></i>Trình phát sẽ xuất hiện sau khi bạn kết nối liên kết.</span></div>
+          </div>
+          <p id="nexora-video-link-status" class="text-[10px] text-slate-400" aria-live="polite">YouTube sẽ phát trong khung nhúng. Với URL video trực tiếp, NEXORA sẽ dùng trình phát video của trình duyệt.</p>
+          <p class="text-[9px] text-amber-200/80">YouTube cần nhận diện trang nhúng qua HTTP Referer. Hãy mở NEXORA từ website HTTPS (ví dụ GitHub Pages), không mở tệp HTML bằng file:// nếu muốn phát YouTube ngay trong cửa sổ. Một số video có thể chặn nhúng; khi đó dùng nút “Mở video gốc”. NEXORA không tải hoặc trích xuất tệp video từ YouTube. Mốc YouTube được làm tròn đến giây nguyên.</p>
+          <div class="border-t border-slate-700/70 pt-3"><div class="flex items-center justify-between gap-2 mb-2"><b class="text-[10px] text-emerald-200">CÁC LIÊN KẾT ĐÃ LƯU</b><button type="button" onclick="nexoraRenderSavedVideoLinks()" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-[9px] font-bold text-white"><i class="fa-solid fa-rotate mr-1"></i>Làm mới</button></div><div id="nexora-saved-video-links-list" class="space-y-2"><p class="text-[10px] text-slate-500">Đang tải liên kết đã lưu…</p></div></div>
+        </section>
+        <section class="rounded-2xl border border-fuchsia-400/25 bg-[#090f20] p-3 sm:p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2"><div><h3 class="text-xs font-black text-fuchsia-200"><i class="fa-solid fa-photo-film mr-1.5"></i>VIDEO ĐƯỢC TẠO TỪ THƯ VIỆN ẢNH</h3><p class="text-[9px] text-slate-500 mt-1">Các clip đã tạo được lưu tại thiết bị này và giữ liên kết với ảnh gốc.</p></div><button type="button" onclick="nexoraLoadImageVideoLibrary()" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-2 text-[9px] font-bold text-white"><i class="fa-solid fa-rotate mr-1"></i>Làm mới</button></div>
+          <div id="nexora-image-video-library-list" class="space-y-2"><p class="text-[10px] text-slate-500">Đang tải video đã tạo…</p></div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <!-- APP: PTOS QUAY VIDEO SIÊU NÉT -->
+  <div id="app-video-recorder" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md hidden">
+    <section class="glass-panel w-full max-w-5xl h-[92vh] rounded-3xl relative border border-rose-500/40 shadow-2xl flex flex-col overflow-hidden text-slate-200">
+      <header class="shrink-0 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 border-b border-slate-700/80 bg-[#120b18]">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-red-700 flex items-center justify-center shadow-lg shadow-rose-600/30">
+            <i class="fa-solid fa-video text-white text-lg"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-rose-200 tracking-wide">PTOS QUAY VIDEO</h2>
+            <p class="text-[10px] text-slate-400">Quay 1 cửa sổ · Toàn màn hình · Tiếng hệ thống + Micro · 4K 60FPS mượt mà</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="vr-live-badge" class="hidden items-center gap-1.5 rounded-full border border-rose-500/50 bg-rose-500/15 px-3 py-1 text-[10px] font-black text-rose-300">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+            <span id="vr-timer">00:00:00</span>
+          </span>
+          <button onclick="toggleApp('app-video-recorder')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-500 text-white flex items-center justify-center transition" title="Đóng ứng dụng">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 text-[11px]">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="flex items-center gap-1.5 text-slate-300 font-semibold">
+            <i class="fa-solid fa-display text-cyan-400"></i> Độ phân giải:
+            <select id="vr-resolution" class="rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white outline-none focus:border-rose-400">
+              <option value="2160" selected>4K Ultra HD (3840×2160)</option>
+              <option value="1440">2K QHD (2560×1440)</option>
+              <option value="1080">Full HD (1920×1080)</option>
+            </select>
+          </label>
+          <label class="flex items-center gap-1.5 text-slate-300 font-semibold">
+            <i class="fa-solid fa-gauge-high text-emerald-400"></i> Tốc độ khung hình:
+            <select id="vr-fps" class="rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white outline-none focus:border-rose-400">
+              <option value="60" selected>60 FPS (Siêu mượt)</option>
+              <option value="30">30 FPS (Tiết kiệm CPU)</option>
+            </select>
+          </label>
+        </div>
+        <div id="vr-stream-info" class="text-[10px] font-mono text-slate-400">
+          Chế độ: Tăng tốc phần cứng · Xả đệm 1s chống lag
+        </div>
+      </div>
+
+      <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 flex flex-col gap-4 bg-[#070a14]">
+        <div class="relative w-full min-h-[270px] sm:min-h-[340px] rounded-2xl border border-slate-700/80 bg-slate-950 overflow-hidden flex items-center justify-center shadow-inner">
+          <video id="vr-preview" class="w-full h-full max-h-[44vh] object-contain hidden" autoplay muted playsinline></video>
+
+          <div id="vr-idle-panel" class="flex flex-col items-center justify-center text-center p-5 max-w-xl">
+            <div class="w-16 h-16 rounded-2xl bg-rose-500/15 border border-rose-400/40 flex items-center justify-center text-rose-400 text-2xl mb-3 shadow-lg shadow-rose-500/10">
+              <i class="fa-solid fa-clapperboard"></i>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-white">Sẵn sàng ghi hình độ phân giải cao</h3>
+            <p class="text-xs text-slate-400 mt-1 mb-5">Nhấn nút <b class="text-rose-300">Quay</b> bên dưới để mở 3 chế độ ghi hình chuyên biệt.</p>
+
+            <button id="vr-main-record-btn" type="button" onclick="toggleVideoRecordMenu()"
+              class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 hover:brightness-110 active:scale-95 text-white font-black text-sm tracking-wide shadow-[0_0_25px_rgba(225,29,72,0.45)] transition flex items-center gap-2.5">
+              <span class="w-3 h-3 rounded-full bg-white animate-pulse"></span>
+              <span>QUAY</span>
+              <i class="fa-solid fa-chevron-down text-xs opacity-80"></i>
+            </button>
+
+            <div id="vr-options-menu" class="hidden w-full mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+              <button type="button" onclick="startPTOSVideoRecording('single')"
+                class="rounded-2xl border border-cyan-500/40 bg-slate-900/95 hover:bg-cyan-950/40 hover:border-cyan-400 p-4 transition flex flex-col gap-2 shadow-lg group">
+                <div class="flex items-center justify-between">
+                  <span class="w-9 h-9 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center font-black text-sm group-hover:scale-110 transition">1</span>
+                  <i class="fa-regular fa-window-maximize text-cyan-400 text-lg"></i>
+                </div>
+                <b class="text-xs sm:text-sm text-white">1. Quay 1 thứ</b>
+                <p class="text-[10px] text-slate-400 leading-relaxed">Chọn riêng 1 cửa sổ ứng dụng hoặc 1 thẻ trình duyệt cụ thể để quay tập trung.</p>
+              </button>
+
+              <button type="button" onclick="startPTOSVideoRecording('fullscreen')"
+                class="rounded-2xl border border-indigo-500/40 bg-slate-900/95 hover:bg-indigo-950/40 hover:border-indigo-400 p-4 transition flex flex-col gap-2 shadow-lg group">
+                <div class="flex items-center justify-between">
+                  <span class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center font-black text-sm group-hover:scale-110 transition">2</span>
+                  <i class="fa-solid fa-desktop text-indigo-400 text-lg"></i>
+                </div>
+                <b class="text-xs sm:text-sm text-white">2. Quay toàn màn hình</b>
+                <p class="text-[10px] text-slate-400 leading-relaxed">Ghi lại toàn bộ màn hình hiển thị ở độ phân giải tối đa và khung hình mượt.</p>
+              </button>
+
+              <button type="button" onclick="startPTOSVideoRecording('audio_mix')"
+                class="rounded-2xl border border-emerald-500/40 bg-slate-900/95 hover:bg-emerald-950/40 hover:border-emerald-400 p-4 transition flex flex-col gap-2 shadow-lg group">
+                <div class="flex items-center justify-between">
+                  <span class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-black text-sm group-hover:scale-110 transition">3</span>
+                  <i class="fa-solid fa-microphone-lines text-emerald-400 text-lg"></i>
+                </div>
+                <b class="text-xs sm:text-sm text-white">3. Quay tiếng &amp; thu âm thanh</b>
+                <p class="text-[10px] text-slate-400 leading-relaxed">Thu đồng thời âm thanh hệ thống (tiếng máy/video) và giọng nói từ Micro.</p>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="vr-active-controls" class="hidden flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-500/30 bg-slate-900/90 px-4 py-3">
+          <div class="flex items-center gap-3">
+            <span id="vr-mode-label" class="text-xs font-bold text-rose-300">Đang quay...</span>
+            <div id="vr-mic-meter-wrap" class="hidden items-center gap-2 text-[10px] text-emerald-300">
+              <i class="fa-solid fa-microphone"></i>
+              <div class="w-24 h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div id="vr-mic-bar" class="h-full w-0 bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-75"></div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="vr-pause-btn" type="button" onclick="togglePausePTOSVideo()"
+              class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition flex items-center gap-1.5" title="Phím cách: tạm dừng / tiếp tục">
+              <i class="fa-solid fa-pause"></i> <span>Tạm dừng</span>
+            </button>
+            <span id="vr-space-shortcut-hint" class="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-950/70 px-2.5 py-2 text-[10px] font-bold text-slate-300 whitespace-nowrap">
+              <kbd class="rounded border border-slate-500 bg-slate-800 px-1.5 py-0.5 text-white">SPACE</kbd>
+              <span>Tạm dừng / tiếp tục</span>
+            </span>
+            <button type="button" onclick="stopPTOSVideoRecording()"
+              class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black transition flex items-center gap-1.5 shadow-lg shadow-rose-600/30">
+              <i class="fa-solid fa-stop"></i> <span>Dừng &amp; Lưu video</span>
+            </button>
+          </div>
+        </div>
+
+        <section class="rounded-2xl border border-slate-800 bg-slate-900/60 p-3 sm:p-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-xs font-black tracking-wide text-white flex items-center gap-2">
+              <i class="fa-solid fa-film text-rose-400"></i> VIDEO ĐÃ QUAY TRONG PHIÊN
+            </h3>
+            <span id="vr-clip-count" class="text-[10px] text-slate-400">0 video</span>
+          </div>
+          <div id="vr-recordings-list" class="space-y-2.5">
+            <p class="text-[11px] text-slate-500 text-center py-4">Chưa có bản quay nào. Nhấn <b>Quay</b> để bắt đầu ghi hình.</p>
+          </div>
+        </section>
+
+        <p class="text-[9px] text-slate-500 leading-relaxed">
+          Lưu ý trình duyệt: Khi chọn chế độ quay, trình duyệt sẽ mở hộp thoại để bạn xác nhận cửa sổ, màn hình hoặc tích chọn ô <b>"Chia sẻ âm thanh"</b>. Để thu tiếng hệ thống ổn định nhất, hãy dùng Chrome hoặc Edge trên máy tính.
+        </p>
+      </div>
+    </section>
+  </div>
+
+
+  <!-- APP: BẢO MẬT & CÀI ĐẶT MẬT KHẨU -->
+  <div id="app-security" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md hidden">
+    <section class="glass-panel w-full max-w-xl max-h-[90vh] rounded-3xl relative border border-cyan-400/40 shadow-2xl flex flex-col overflow-hidden text-slate-200">
+      <header class="shrink-0 flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-700/80 bg-[#081326]">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center shadow-lg shadow-cyan-600/30">
+            <i class="fa-solid fa-shield-halved text-white text-lg"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-cyan-200">BẢO MẬT &amp; MẬT KHẨU PTOS</h2>
+            <p class="text-[10px] text-slate-400">Quản lý đăng nhập 1-chạm hoặc đặt mật khẩu bảo vệ</p>
+          </div>
+        </div>
+        <button onclick="toggleApp('app-security')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-500 text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </header>
+
+      <div class="flex-1 min-h-0 overflow-y-auto p-5 space-y-4 bg-[#070b18]">
+        <div id="sec-status-card" class="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Trạng thái đăng nhập hiện tại</div>
+            <div id="sec-mode-title" class="text-sm sm:text-base font-black text-white mt-0.5">Đăng nhập nhanh (Không cần mật khẩu)</div>
+            <p id="sec-mode-desc" class="text-[11px] text-slate-300 mt-1">Khi mở PTOS, chỉ cần bấm nút <b>ĐĂNG NHẬP</b> là vào thẳng hệ thống.</p>
+          </div>
+          <i id="sec-mode-icon" class="fa-solid fa-lock text-2xl text-emerald-400"></i>
+        </div>
+
+        <section class="rounded-2xl border border-slate-700/80 bg-slate-900/90 p-4 space-y-3">
+          <h3 class="text-xs font-black text-cyan-300 uppercase tracking-wide flex items-center gap-2">
+            <i class="fa-solid fa-key"></i> Cài đặt / Đổi mật khẩu đăng nhập
+          </h3>
+          <p class="text-[11px] text-slate-400">Nhập mật khẩu bạn muốn dùng (tối thiểu 4 ký tự). Mật khẩu được mã hóa SHA-256 ngay trên thiết bị.</p>
+          <div class="space-y-2.5">
+            <input id="sec-new-pass" type="password" autocomplete="new-password" placeholder="Nhập mật khẩu mới..."
+              class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 font-mono" />
+            <input id="sec-confirm-pass" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu để xác nhận..."
+              class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 font-mono" />
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="savePTOSCustomPassword()"
+              class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:brightness-110 text-white text-xs font-black transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-floppy-disk"></i> Lưu &amp; Bật mật khẩu
+            </button>
+            <button id="sec-remove-pass-btn" type="button" onclick="removePTOSCustomPassword()"
+              class="py-2.5 px-4 rounded-xl bg-rose-600/20 border border-rose-500/50 hover:bg-rose-600 text-rose-200 hover:text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-trash-can"></i> Xóa mật khẩu
+            </button>
+          </div>
+          <p id="sec-feedback" class="text-[11px] text-slate-400" aria-live="polite"></p>
+        </section>
+
+        <section class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <b class="text-xs text-white block">Thao tác nhanh</b>
+            <span class="text-[10px] text-slate-400">Kiểm tra màn hình đăng nhập hoặc mở trung tâm diệt mã độc PTOS Shield.</span>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="toggleApp('app-security'); toggleApp('app-antivirus');"
+              class="px-3.5 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600 hover:text-white text-xs font-bold transition">
+              <i class="fa-solid fa-shield-virus mr-1"></i> PTOS Shield
+            </button>
+            <button type="button" onclick="toggleApp('app-security'); lockSystem();"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
+              <i class="fa-solid fa-lock mr-1"></i> Khóa ngay
+            </button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <!-- APP: KẾT NỐI MẠNG & CHẾ ĐỘ KHÔNG INTERNET -->
+  <div id="app-connectivity" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md hidden">
+    <section class="glass-panel w-full max-w-2xl max-h-[90vh] rounded-3xl relative border border-emerald-400/40 shadow-2xl flex flex-col overflow-hidden text-slate-200">
+      <header class="shrink-0 flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-700/80 bg-[#081a18]">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-600/30">
+            <i class="fa-solid fa-wifi text-white text-lg"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-emerald-200">ỨNG DỤNG KẾT NỐI PTOS</h2>
+            <p class="text-[10px] text-slate-400">Tự động phát hiện mất mạng &amp; bật chế độ Không Internet để vào dùng ngay</p>
+          </div>
+        </div>
+        <button onclick="toggleApp('app-connectivity')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-500 text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </header>
+
+      <div class="flex-1 min-h-0 overflow-y-auto p-5 space-y-4 bg-[#070d14]">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-2xl border border-slate-700 bg-slate-900/90 p-4">
+            <div class="text-[10px] text-slate-400 uppercase font-bold">Trạng thái mạng thiết bị</div>
+            <div id="conn-hardware-status" class="text-base font-black text-amber-300 mt-1">Đang kiểm tra...</div>
+            <p id="conn-hardware-desc" class="text-[10px] text-slate-400 mt-1">Hệ thống giám sát liên tục kết nối Internet.</p>
+          </div>
+          <div class="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4">
+            <div class="text-[10px] text-emerald-300 uppercase font-bold">Chế độ vận hành PTOS</div>
+            <div id="conn-ptos-mode" class="text-base font-black text-white mt-1">Chế độ Không Internet: BẬT</div>
+            <p id="conn-ptos-desc" class="text-[10px] text-emerald-200/80 mt-1">Tất cả ứng dụng chạy hoàn toàn cục bộ, không cần Wi-Fi.</p>
+          </div>
+        </div>
+
+        <section class="rounded-2xl border border-slate-700/80 bg-slate-900/90 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <b class="text-xs text-white block">Tự động bật Không Internet khi mất Wi-Fi</b>
+              <span class="text-[10px] text-slate-400">Khi phát hiện không có Internet, PTOS tự kích hoạt chế độ Offline để bạn vào dùng bình thường.</span>
+            </div>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-emerald-300">
+              <input id="conn-auto-toggle" type="checkbox" checked onchange="setPTOSAutoOffline(this.checked)" class="w-4 h-4 accent-emerald-500">
+              <span>Tự động</span>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
+            <button type="button" onclick="forcePTOSOfflineMode(true)"
+              class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition">
+              <i class="fa-solid fa-plane mr-1"></i> Bật Không Internet ngay
+            </button>
+            <button type="button" onclick="forcePTOSOfflineMode(false)"
+              class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">
+              <i class="fa-solid fa-globe mr-1"></i> Chế độ Trực tuyến
+            </button>
+            <button type="button" onclick="checkPTOSConnectivityNow(true)"
+              class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition ml-auto">
+              <i class="fa-solid fa-rotate mr-1"></i> Quét lại mạng
+            </button>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+          <h3 class="text-xs font-black text-white mb-2.5 flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i> Ứng dụng sẵn sàng khi Không Internet (100%)
+          </h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[10px] text-slate-300">
+            <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-2.5 py-2">✅ PTOS AI Ultra Bot</div>
+            <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-2.5 py-2">✅ Quay Video 4K/60FPS</div>
+            <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-2.5 py-2">✅ Bảng Tuần Hoàn 118</div>
+            <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-2.5 py-2">✅ Thư viện 20 trò chơi &amp; 3D</div>
+            <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-2.5 py-2">✅ Phòng Thí Nghiệm</div>
+            <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-2.5 py-2">✅ Thời Tiết</div>
+            <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-2.5 py-2">✅ Bản Đồ &amp; Mô Phỏng</div>
+            <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-2.5 py-2">✅ Vẽ Animation Studio</div>
+            <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-2.5 py-2">✅ Code Lab &amp; Tệp PTOS</div>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-black text-slate-300">Nhật ký kết nối</h3>
+            <button type="button" onclick="clearPTOSConnLog()" class="text-[10px] text-slate-500 hover:text-rose-300">Xóa nhật ký</button>
+          </div>
+          <div id="conn-log-list" class="space-y-1.5 max-h-36 overflow-y-auto text-[10px] text-slate-400"></div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+
+  <!-- APP: THIẾT BỊ (CHẾ ĐỘ LAPTOP / PC) -->
+  <div id="app-device" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md hidden">
+    <section class="glass-panel w-full max-w-2xl max-h-[90vh] rounded-3xl relative border border-indigo-400/40 shadow-2xl flex flex-col overflow-hidden text-slate-200">
+      <header class="shrink-0 flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-700/80 bg-[#0c1129]">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-indigo-600/30">
+            <i class="fa-solid fa-laptop text-white text-lg"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-indigo-200">ỨNG DỤNG THIẾT BỊ PTOS</h2>
+            <p class="text-[10px] text-slate-400">Chuyển đổi giao diện PC, Laptop và Điện thoại</p>
+          </div>
+        </div>
+        <button onclick="toggleApp('app-device')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-500 text-white flex items-center justify-center transition" title="Đóng ứng dụng Thiết bị">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </header>
+
+      <div class="flex-1 min-h-0 overflow-y-auto p-5 space-y-4 bg-[#070a18]">
+        <div id="device-status-banner" class="rounded-2xl border border-cyan-500/40 bg-cyan-500/10 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-cyan-300 font-bold">Chế độ hiển thị đang áp dụng</div>
+            <div id="device-active-title" class="text-sm sm:text-base font-black text-white mt-0.5">Chế độ PC (100% — Giữ nguyên)</div>
+            <p id="device-active-desc" class="text-[11px] text-slate-300 mt-1">Giữ nguyên toàn bộ kích thước tiêu chuẩn cho màn hình lớn / máy tính để bàn.</p>
+          </div>
+          <div class="text-right">
+            <span class="text-[10px] text-slate-400 block">Khung hình hiện tại</span>
+            <span id="device-viewport-info" class="text-xs font-mono font-bold text-cyan-300">—</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <button id="device-card-laptop" type="button" onclick="setPTOSDeviceMode('laptop')"
+            class="rounded-2xl border-2 border-slate-700 bg-slate-900/90 hover:border-indigo-400 p-5 text-left transition flex flex-col gap-3 shadow-lg group cursor-pointer">
+            <div class="flex items-center justify-between w-full">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-indigo-300 text-2xl group-hover:scale-105 transition">
+                <i class="fa-solid fa-laptop"></i>
+              </div>
+              <span id="device-badge-laptop" class="px-2.5 py-1 rounded-full text-[10px] font-black bg-slate-800 text-slate-400">CHƯA CHỌN</span>
+            </div>
+            <div>
+              <h3 class="text-base font-black text-white">Chế độ Laptop</h3>
+              <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">Chỉ thu nhỏ các cửa sổ ứng dụng và thanh Dock cho vừa màn hình Laptop; ảnh nền và màn hình chính giữ nguyên 100%.</p>
+            </div>
+            <div class="mt-auto pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] font-bold text-indigo-300">
+              <span>Tỷ lệ thu nhỏ: <b id="device-laptop-pct-label">82%</b></span>
+              <span>Bấm để chọn →</span>
+            </div>
+          </button>
+
+          <button id="device-card-pc" type="button" onclick="setPTOSDeviceMode('pc')"
+            class="rounded-2xl border-2 border-cyan-400 bg-cyan-500/15 p-5 text-left transition flex flex-col gap-3 shadow-lg group cursor-pointer">
+            <div class="flex items-center justify-between w-full">
+              <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 text-2xl group-hover:scale-105 transition">
+                <i class="fa-solid fa-desktop"></i>
+              </div>
+              <span id="device-badge-pc" class="px-2.5 py-1 rounded-full text-[10px] font-black bg-cyan-500 text-slate-950">ĐANG DÙNG</span>
+            </div>
+            <div>
+              <h3 class="text-base font-black text-white">Chế độ PC</h3>
+              <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">Giữ nguyên toàn bộ kích thước gốc (100%), không thu nhỏ — tối ưu cho màn hình PC, desktop hoặc màn hình rời lớn.</p>
+            </div>
+            <div class="mt-auto pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] font-bold text-cyan-300">
+              <span>Tỷ lệ hiển thị: <b>100% (Giữ nguyên)</b></span>
+              <span>Bấm để chọn →</span>
+            </div>
+          </button>
+
+          <button id="device-card-phone" type="button" onclick="setPTOSDeviceMode('phone')"
+            class="rounded-2xl border-2 border-slate-700 bg-slate-900/90 hover:border-fuchsia-400 p-5 text-left transition flex flex-col gap-3 shadow-lg group cursor-pointer">
+            <div class="flex items-center justify-between w-full">
+              <div class="w-12 h-12 rounded-2xl bg-fuchsia-500/20 border border-fuchsia-400/40 flex items-center justify-center text-fuchsia-300 text-2xl group-hover:scale-105 transition">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+              </div>
+              <span id="device-badge-phone" class="px-2.5 py-1 rounded-full text-[10px] font-black bg-slate-800 text-slate-400">CHƯA CHỌN</span>
+            </div>
+            <div>
+              <h3 class="text-base font-black text-white">Chế độ Điện thoại</h3>
+              <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">Mở ứng dụng toàn màn hình, thu gọn thanh Dock và tối ưu vùng chạm cho màn hình điện thoại.</p>
+            </div>
+            <div class="mt-auto pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] font-bold text-fuchsia-300">
+              <span>Giao diện cảm ứng</span>
+              <span>Bấm để chọn →</span>
+            </div>
+          </button>
+        </div>
+
+        <section id="device-laptop-fine-tune" class="rounded-2xl border border-slate-700/80 bg-slate-900/90 p-4 space-y-3 hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <b class="text-xs text-white block">Mức thu nhỏ riêng cho Chế độ Laptop</b>
+              <span class="text-[10px] text-slate-400">Chọn nhanh theo kích thước màn hình Laptop của bạn (mặc định 82%).</span>
+            </div>
+            <span id="device-zoom-readout" class="text-xs font-mono font-black text-indigo-300">82%</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="setPTOSLaptopZoom(0.75)" data-laptop-zoom="0.75" class="device-zoom-preset px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600 text-xs font-bold text-slate-200 transition">75% (13 inch)</button>
+            <button type="button" onclick="setPTOSLaptopZoom(0.80)" data-laptop-zoom="0.80" class="device-zoom-preset px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600 text-xs font-bold text-slate-200 transition">80% (14 inch)</button>
+            <button type="button" onclick="setPTOSLaptopZoom(0.82)" data-laptop-zoom="0.82" class="device-zoom-preset px-3 py-1.5 rounded-xl bg-indigo-600 text-xs font-bold text-white transition">82% (Chuẩn Laptop)</button>
+            <button type="button" onclick="setPTOSLaptopZoom(0.86)" data-laptop-zoom="0.86" class="device-zoom-preset px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600 text-xs font-bold text-slate-200 transition">86% (15.6 inch)</button>
+            <button type="button" onclick="setPTOSLaptopZoom(0.90)" data-laptop-zoom="0.90" class="device-zoom-preset px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600 text-xs font-bold text-slate-200 transition">90% (16 inch)</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL BẢNG TUẦN HOÀN -->
+  <div id="element-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md hidden">
+    <div class="glass-panel w-full max-w-xl rounded-3xl p-6 relative border border-slate-700 shadow-2xl">
+      <button onclick="closeElementModal()" class="absolute top-4 right-4 z-50 w-8 h-8 rounded-full bg-slate-800 hover:bg-red-500 text-slate-300 hover:text-white flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+        <div class="flex flex-col items-center justify-center bg-slate-950/60 rounded-2xl p-4 border border-slate-800">
+          <div class="flex items-center justify-between w-full px-2 mb-2">
+            <span class="text-[11px] font-mono text-cyan-400 font-semibold">Mô hình Bohr</span>
+            <span id="modal-e-count" class="text-[11px] font-mono bg-cyan-950 text-cyan-300 px-2 py-0.5 rounded border border-cyan-800/40">e⁻: 0</span>
+          </div>
+          <div class="relative w-52 h-52 flex items-center justify-center my-2">
+            <div id="bohr-orbits-container" class="absolute inset-0"></div>
+            <div id="bohr-nucleus" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full flex flex-col items-center justify-center text-white font-bold shadow-xl z-20 bg-gradient-to-tr from-purple-600 to-indigo-600">
+              <span id="nuc-symbol" class="text-xs font-black leading-tight">H</span>
+              <span id="nuc-z" class="text-[8px] text-amber-200 font-mono leading-none">1p⁺</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-3 text-xs">
+          <div id="modal-radiation-warning" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-green-500/15 border border-green-500/40 text-green-300 text-xs font-semibold">
+            <i class="fa-solid fa-radiation text-sm text-green-400"></i>
+            <span>Kim loại phóng xạ!</span>
+          </div>
+
+          <div class="flex items-baseline gap-3">
+            <h2 id="modal-name" class="text-xl font-black text-white">Hydrogen</h2>
+            <span id="modal-symbol" class="text-base font-mono font-bold text-cyan-400">H</span>
+            <span id="modal-number" class="text-xs font-mono text-slate-400">#1</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2 rounded-xl bg-slate-900 border border-slate-800">
+              <span class="text-slate-400 block text-[9px] uppercase font-mono">Khối lượng (u)</span>
+              <span id="modal-mass" class="text-slate-100 font-semibold text-sm">1.008</span>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-900 border border-slate-800">
+              <span class="text-slate-400 block text-[9px] uppercase font-mono">Phân loại</span>
+              <span id="modal-group-name" class="text-cyan-300 font-semibold text-xs truncate block">-</span>
+            </div>
+          </div>
+
+          <div class="p-2 rounded-xl bg-slate-900 border border-slate-800">
+            <span class="text-slate-400 block text-[9px] uppercase font-mono mb-1">Cấu hình electron</span>
+            <span id="modal-electron-config" class="font-mono text-cyan-300 text-xs font-semibold">1s¹</span>
+          </div>
+
+          <button onclick="copyElementData()" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center justify-center gap-2 transition mt-1">
+            <i class="fa-regular fa-copy"></i> <span>Sao chép thông tin</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-modal" class="fixed top-6 right-6 z-50 flex items-center gap-3 py-2.5 px-4 rounded-xl glass-panel text-white text-xs border border-cyan-500/40 shadow-2xl transition-all duration-300 transform translate-y-[-150%] pointer-events-none">
+    <i class="fa-solid fa-circle-check text-cyan-400 text-sm"></i>
+    <span id="toast-message">Thông báo</span>
+  </div>
+
+  <script>
+    // ==================== BẢO MẬT & BẢNG TUẦN HOÀN ====================
+    const PASSWORD_HASH = "e9f362cb81574293bb3b0e92561a2ef7895f6a8030620ee1d0d74970ef2121e9";
+    const MAX_ATTEMPTS = 5;
+    const LOCKOUT_TIME_MS = 60 * 1000;
+
+    const AUTH_SECURITY_STATE_KEY = 'ptos_auth_security_state_v1';
+    const CUSTOM_PASSWORD_HASH_KEY = 'ptos_custom_password_hash_v1';
+    const RECOVERY_CODE_HASH = '022293788fc633fd8e65558689bd5cb187ee42296d8aaccf247dc9556304c2ab';
+    let recoveryFailures = 0;
+    let recoveryHumanVerified = false;
+    let recoveryPanelOpenedAt = 0;
+    let recoveryCorrectSymbol = '';
+    let failedAttempts = 0; let isLockedOut = false; let lockoutUntil = 0; let isTableRendered = false; let isVerifying = false; let filterTimeout = null;
+
+    function persistAuthSecurityState() {
+      try {
+        window.__PTOS_SAFE_STORAGE__.setItem(AUTH_SECURITY_STATE_KEY, JSON.stringify({
+          failedAttempts,
+          recoveryFailures,
+          lockoutUntil,
+          savedAt: Date.now()
+        }));
+      } catch (error) {
+        console.warn('Không thể lưu trạng thái khóa PTOS:', error);
+      }
+    }
+
+    function restoreAuthSecurityState() {
+      try {
+        const raw = window.__PTOS_SAFE_STORAGE__.getItem(AUTH_SECURITY_STATE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        failedAttempts = Math.max(0, Math.min(MAX_ATTEMPTS, Number(saved.failedAttempts) || 0));
+        recoveryFailures = Math.max(0, Math.min(3, Number(saved.recoveryFailures) || 0));
+        lockoutUntil = Math.max(0, Number(saved.lockoutUntil) || 0);
+        isLockedOut = lockoutUntil > Date.now();
+        if (!isLockedOut && lockoutUntil) {
+          failedAttempts = 0;
+          recoveryFailures = 0;
+          lockoutUntil = 0;
+          persistAuthSecurityState();
+        }
+      } catch (error) {
+        failedAttempts = 0; recoveryFailures = 0; isLockedOut = false; lockoutUntil = 0;
+      }
+    }
+
+    function activateAuthLockout(reason = 'Đã phát hiện hoạt động vượt qua xác thực.') {
+      failedAttempts = MAX_ATTEMPTS;
+      isLockedOut = true;
+      lockoutUntil = Date.now() + LOCKOUT_TIME_MS;
+      persistAuthSecurityState();
+      updateAttemptsDisplay();
+      const msg = document.getElementById('lockout-msg');
+      const btn = document.getElementById('auth-btn');
+      if (msg) {
+        msg.textContent = `${reason} PTOS đã khóa đăng nhập trong 60 giây.`;
+        msg.classList.remove('hidden');
+      }
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+      }
+      const recoveryPanel = document.getElementById('password-recovery-panel');
+      if (recoveryPanel) recoveryPanel.classList.add('hidden');
+      recoveryHumanVerified = false;
+      const screen = document.getElementById('auth-screen');
+      if (screen) screen.classList.remove('hidden');
+    }
+
+    restoreAuthSecurityState();
+
+    function getActivePasswordHash() {
+      try { return window.__PTOS_SAFE_STORAGE__.getItem(CUSTOM_PASSWORD_HASH_KEY) || PASSWORD_HASH; }
+      catch { return PASSWORD_HASH; }
+    }
+
+    function sha256Fallback(ascii) {
+      function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
+      const mathPow = Math.pow, maxWord = mathPow(2, 32);
+      let result = '', words = [], asciiBitLength = ascii.length * 8;
+      const hash = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const k = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      ascii += '\x80';
+      while (ascii.length % 64 - 56) ascii += '\x00';
+      for (let i = 0; i < ascii.length; i++) {
+        const j = ascii.charCodeAt(i);
+        words[i >> 2] |= j << ((3 - i) % 4) * 8;
+      }
+      words[words.length] = ((asciiBitLength / maxWord) | 0);
+      words[words.length] = (asciiBitLength);
+      for (let j = 0; j < words.length;) {
+        const w = words.slice(j, j += 16), oldHash = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] +
+            (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+          const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash.unshift((temp1 + temp2) | 0);
+          hash[4] = (hash[4] + temp1) | 0;
+          hash.pop();
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += ((b < 16) ? 0 : '') + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    async function sha256(message) {
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const msgBuffer = new TextEncoder().encode(message);
+          const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+          const hashArray = Array.from(new Uint8Array(hashBuffer));
+          return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (_) {}
+      const utf8Bytes = unescape(encodeURIComponent(message));
+      return sha256Fallback(utf8Bytes);
+    }
+
+    const PTOS_CUSTOM_PASS_FLAG = 'ptos_custom_password_enabled_v1';
+    function isPTOSPasswordRequired() {
+      try {
+        return window.__PTOS_SAFE_STORAGE__.getItem(PTOS_CUSTOM_PASS_FLAG) === '1' && !!window.__PTOS_SAFE_STORAGE__.getItem(CUSTOM_PASSWORD_HASH_KEY);
+      } catch (_) { return false; }
+    }
+    function syncAuthScreenMode() {
+      const required = isPTOSPasswordRequired();
+      const passBox = document.getElementById('auth-password-box');
+      const attemptsLine = document.getElementById('auth-attempts-line');
+      const forgotBtn = document.getElementById('forgot-password-btn');
+      const btnText = document.getElementById('auth-btn-text');
+      const sub = document.getElementById('auth-subtitle');
+      if (passBox) passBox.classList.toggle('hidden', !required);
+      if (attemptsLine) attemptsLine.classList.toggle('hidden', !required);
+      if (forgotBtn) forgotBtn.classList.toggle('hidden', !required);
+      if (btnText) btnText.textContent = required ? 'Mở khóa hệ thống' : 'ĐĂNG NHẬP';
+      if (sub) sub.textContent = required
+        ? 'Hệ thống đang được bảo vệ bằng mật khẩu cá nhân của bạn'
+        : 'Không cần mật khẩu · Không cần Wi-Fi — Bấm Đăng nhập để vào ngay';
+    }
+
+    function checkLockout() {
+      const wasLocked = isLockedOut || lockoutUntil > 0;
+      restoreAuthSecurityState();
+      const msg = document.getElementById('lockout-msg');
+      const btn = document.getElementById('auth-btn');
+      if (isLockedOut && Date.now() < lockoutUntil) {
+        const remaining = Math.ceil((lockoutUntil - Date.now()) / 1000);
+        if (msg) {
+          msg.textContent = `Hệ thống tạm khóa. Thử lại sau ${remaining} giây.`;
+          msg.classList.remove('hidden');
+        }
+        if (btn) {
+          btn.disabled = true;
+          btn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+        return true;
+      }
+      if (wasLocked) {
+        isLockedOut = false;
+        failedAttempts = 0;
+        recoveryFailures = 0;
+        lockoutUntil = 0;
+        persistAuthSecurityState();
+        if (msg) msg.classList.add('hidden');
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+        updateAttemptsDisplay();
+      }
+      return false;
+    }
+
+    function updateAttemptsDisplay() { document.getElementById('attempts-left').textContent = Math.max(0, MAX_ATTEMPTS - failedAttempts); }
+
+    function shuffleRecoveryChoices(items) {
+      const list = [...items];
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1);
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    }
+
+    function showRecoveryPassword() {
+      if (checkLockout()) return;
+      const panel = document.getElementById('password-recovery-panel');
+      if (!panel) return;
+      panel.classList.remove('hidden');
+      document.getElementById('recovery-human-step').classList.remove('hidden');
+      document.getElementById('recovery-key-step').classList.add('hidden');
+      document.getElementById('recovery-key-input').value = '';
+      document.getElementById('recovery-new-password').value = '';
+      document.getElementById('recovery-website').value = '';
+      recoveryHumanVerified = false;
+      recoveryPanelOpenedAt = performance.now();
+      const symbols = ['★','◆','●','▲','✦','☀','⬟','♥','✚'];
+      recoveryCorrectSymbol = symbols[crypto.getRandomValues(new Uint32Array(1))[0] % symbols.length];
+      const choices = shuffleRecoveryChoices([recoveryCorrectSymbol, ...shuffleRecoveryChoices(symbols.filter(s => s !== recoveryCorrectSymbol)).slice(0, 5)]);
+      document.getElementById('recovery-target').textContent = recoveryCorrectSymbol;
+      document.getElementById('recovery-human-status').textContent = 'Chọn biểu tượng trùng khớp để tiếp tục.';
+      document.getElementById('recovery-challenge-grid').innerHTML = choices.map((symbol, index) =>
+        `<button type="button" onclick="verifyRecoveryHumanChoice(${index}, event)" class="rounded-lg border border-slate-700 bg-slate-950 hover:border-cyan-400 hover:bg-cyan-950/50 py-3 text-xl text-white transition" aria-label="Lựa chọn ${index + 1}">${symbol}</button>`
+      ).join('');
+    }
+
+    function recordRecoveryFailure(reason, immediate = false) {
+      recoveryFailures = Math.min(3, recoveryFailures + 1);
+      persistAuthSecurityState();
+      const status = document.getElementById('recovery-human-status');
+      const keyStatus = document.getElementById('recovery-key-status');
+      if (status) status.textContent = reason;
+      if (keyStatus) keyStatus.textContent = reason;
+      if (immediate || recoveryFailures >= 3) {
+        activateAuthLockout('PTOS phát hiện thao tác khôi phục bất thường hoặc nghi vấn tự động.');
+      }
+    }
