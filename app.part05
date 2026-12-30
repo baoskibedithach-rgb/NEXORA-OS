@@ -1,0 +1,1000 @@
+    background: radial-gradient(circle, rgba(168,121,232,.24) 0%, rgba(168,121,232,.065) 42%, transparent 70%) !important;
+  }
+  html.nexora-amethyst-edition #nexora-welcome-screen::after {
+    background: linear-gradient(115deg,transparent 25%,rgba(218,194,255,.10) 48%,transparent 68%) !important;
+  }
+  html.nexora-amethyst-edition #nexora-welcome-card {
+    border-color: rgba(168,121,232,.48) !important;
+    background: linear-gradient(150deg,rgba(24,19,9,.96),rgba(9,8,6,.94)) !important;
+    box-shadow: 0 30px 90px rgba(0,0,0,.58), 0 0 0 1px rgba(168,121,232,.08), 0 0 72px rgba(168,121,232,.14) !important;
+  }
+  html.nexora-amethyst-edition #nexora-welcome-logo {
+    color: #e2ccff !important;
+    background: linear-gradient(145deg,rgba(168,121,232,.20),rgba(125,83,17,.15)) !important;
+    border-color: rgba(218,194,255,.52) !important;
+    box-shadow: inset 0 0 22px rgba(168,121,232,.10), 0 0 30px rgba(168,121,232,.12) !important;
+  }
+  html.nexora-amethyst-edition #nexora-welcome-screen .nexora-kicker {
+    color: #c8a7ff !important;
+    text-shadow: 0 0 18px rgba(168,121,232,.26);
+  }
+  html.nexora-amethyst-edition #nexora-welcome-screen h1 {
+    color: #eee3ff !important;
+    text-shadow: 0 0 28px rgba(168,121,232,.20);
+  }
+  html.nexora-amethyst-edition #nexora-welcome-screen p { color: #ddd2ef !important; }
+  html.nexora-amethyst-edition #nexora-welcome-screen .nexora-subtitle { color: #a99bbf !important; }
+  html.nexora-amethyst-edition #nexora-welcome-continue,
+  html.nexora-amethyst-edition #nexora-wake-button {
+    color: #160b27 !important;
+    border-color: rgba(226,204,255,.72) !important;
+    background: linear-gradient(115deg,#56358f 0%,#a879e8 48%,#f0e2ff 100%) !important;
+    box-shadow: 0 12px 32px rgba(128,83,194,.24), inset 0 1px 0 rgba(255,255,255,.32) !important;
+  }
+  html.nexora-amethyst-edition #nexora-welcome-foot { color: #85739f !important; }
+  #nexora-golden-badge,
+  #nexora-login-golden-badge {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: fit-content;
+    margin: 0 auto 16px;
+    padding: 7px 12px;
+    border: 1px solid rgba(168,121,232,.48);
+    border-radius: 999px;
+    color: #e2ccff;
+    background: linear-gradient(100deg,rgba(86,53,143,.18),rgba(168,121,232,.10));
+    font: 900 9px/1 Inter,system-ui,sans-serif;
+    letter-spacing: .16em;
+    text-shadow: 0 0 14px rgba(168,121,232,.25);
+    box-shadow: 0 0 24px rgba(168,121,232,.08);
+  }
+  html.nexora-amethyst-edition #nexora-golden-badge,
+  html.nexora-amethyst-edition #nexora-login-golden-badge {
+    display: flex;
+    animation: nx-golden-badge-in .8s .16s cubic-bezier(.16,1,.3,1) both;
+  }
+  @keyframes nx-golden-badge-in {
+    from { opacity: 0; transform: translateY(9px) scale(.94); filter: blur(5px); }
+    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  }
+
+  /* Login screen and its main action. */
+  html.nexora-amethyst-edition #auth-screen {
+    background:
+      radial-gradient(ellipse at 50% 38%,rgba(168,121,232,.16),transparent 48%),
+      rgba(7,6,4,.96) !important;
+  }
+  html.nexora-amethyst-edition #auth-screen > .glass-panel {
+    position: relative;
+    border-color: rgba(168,121,232,.42) !important;
+    background: linear-gradient(150deg,rgba(28,22,10,.97),rgba(7,7,5,.97)) !important;
+    box-shadow: 0 28px 90px rgba(0,0,0,.58),0 0 58px rgba(168,121,232,.12) !important;
+  }
+  html.nexora-amethyst-edition #auth-screen .glass-panel > div:first-of-type {
+    color: #e2ccff !important;
+    border-color: rgba(168,121,232,.50) !important;
+    background: rgba(86,53,143,.20) !important;
+    box-shadow: 0 0 30px rgba(168,121,232,.12) !important;
+  }
+  html.nexora-amethyst-edition #auth-screen h2 { color: #eee3ff !important; }
+  html.nexora-amethyst-edition #auth-btn {
+    color: #160b27 !important;
+    background: linear-gradient(110deg,#56358f,#a879e8 52%,#f0e2ff) !important;
+    box-shadow: 0 10px 32px rgba(128,83,194,.24) !important;
+  }
+  html.nexora-amethyst-edition #forgot-password-btn,
+  html.nexora-amethyst-edition #password-recovery-panel > p:first-child { color: #c8a7ff !important; }
+
+  /* Keep a subtle warm grid across the workspace after login. */
+  html.nexora-amethyst-edition .grid-overlay {
+    background-image: linear-gradient(to right, rgba(168,121,232,.035) 1px, transparent 1px),
+                      linear-gradient(to bottom, rgba(168,121,232,.035) 1px, transparent 1px) !important;
+  }
+
+  /* Keep the rare accent visible after login and when opening apps. */
+  html.nexora-amethyst-edition .glass-panel {
+    border-color: rgba(145,108,205,.28) !important;
+    box-shadow: 0 18px 48px rgba(0,0,0,.28),0 0 26px rgba(145,108,205,.045);
+  }
+  html.nexora-amethyst-edition #dock-bar,
+  html.nexora-amethyst-edition #app-drawer-panel {
+    border-color: rgba(168,121,232,.44) !important;
+    box-shadow: 0 0 34px rgba(145,108,205,.12),0 18px 48px rgba(0,0,0,.42) !important;
+  }
+  html.nexora-amethyst-edition #dock-bar .dock-grip,
+  html.nexora-amethyst-edition #dock-bar #dock-swipe-handle > i {
+    color: #c8a7ff !important;
+    background-color: #9c6bd9 !important;
+  }
+  html.nexora-amethyst-edition #dock-swipe-handle { color: #d9c6f1 !important; }
+  html.nexora-amethyst-edition #app-drawer-panel h3,
+  html.nexora-amethyst-edition #app-drawer-panel .text-cyan-300,
+  html.nexora-amethyst-edition #app-drawer-panel .text-sky-300 {
+    color: #c8a7ff !important;
+  }
+  html.nexora-amethyst-edition .text-cyan-300,
+  html.nexora-amethyst-edition .text-cyan-400,
+  html.nexora-amethyst-edition .text-sky-300,
+  html.nexora-amethyst-edition .text-sky-200 {
+    color: #a879e8 !important;
+  }
+  html.nexora-amethyst-edition .border-cyan-400\/40,
+  html.nexora-amethyst-edition .border-cyan-500\/30,
+  html.nexora-amethyst-edition .border-sky-400\/40 {
+    border-color: rgba(168,121,232,.38) !important;
+  }
+  html.nexora-amethyst-edition #nexora-sleep-screen {
+    background: radial-gradient(ellipse at 50% 42%,rgba(168,121,232,.16),transparent 48%),#080704 !important;
+  }
+  html.nexora-amethyst-edition #nexora-sleep-card {
+    border-color: rgba(168,121,232,.42) !important;
+    background: rgba(18,14,7,.94) !important;
+    box-shadow: 0 24px 72px rgba(0,0,0,.55),0 0 42px rgba(168,121,232,.10) !important;
+  }
+  html.nexora-amethyst-edition #nexora-sleep-card h2 { color: #eee3ff !important; }
+
+  @media (max-width: 520px) {
+    html.nexora-amethyst-edition #nexora-welcome-card { box-shadow: 0 22px 62px rgba(0,0,0,.60),0 0 38px rgba(168,121,232,.12) !important; }
+    #nexora-golden-badge { font-size: 8px; letter-spacing: .11em; }
+  }
+
+  /* Rare Golden Edition gets the same new layout with a complete warm-metal treatment. */
+  html.nexora-amethyst-edition #auth-screen {
+    background:
+      radial-gradient(ellipse at 50% 20%,rgba(168,121,232,.18),transparent 43%),
+      radial-gradient(ellipse at 12% 82%,rgba(86,53,143,.12),transparent 38%),
+      linear-gradient(145deg,#0d0916 0%,#151007 52%,#080705 100%) !important;
+  }
+  html.nexora-amethyst-edition #auth-screen::before {
+    background-image: linear-gradient(rgba(168,121,232,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(168,121,232,.05) 1px,transparent 1px);
+  }
+  html.nexora-amethyst-edition #auth-screen::after { border-color: rgba(168,121,232,.12); box-shadow: 0 0 0 42px rgba(168,121,232,.025),0 0 0 90px rgba(168,121,232,.016); }
+  html.nexora-amethyst-edition #auth-screen > .nx-login-shell {
+    border-color: rgba(168,121,232,.42) !important;
+    background: radial-gradient(ellipse at 50% -5%,rgba(168,121,232,.18),transparent 46%),linear-gradient(155deg,rgba(31,24,11,.985),rgba(10,8,5,.99) 68%) !important;
+    box-shadow: 0 34px 100px rgba(0,0,0,.62),0 0 72px rgba(168,121,232,.11),inset 0 1px 0 rgba(242,232,255,.08) !important;
+  }
+  html.nexora-amethyst-edition #auth-screen > .nx-login-shell::before { background: linear-gradient(90deg,transparent,rgba(255,225,156,.82),transparent); }
+  html.nexora-amethyst-edition #auth-screen .nx-login-emblem {
+    color: #f0e2ff;
+    border-color: rgba(218,194,255,.55);
+    background: linear-gradient(145deg,rgba(86,53,143,.34),rgba(48,31,80,.35));
+    box-shadow: 0 12px 34px rgba(128,83,194,.18),inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  html.nexora-amethyst-edition #auth-screen .nx-login-emblem::before { border-color: rgba(168,121,232,.24); }
+  html.nexora-amethyst-edition #auth-screen .nx-login-emblem span { text-shadow: 0 0 26px rgba(168,121,232,.58); }
+  html.nexora-amethyst-edition #auth-screen .nx-login-eyebrow,
+  html.nexora-amethyst-edition #auth-screen .nx-login-title,
+  html.nexora-amethyst-edition #auth-screen .nx-login-footer > span:first-child { color: #ffe9ad !important; }
+  html.nexora-amethyst-edition #auth-screen .nx-login-live-dot { background: #efd080; box-shadow: 0 0 10px rgba(200,167,255,.75); }
+  html.nexora-amethyst-edition #auth-screen .nx-login-mode,
+  html.nexora-amethyst-edition #auth-screen .nx-login-subtitle { color: #a99bbf !important; }
+  html.nexora-amethyst-edition #auth-screen .nx-login-connection { color: #cab7ed; border-color: rgba(168,121,232,.23); background: rgba(70,46,117,.12); }
+  html.nexora-amethyst-edition #auth-screen .nx-login-connection i { color: #a879e8; }
+  html.nexora-amethyst-edition #auth-screen #auth-password-input { border-color: rgba(168,121,232,.28); background: rgba(12,9,4,.78); }
+  html.nexora-amethyst-edition #auth-screen #auth-password-input:focus { border-color: rgba(218,194,255,.72); box-shadow: 0 0 0 3px rgba(168,121,232,.12),0 0 24px rgba(168,121,232,.08); }
+  html.nexora-amethyst-edition #auth-screen .nx-login-field-label,
+  html.nexora-amethyst-edition #auth-screen .nx-login-input-wrap > i { color: #b995ef; }
+  html.nexora-amethyst-edition #auth-screen .nx-login-footer { border-color: rgba(168,121,232,.17); color: #75638e; }
+  html.nexora-amethyst-edition #auth-screen .nx-login-footer-status { color: #a38acb; }
+  html.nexora-amethyst-edition #auth-screen .nx-login-recovery { border-color: rgba(168,121,232,.26); background: rgba(20,15,7,.92); }
+  html.nexora-amethyst-edition #auth-screen .nx-login-recovery-title,
+  html.nexora-amethyst-edition #auth-screen .nx-login-forgot { color: #c8a7ff; }
+
+
+  html.nexora-amethyst-edition #nexora-lock-return-screen {
+    background:radial-gradient(ellipse at 50% 42%,rgba(91,59,145,.2),transparent 42%),
+      radial-gradient(ellipse at 50% 105%,rgba(54,35,91,.15),transparent 45%),
+      linear-gradient(145deg,#080705 0%,#171105 52%,#080705 100%);
+  }
+  html.nexora-amethyst-edition #nexora-lock-return-screen .nx137-lock-emblem {
+    color:#f0e2ff; border-color:rgba(168,121,232,.48);
+    background:linear-gradient(145deg,rgba(154,104,27,.34),rgba(20,15,7,.92));
+    box-shadow:0 0 48px rgba(168,121,232,.2),inset 0 0 25px rgba(168,121,232,.08);
+  }
+  html.nexora-amethyst-edition #nexora-lock-return-screen .nx137-lock-brand span,
+  html.nexora-amethyst-edition #nexora-lock-return-screen .nx137-lock-caption,
+  html.nexora-amethyst-edition #nexora-lock-return-screen .nx137-lock-status { color:#a879e8; }
+  html.nexora-amethyst-edition #nexora-lock-return-screen .nx137-lock-track i { background:linear-gradient(90deg,#4e2d82,#a879e8 55%,#f0e2ff); }
+  html.nexora-amethyst-edition #nexora-lock-clock .nx137-clock-trigger,
+  html.nexora-amethyst-edition #nexora-lock-clock .nx137-clock-panel { border-color:rgba(168,121,232,.35); }
+  html.nexora-amethyst-edition #nexora-lock-clock .nx137-clock-trigger-icon,
+  html.nexora-amethyst-edition #nexora-lock-clock .nx137-clock-eyebrow { color:#a879e8; }
+
+</style>
+<script id="nexora-rare-edition-labels">
+(function () {
+  document.addEventListener('DOMContentLoaded', function () {
+    var edition = document.documentElement.getAttribute('data-nexora-edition') || 'standard';
+    var labels = {
+      golden: '✦ GOLDEN EDITION · RARE APPEARANCE',
+      ruby: '♦ RUBY EDITION · ACHIEVEMENT UNLOCKED',
+      amethyst: '✦ AMETHYST / JADE EDITION · ACHIEVEMENT UNLOCKED'
+    };
+    if (!labels[edition]) return;
+    var shortLabel = labels[edition].replace(' · RARE APPEARANCE', '');
+    ['nexora-golden-badge', 'nexora-login-golden-badge'].forEach(function (id) {
+      var node = document.getElementById(id);
+      if (!node) return;
+      node.textContent = labels[edition];
+      node.setAttribute('aria-label', shortLabel);
+    });
+  }, { once: true });
+})();
+</script>
+<style id="nexora-v146-prelogin-workspace-guard">
+  /* Keep the workspace fully hidden until authentication succeeds. This prevents
+     the desktop/Dock from flashing through the welcome-to-login transition. */
+  body.nexora-workspace-locked:not(.nexora-session-exit) > main.relative.z-10,
+  body.nexora-workspace-locked:not(.nexora-session-exit) > #dock-bar,
+  body.nexora-workspace-locked:not(.nexora-session-exit) > #app-drawer-panel {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  body.nexora-workspace-locked > main.relative.z-10,
+  body.nexora-workspace-locked > #dock-bar {
+    transition: none !important;
+  }
+  #auth-screen {
+    background-color: #070913 !important;
+    isolation: isolate;
+  }
+</style>
+
+<style id="nexora-148-cosmic-reference-display">
+  /* v1.4.8 — Full-screen NEXORA scene based on the supplied visual reference. */
+  :root { --nx-ref-accent:#a6a8ff; --nx-ref-glow:rgba(120,137,255,.22); --nx-ref-orbit:rgba(127,145,255,.30); }
+  html, body { min-height:100%; background:#020307 !important; }
+  body { overflow-x:hidden !important; }
+  #nexora-ambient-display {
+    position:fixed !important; inset:0 !important; z-index:0 !important;
+    display:block !important; width:100vw !important; height:100vh !important; height:100dvh !important;
+    min-height:100vh !important; min-height:100dvh !important; max-width:none !important;
+    overflow:hidden !important; border:0 !important; border-radius:0 !important;
+    background:#020307 !important; box-shadow:none !important; isolation:isolate;
+  }
+  #nexora-ambient-display::before {
+    content:""; position:absolute; inset:-2%; z-index:-3; pointer-events:none;
+    background-image:
+      radial-gradient(1.5px 1.5px at 5% 17%,rgba(255,255,255,.95) 48%,transparent 100%),
+      radial-gradient(1px 1px at 13% 56%,rgba(208,221,255,.85) 48%,transparent 100%),
+      radial-gradient(1.5px 1.5px at 22% 27%,rgba(255,255,255,.9) 48%,transparent 100%),
+      radial-gradient(1px 1px at 31% 9%,rgba(196,215,255,.8) 48%,transparent 100%),
+      radial-gradient(1px 1px at 39% 65%,rgba(255,255,255,.75) 48%,transparent 100%),
+      radial-gradient(1.5px 1.5px at 48% 18%,rgba(255,255,255,.9) 48%,transparent 100%),
+      radial-gradient(1px 1px at 58% 77%,rgba(201,216,255,.8) 48%,transparent 100%),
+      radial-gradient(1px 1px at 67% 31%,rgba(255,255,255,.8) 48%,transparent 100%),
+      radial-gradient(1.5px 1.5px at 78% 13%,rgba(255,255,255,.9) 48%,transparent 100%),
+      radial-gradient(1px 1px at 88% 58%,rgba(197,214,255,.8) 48%,transparent 100%),
+      radial-gradient(1px 1px at 96% 24%,rgba(255,255,255,.85) 48%,transparent 100%);
+    background-size: 690px 510px,730px 570px,810px 610px,770px 560px,900px 700px,680px 520px,830px 610px,760px 590px,920px 680px,710px 540px,840px 640px;
+    opacity:.75; animation:nx-ref-starfield-pan 110s linear infinite;
+  }
+  #nexora-ambient-display::after {
+    content:""; position:absolute; inset:0; z-index:-2; pointer-events:none;
+    background:
+      radial-gradient(ellipse at 50% 42%,rgba(35,53,113,.17),transparent 28%),
+      radial-gradient(ellipse at 77% 33%,rgba(28,49,105,.20),transparent 29%),
+      radial-gradient(ellipse at 19% 68%,rgba(22,42,98,.18),transparent 27%),
+      radial-gradient(ellipse at 50% 50%,transparent 36%,rgba(0,0,0,.48) 100%);
+  }
+  #nexora-workspace-header {
+    position:fixed !important; top:14px !important; right:16px !important; left:auto !important;
+    z-index:25 !important; width:auto !important; padding:0 !important; justify-content:flex-end !important;
+    pointer-events:none;
+  }
+  #nexora-workspace-header > * { pointer-events:auto; }
+  #nexora-workspace-header .nx-workspace-brand { display:none !important; }
+  #nexora-workspace-header button {
+    background:rgba(5,8,18,.58) !important; border-color:rgba(160,174,255,.16) !important;
+    color:#dce4ff !important; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  }
+  .nx-cosmos-backdrop { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+  .nx-ref-star {
+    position:absolute; left:var(--x); top:var(--y); width:var(--s); height:var(--s);
+    border-radius:50%; background:#e9f0ff; opacity:.3;
+    box-shadow:0 0 5px 1px rgba(189,207,255,.38);
+    animation:nx-ref-twinkle var(--t) ease-in-out var(--delay) infinite alternate;
+  }
+  .nx-ref-spark { position:absolute; width:15px; height:15px; opacity:.62; }
+  .nx-ref-spark::before,.nx-ref-spark::after { content:""; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:#dce8ff; border-radius:99px; box-shadow:0 0 12px rgba(171,195,255,.8); }
+  .nx-ref-spark::before { width:1px; height:20px; }
+  .nx-ref-spark::after { width:20px; height:1px; }
+  .spark-a { left:34.5%; top:24%; transform:scale(1.05); animation:nx-ref-sparkle 5.4s ease-in-out -1s infinite; }
+  .spark-b { left:68%; top:15%; transform:scale(.72); animation:nx-ref-sparkle 6.8s ease-in-out -3s infinite; }
+  .spark-c { left:78%; top:70%; transform:scale(.58); animation:nx-ref-sparkle 7.2s ease-in-out -2s infinite; }
+  .spark-d { left:17%; top:62%; transform:scale(.48); animation:nx-ref-sparkle 6.2s ease-in-out -4s infinite; }
+  .nx-cosmos-nebula { position:absolute; width:58vw; height:34vw; min-width:420px; min-height:260px; border-radius:50%; filter:blur(48px); opacity:.16; transform:rotate(-24deg); }
+  .nebula-a { left:-15%; top:42%; background:radial-gradient(ellipse,rgba(42,67,150,.7),rgba(23,35,83,.22) 38%,transparent 70%); animation:nx-ref-nebula-drift 38s ease-in-out infinite alternate; }
+  .nebula-b { right:-18%; top:12%; background:radial-gradient(ellipse,rgba(49,67,143,.68),rgba(25,35,83,.2) 40%,transparent 72%); animation:nx-ref-nebula-drift 46s ease-in-out -14s infinite alternate-reverse; }
+  .nx-cosmos-wide-orbit { position:absolute; left:50%; top:50%; width:min(112vw,1500px); height:min(51vw,560px); border:1px solid rgba(92,112,199,.075); border-radius:50%; transform:translate(-50%,-50%) rotate(-18deg); }
+  .nx-cosmos-wide-orbit.orbit-a { animation:nx-ref-wide-orbit 130s linear infinite; }
+  .nx-cosmos-wide-orbit.orbit-b { width:min(94vw,1260px); height:min(66vw,690px); transform:translate(-50%,-50%) rotate(21deg); border-color:rgba(101,120,205,.045); animation:nx-ref-wide-orbit-reverse 170s linear infinite; }
+  .nx-cosmos-wide-orbit.orbit-c { width:min(125vw,1700px); height:min(42vw,450px); transform:translate(-50%,-50%) rotate(-10deg); border-color:rgba(83,104,188,.04); }
+  .nx-ref-lockup {
+    position:absolute; left:50%; top:49%; transform:translate(-50%,-50%);
+    width:min(94vw,860px); display:flex; flex-direction:column; align-items:center; text-align:center;
+    z-index:3; pointer-events:none;
+  }
+  .nx-ref-emblem { position:relative; width:clamp(110px,13vw,150px); height:clamp(104px,12vw,138px); display:grid; place-items:center; margin-bottom:17px; }
+  .nx-ref-emblem-aura { position:absolute; width:92%; height:92%; border-radius:50%; background:radial-gradient(circle,rgba(156,170,255,.23),rgba(90,108,190,.08) 42%,transparent 72%); filter:blur(15px); animation:nx-ref-aura-breathe 5.4s ease-in-out infinite alternate; }
+  .nx-ref-emblem-orbit { position:absolute; width:clamp(210px,23vw,285px); height:clamp(72px,8.5vw,104px); border:1px solid var(--nx-ref-orbit); border-radius:50%; transform:rotate(-17deg); box-shadow:0 0 23px rgba(111,129,220,.06),inset 0 0 18px rgba(111,129,220,.025); animation:nx-ref-emblem-turn 32s linear infinite; }
+  .nx-ref-emblem-satellite { position:absolute; width:12px; height:12px; border-radius:50%; background:#f5f7ff; box-shadow:0 0 9px 3px var(--nx-ref-glow),0 0 22px rgba(197,208,255,.56); }
+  .nx-ref-emblem-satellite.satellite-a { left:18%; bottom:-5px; }
+  .nx-ref-emblem-satellite.satellite-b { right:18%; top:-5px; width:10px; height:10px; }
+  .nx-ref-emblem-star { position:relative; z-index:2; width:clamp(64px,7vw,86px); height:clamp(64px,7vw,86px); clip-path:polygon(50% 0%,59% 39%,100% 50%,59% 61%,50% 100%,41% 61%,0% 50%,41% 39%); background:linear-gradient(145deg,#fff 0%,#e7eaff 42%,var(--nx-ref-accent) 100%); filter:drop-shadow(0 0 13px rgba(190,202,255,.86)) drop-shadow(0 0 36px var(--nx-ref-glow)); animation:nx-ref-star-breathe 4.6s ease-in-out infinite alternate,nx-ref-star-turn 42s linear infinite; }
+  .nx-ref-wordmark { display:flex; justify-content:center; align-items:baseline; gap:.18em; color:#f6f7ff; font:500 clamp(31px,4vw,48px)/1.12 Inter,system-ui,sans-serif; letter-spacing:.17em; text-indent:.17em; white-space:nowrap; text-shadow:0 0 24px rgba(155,169,255,.12); }
+  .nx-ref-wordmark b { color:var(--nx-ref-accent); font-weight:500; }
+  .nx-ref-tagline { margin-top:14px; display:flex; justify-content:center; align-items:center; gap:16px; color:#9397ab; font:700 clamp(7px,.68vw,10px)/1.5 Inter,system-ui,sans-serif; letter-spacing:.42em; white-space:nowrap; }
+  .nx-ref-tagline i { display:block; width:30px; height:1px; background:linear-gradient(90deg,transparent,rgba(191,198,235,.55)); }
+  .nx-ref-tagline i:last-child { transform:scaleX(-1); }
+  .nx-ref-status { width:clamp(220px,20vw,252px); height:40px; margin-top:35px; display:grid; place-items:center; border:1px solid var(--nx-ref-accent); border-radius:999px; color:#c4c5d6; background:rgba(3,5,13,.22); box-shadow:0 0 17px var(--nx-ref-glow),inset 0 0 12px rgba(130,143,255,.035); font:600 12px/1 Inter,system-ui,sans-serif; animation:nx-ref-status-glow 3.8s ease-in-out infinite alternate; }
+  .nx-ref-loading-dots { display:flex; align-items:center; justify-content:center; gap:19px; margin-top:23px; height:12px; }
+  .nx-ref-loading-dots i { display:block; width:8px; height:8px; border-radius:50%; background:#59617f; box-shadow:0 0 0 transparent; animation:nx-ref-dot-pulse 1.25s ease-in-out infinite; }
+  .nx-ref-loading-dots i:nth-child(2) { animation-delay:.18s; }
+  .nx-ref-loading-dots i:nth-child(3) { animation-delay:.36s; }
+  html.nexora-golden-edition #nexora-ambient-display { --nx-ref-accent:#efd08b; --nx-ref-glow:rgba(232,189,88,.25); --nx-ref-orbit:rgba(232,189,88,.34); }
+  html.nexora-golden-edition .nx-ref-emblem-star { background:linear-gradient(145deg,#fffdf3 0%,#f4dfaa 42%,#bd8b39 100%); filter:drop-shadow(0 0 14px rgba(255,225,159,.84)) drop-shadow(0 0 38px rgba(205,155,64,.34)); }
+  html.nexora-ruby-edition #nexora-ambient-display { --nx-ref-accent:#f1a1b4; --nx-ref-glow:rgba(227,75,102,.24); --nx-ref-orbit:rgba(255,183,196,.32); }
+  html.nexora-amethyst-edition #nexora-ambient-display { --nx-ref-accent:#d1b2ff; --nx-ref-glow:rgba(168,121,232,.25); --nx-ref-orbit:rgba(218,194,255,.34); }
+  @keyframes nx-ref-twinkle { 0%{opacity:.12;transform:scale(.7)} 100%{opacity:.9;transform:scale(1.35)} }
+  @keyframes nx-ref-sparkle { 0%,100%{opacity:.28;filter:brightness(.8)} 50%{opacity:1;filter:brightness(1.7)} }
+  @keyframes nx-ref-starfield-pan { from{background-position:0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0} to{background-position:340px -220px,-260px 190px,220px 260px,-310px -180px,280px 210px,-200px 320px,300px -170px,-250px 230px,190px -280px,-180px 210px,260px 190px} }
+  @keyframes nx-ref-nebula-drift { from{transform:translate3d(-2%,-3%,0) rotate(-24deg) scale(.96)} to{transform:translate3d(5%,4%,0) rotate(-16deg) scale(1.1)} }
+  @keyframes nx-ref-wide-orbit { from{transform:translate(-50%,-50%) rotate(-18deg)} to{transform:translate(-50%,-50%) rotate(342deg)} }
+  @keyframes nx-ref-wide-orbit-reverse { from{transform:translate(-50%,-50%) rotate(21deg)} to{transform:translate(-50%,-50%) rotate(-339deg)} }
+  @keyframes nx-ref-emblem-turn { from{transform:rotate(-17deg)} to{transform:rotate(343deg)} }
+  @keyframes nx-ref-star-turn { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+  @keyframes nx-ref-star-breathe { from{opacity:.84;filter:drop-shadow(0 0 10px rgba(190,202,255,.62)) drop-shadow(0 0 24px var(--nx-ref-glow))} to{opacity:1;filter:drop-shadow(0 0 17px rgba(245,247,255,.95)) drop-shadow(0 0 42px var(--nx-ref-glow))} }
+  @keyframes nx-ref-aura-breathe { from{transform:scale(.84);opacity:.45} to{transform:scale(1.16);opacity:.95} }
+  @keyframes nx-ref-status-glow { from{box-shadow:0 0 10px var(--nx-ref-glow),inset 0 0 8px rgba(130,143,255,.02)} to{box-shadow:0 0 23px var(--nx-ref-glow),inset 0 0 14px rgba(130,143,255,.06)} }
+  @keyframes nx-ref-dot-pulse { 0%,80%,100%{opacity:.28;transform:translateY(0) scale(.8);background:#68708e;box-shadow:0 0 0 transparent} 40%{opacity:1;transform:translateY(-2px) scale(1.2);background:#f1f3ff;box-shadow:0 0 12px 3px var(--nx-ref-glow)} }
+  @media(max-width:640px) {
+    #nexora-workspace-header { top:8px !important; right:8px !important; }
+    #nexora-workspace-header button { padding:6px 8px !important; font-size:9px !important; }
+    .nx-ref-lockup { top:47%; width:96vw; }
+    .nx-ref-emblem { width:112px; height:104px; margin-bottom:14px; }
+    .nx-ref-emblem-orbit { width:210px; height:76px; }
+    .nx-ref-wordmark { font-size:clamp(27px,8vw,36px); letter-spacing:.13em; text-indent:.13em; }
+    .nx-ref-tagline { gap:8px; font-size:6px; letter-spacing:.25em; margin-top:12px; }
+    .nx-ref-tagline i { width:17px; }
+    .nx-ref-status { margin-top:29px; height:38px; }
+    .nx-cosmos-wide-orbit { width:150vw !important; height:86vw !important; }
+    #dock-bar { bottom:12px !important; transform:translateX(-50%) scale(.88); transform-origin:bottom center; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    .nx-ref-star,.nx-ref-spark,.nx-cosmos-nebula,.nx-cosmos-wide-orbit,.nx-ref-emblem-orbit,.nx-ref-emblem-star,.nx-ref-emblem-aura,.nx-ref-status,.nx-ref-loading-dots i {
+      animation-duration:28s !important;
+    }
+  }
+</style>
+
+</head>
+
+<body class="bg-[#070913] h-screen w-screen relative overflow-hidden flex flex-col items-center justify-center select-none nexora-preboot-loading nexora-workspace-locked">
+  <div class="grid-overlay absolute inset-0 z-0"></div>
+
+  <!-- NEXORA STARTUP WELCOME SCREEN -->
+  <section id="nexora-welcome-screen" class="nexora-boot-pending" role="dialog" aria-modal="true" aria-labelledby="nexora-welcome-title">
+    <div id="nexora-welcome-card">
+      <div id="nexora-welcome-logo" aria-hidden="true">
+        <span class="nx-welcome-orbit"><span class="nx150-orbit-motion motion-a"><i class="satellite-a"></i></span><span class="nx150-orbit-motion motion-b"><i class="satellite-b"></i></span></span>
+        <span class="nx-welcome-star"></span>
+        <span class="nx-welcome-blackhole"></span>
+        <span class="nx-welcome-aura"></span>
+      </div>
+      <div id="nexora-golden-badge" aria-label="NEXORA Golden Edition">✦ GOLDEN EDITION · RARE APPEARANCE</div>
+      <div id="nexora-white-badge" aria-label="NEXORA White Edition">✧ WHITE EDITION · RARE APPEARANCE</div>
+      <p class="nexora-kicker">NEXT GENERATION OPERATING SYSTEM</p>
+      <h1 id="nexora-welcome-title">NEXORA OS</h1>
+      <p>Chào mừng đến với NEXORA OS</p>
+      <p class="nexora-subtitle">Không gian làm việc và sáng tạo của bạn đã sẵn sàng.</p>
+      <div class="nx153-progress-wrap" aria-label="Hệ thống đã tải xong"><div class="nx153-startup-progress" role="progressbar" aria-label="Tiến trình tải" aria-valuemin="1" aria-valuemax="100" aria-valuenow="100"><span></span></div><span class="nx153-progress-value">100%</span></div>
+      <button id="nexora-welcome-continue" type="button">TIẾP TỤC&nbsp; →</button>
+      <p id="nexora-welcome-foot">NEXORA OS · OFFLINE EDITION</p>
+    </div>
+  </section>
+
+
+  <!-- AUTH SCREEN · NEXORA v1.3.7 redesigned interface -->
+  <div id="auth-screen" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#070913]/95 backdrop-blur-xl" aria-label="Đăng nhập NEXORA OS">
+    <div class="glass-panel nx-login-shell w-full max-w-md rounded-3xl p-8 border border-slate-700 shadow-2xl flex flex-col items-center text-center">
+      <div class="nx-login-emblem" aria-hidden="true"><span>✦</span></div>
+      <div id="nexora-login-golden-badge" aria-label="NEXORA Golden Edition">✦ GOLDEN EDITION</div>
+
+      <div class="nx-login-topline">
+        <span class="nx-login-eyebrow"><span class="nx-login-live-dot"></span>NEXORA SECURE ACCESS</span>
+        <span class="nx-login-mode">PRIVATE WORKSPACE</span>
+      </div>
+
+      <h2 class="nx-login-title">Chào mừng trở lại</h2>
+      <p id="auth-subtitle" class="nx-login-subtitle">Không gian làm việc của bạn đang chờ. Đăng nhập để tiếp tục.</p>
+      <p id="auth-attempts-line" class="hidden nx-login-attempts">Còn lại <span id="attempts-left">5</span> lần thử đăng nhập</p>
+
+      <div id="auth-conn-banner" class="nx-login-connection" role="status" aria-live="polite">
+        <i class="fa-solid fa-wifi" aria-hidden="true"></i>
+        <span id="auth-conn-text">Đang kiểm tra kết nối...</span>
+      </div>
+
+      <div class="nx-login-controls w-full flex flex-col gap-3">
+        <div id="auth-password-box" class="relative w-full hidden nx-login-password-box">
+          <label class="nx-login-field-label" for="auth-password-input">MẬT KHẨU BẢO MẬT</label>
+          <div class="nx-login-input-wrap">
+            <i class="fa-solid fa-key" aria-hidden="true"></i>
+            <input type="password" id="auth-password-input" placeholder="Nhập mật khẩu bảo mật..." autocomplete="off" />
+          </div>
+        </div>
+
+        <button id="auth-btn" type="button" onclick="verifyPassword()" class="nx-login-submit w-full py-3 px-4 rounded-xl text-white text-sm font-black tracking-wide flex items-center justify-center gap-2 cursor-pointer">
+          <span id="auth-btn-text">ĐĂNG NHẬP VÀO NEXORA</span>
+          <span class="nx-login-submit-arrow" aria-hidden="true">↗</span>
+          <div id="auth-spinner" class="spinner hidden"></div>
+        </button>
+
+        <button id="forgot-password-btn" type="button" onclick="showRecoveryPassword()" class="hidden nx-login-forgot">Quên mật khẩu?</button>
+
+        <div id="password-recovery-panel" class="hidden w-full rounded-xl p-3 text-left nx-login-recovery">
+          <p class="nx-login-recovery-title"><i class="fa-solid fa-user-shield mr-1" aria-hidden="true"></i> Xác minh bảo mật PTOS</p>
+          <p class="nx-login-recovery-copy">PTOS không hiển thị mã khôi phục trên màn hình. Hãy hoàn tất kiểm tra người thật trước.</p>
+          <div id="recovery-human-step">
+            <p class="text-[10px] text-white mb-2">Chọn đúng biểu tượng: <strong id="recovery-target" class="text-xl text-cyan-300 ml-1">★</strong></p>
+            <div id="recovery-challenge-grid" class="grid grid-cols-3 gap-2"></div>
+            <p id="recovery-human-status" class="text-[10px] text-slate-400 mt-2" aria-live="polite">Bài kiểm tra ngẫu nhiên chống thao tác tự động.</p>
+          </div>
+          <div id="recovery-key-step" class="hidden mt-3 space-y-2">
+            <input id="recovery-key-input" type="password" autocomplete="off" placeholder="Mã khôi phục của chủ hệ thống" class="w-full px-3 py-2 text-[11px] rounded-lg bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            <input id="recovery-new-password" type="password" autocomplete="new-password" placeholder="Mật khẩu mới (ít nhất 10 ký tự)" class="w-full px-3 py-2 text-[11px] rounded-lg bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            <button type="button" onclick="completePasswordRecovery()" class="w-full rounded-lg bg-cyan-600 hover:bg-cyan-500 px-3 py-2 text-[10px] font-bold text-white">Xác minh và đặt mật khẩu mới</button>
+            <p id="recovery-key-status" class="text-[10px] text-slate-400" aria-live="polite">Mã khôi phục không được lưu trong trang; hãy giữ riêng mã do chủ hệ thống quản lý.</p>
+          </div>
+          <input id="recovery-website" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;opacity:0" />
+        </div>
+      </div>
+
+      <div id="auth-error" class="hidden nx-login-error" role="alert"></div>
+      <div id="lockout-msg" class="hidden nx-login-lockout" role="alert"></div>
+
+      <div class="nx-login-footer">
+        <span>✦</span>
+        <span>NEXORA OS · PRIVATE ENVIRONMENT</span>
+        <span class="nx-login-footer-status">OFFLINE EDITION</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PTOS MEMBERSHIP PLANS -->
+  <div id="app-premium-center" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md hidden">
+    <section class="glass-panel w-full max-w-xl max-h-[88vh] overflow-auto rounded-3xl p-6 border border-amber-400/40">
+      <button onclick="toggleApp('app-premium-center')" class="float-right rounded-lg bg-slate-800 px-3 py-2 text-white">✕</button>
+      <div class="text-amber-300 text-xs font-black tracking-[.25em]">PTOS MEMBERSHIP</div>
+      <h2 class="text-3xl font-black text-amber-300 mt-1 mb-2">🏆 PREMIUM</h2>
+      <div class="text-4xl font-black text-white mb-4">$5 <span class="text-xs font-medium text-emerald-300">/ kích hoạt miễn phí trong PTOS</span></div>
+      <div class="rounded-2xl bg-slate-900/90 p-4 border border-amber-400/30 space-y-3">
+        <div class="flex items-center gap-3"><i class="fa-solid fa-shield-virus text-2xl text-emerald-300"></i><div><b class="text-white text-sm">PTOS Shield nâng cao</b><p class="text-[11px] text-slate-400">Quét sâu hơn, thêm bộ nhận diện dấu hiệu đáng ngờ và giám sát thường xuyên hơn.</p></div></div>
+        <div class="flex items-center gap-3"><i class="fa-solid fa-hard-drive text-2xl text-cyan-300"></i><div><b class="text-white text-sm">Dung lượng 550 MB</b><p class="text-[11px] text-slate-400">Tăng thêm 50 MB so với gói miễn phí.</p></div></div>
+      </div>
+      <p id="membership-premium-status" class="text-xs text-amber-200 mt-4">Chưa kích hoạt gói Premium.</p>
+      <button id="membership-premium-button" onclick="purchaseMembership('premium')" class="w-full mt-3 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-black text-sm">KÍCH HOẠT MIỄN PHÍ</button>
+      <p class="text-[10px] text-emerald-300 mt-3">Bấm nút để mở gói ngay. Không cần thanh toán, không trừ tiền và không kết nối ngân hàng.</p>
+    </section>
+  </div>
+  <div id="app-plus-center" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md hidden">
+    <section class="glass-panel w-full max-w-xl max-h-[88vh] overflow-auto rounded-3xl p-6 border border-cyan-400/40">
+      <button onclick="toggleApp('app-plus-center')" class="float-right rounded-lg bg-slate-800 px-3 py-2 text-white">✕</button>
+      <div class="text-cyan-300 text-xs font-black tracking-[.25em]">PTOS MEMBERSHIP</div>
+      <h2 class="text-3xl font-black text-cyan-300 mt-1 mb-2">⚡ PLUS</h2>
+      <div class="text-4xl font-black text-white mb-4">$10 <span class="text-xs font-medium text-emerald-300">/ kích hoạt miễn phí trong PTOS</span></div>
+      <div class="rounded-2xl bg-slate-900/90 p-4 border border-cyan-400/30 space-y-3">
+        <div class="flex items-center gap-3"><i class="fa-solid fa-shield-halved text-2xl text-emerald-300"></i><div><b class="text-white text-sm">Bao gồm toàn bộ Premium</b><p class="text-[11px] text-slate-400">PTOS Shield nâng cao và dung lượng 550 MB.</p></div></div>
+        <div class="flex items-center gap-3"><i class="fa-solid fa-brain text-2xl text-cyan-300"></i><div><b class="text-white text-sm">Mở khóa PTOS AI Chat</b><p class="text-[11px] text-slate-400">Trò chuyện với mô hình AI đã kết nối, gửi nhiều tệp và hỏi đáp dựa trên tài liệu.</p></div></div>
+      </div>
+      <p id="membership-plus-status" class="text-xs text-cyan-200 mt-4">Chưa kích hoạt gói Plus.</p>
+      <button id="membership-plus-button" onclick="purchaseMembership('plus')" class="w-full mt-3 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-black text-sm">KÍCH HOẠT MIỄN PHÍ</button>
+      <p class="text-[10px] text-emerald-300 mt-3">Bấm nút để mở gói ngay, không mất tiền. PTOS AI hỗ trợ trò chuyện và gửi tệp. Muốn dùng mô hình trực tuyến, hãy tự cấu hình API endpoint và API key.</p>
+    </section>
+  </div>
+  <div id="app-pro-center" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md hidden">
+    <section class="glass-panel w-full max-w-xl max-h-[88vh] overflow-auto rounded-3xl p-6 border border-violet-400/40">
+      <button onclick="toggleApp('app-pro-center')" class="float-right rounded-lg bg-slate-800 px-3 py-2 text-white">✕</button>
+      <div class="text-violet-300 text-xs font-black tracking-[.25em]">PTOS MEMBERSHIP</div>
+      <h2 class="text-3xl font-black text-violet-300 mt-1 mb-2">🚀 PRO</h2>
+      <div class="text-4xl font-black text-white mb-4">$28 <span class="text-xs font-medium text-emerald-300">/ kích hoạt miễn phí trong PTOS</span></div>
+      <div class="rounded-2xl bg-slate-900/90 p-4 border border-violet-400/30 space-y-3">
+        <div class="flex items-center gap-3"><i class="fa-solid fa-crown text-2xl text-amber-300"></i><div><b class="text-white text-sm">Bao gồm Plus và Premium</b><p class="text-[11px] text-slate-400">Có PTOS Shield nâng cao, 550 MB và PTOS AI.</p></div></div>
+        <div class="flex items-center gap-3"><i class="fa-solid fa-palette text-2xl text-fuchsia-300"></i><div><b class="text-white text-sm">Mở khóa Vẽ Animation</b><p class="text-[11px] text-slate-400">Vẽ từng khung hình, chọn màu và lưu khung.</p></div></div>
+        <div class="flex items-center gap-3"><i class="fa-solid fa-film text-2xl text-violet-300"></i><div><b class="text-white text-sm">Mở khóa Animator</b><p class="text-[11px] text-slate-400">Phát chuỗi khung hình thành hoạt ảnh và chỉnh FPS.</p></div></div>
+      </div>
+      <p id="membership-pro-status" class="text-xs text-violet-200 mt-4">Chưa kích hoạt gói Pro.</p>
+      <button id="membership-pro-button" onclick="purchaseMembership('pro')" class="w-full mt-3 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white font-black text-sm">MỞ KHÓA PRO + PLUS + PREMIUM MIỄN PHÍ</button>
+      <p class="text-[10px] text-emerald-300 mt-3">Kích hoạt Pro miễn phí sẽ tự động mở toàn bộ quyền lợi Premium, Plus và Pro. Không cần bấm mua từng gói, không trừ tiền.</p>
+    </section>
+  </div>
+
+  <!-- APP: PTOS AI CHAT + VOICE + FILES (PLUS+) -->
+  <div id="app-ai" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#020617]/90 backdrop-blur-md hidden">
+    <section class="ptos-ai-shell w-full max-w-[1500px] h-[96vh] rounded-[22px] relative border border-indigo-300/25 shadow-2xl flex flex-col overflow-hidden">
+      <header class="ai-chat-topbar shrink-0 flex items-center justify-between gap-3 px-4 sm:px-5 py-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="ai-chat-brand-mark"><i class="fa-solid fa-atom"></i></div>
+          <div class="min-w-0"><h2 class="text-lg sm:text-xl font-black text-white tracking-wide">PTOS <span class="text-violet-300">AI</span></h2><p class="text-[9px] sm:text-[10px] text-slate-400">Trợ lý thông minh của bạn</p></div>
+          <span id="ai-chat-mode-badge" class="hidden sm:inline-flex rounded-full border border-amber-400/25 bg-amber-400/10 text-amber-200 px-2.5 py-1 text-[9px] font-bold">CHƯA KẾT NỐI AI</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="ai-chat-top-voice" onclick="aiChatToggleVoiceMode()" class="ai-chat-top-action" title="Bật trò chuyện bằng giọng nói"><i class="fa-solid fa-headset mr-1"></i><span class="hidden sm:inline">Voice chat</span></button>
+          <button onclick="toggleApp('app-plus-center')" class="ai-chat-premium-btn"><i class="fa-solid fa-crown mr-1"></i><span class="hidden sm:inline">Go Premium</span><span class="sm:hidden">PRO</span></button>
+          <button onclick="toggleApp('app-ai')" class="w-9 h-9 rounded-xl bg-slate-800/90 hover:bg-red-500 text-white border border-white/5" title="Đóng PTOS AI"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </header>
+
+      <div class="flex flex-1 min-h-0 ai-chat-workspace">
+        <nav class="ai-chat-nav hidden md:flex" aria-label="Thanh công cụ PTOS AI">
+          <div class="flex flex-col gap-2">
+            <button class="ai-chat-nav-btn active" onclick="aiChatNewConversation()" title="Trang chat mới"><i class="fa-solid fa-house"></i></button>
+            <button class="ai-chat-nav-btn" onclick="aiChatNewConversation()" title="Soạn cuộc trò chuyện mới"><i class="fa-regular fa-pen-to-square"></i></button>
+            <button class="ai-chat-nav-btn" onclick="aiChatFocusComposer()" title="Nhập tin nhắn"><i class="fa-regular fa-message"></i></button>
+            <button class="ai-chat-nav-btn" onclick="aiChatToggleDictation()" title="Nhập bằng giọng nói"><i class="fa-solid fa-microphone"></i></button>
+            <button class="ai-chat-nav-btn" onclick="aiChatToggleVoiceMode()" title="Trò chuyện giọng nói liên tục"><i class="fa-solid fa-headset"></i></button>
+            <button class="ai-chat-nav-btn" onclick="aiChatScrollHistory()" title="Lịch sử"><i class="fa-regular fa-bookmark"></i></button>
+          </div>
+          <div class="mt-auto flex flex-col gap-2">
+            <button class="ai-chat-nav-btn" onclick="aiChatToggleSettings()" title="Cấu hình AI"><i class="fa-solid fa-gear"></i></button>
+            <div class="ai-chat-user-avatar" title="Tài khoản PTOS">B</div>
+          </div>
+        </nav>
+
+        <aside class="ai-chat-sidebar hidden sm:flex flex-col w-[235px] shrink-0 p-3 gap-3">
+          <div class="flex items-center justify-between px-1">
+            <span class="ai-chat-sidebar-title">LỊCH SỬ</span>
+            <button onclick="aiChatToggleHistorySearch()" title="Tìm trong lịch sử" aria-label="Tìm trong lịch sử" class="ai-chat-search-toggle"><i class="fa-solid fa-magnifying-glass"></i></button>
+          </div>
+          <div id="ai-chat-history-search-wrap" class="hidden">
+            <input id="ai-chat-history-search" type="search" class="ai-chat-input ai-chat-history-search" placeholder="Tìm cuộc trò chuyện…" oninput="aiChatRenderHistory()" autocomplete="off">
+          </div>
+          <button onclick="aiChatNewConversation()" class="ai-chat-new-conversation"><i class="fa-solid fa-pen-to-square"></i><span>Cuộc trò chuyện mới</span><i class="fa-solid fa-plus ml-auto"></i></button>
+          <div class="ai-chat-sidebar-subtitle">CÁC CUỘC TRÒ CHUYỆN</div>
+          <div id="ai-chat-history" class="flex-1 min-h-0 overflow-y-auto space-y-1"></div>
+          <div class="ai-chat-privacy-note"><i class="fa-solid fa-shield-halved text-cyan-300 mr-1"></i>Không gửi mật khẩu hoặc dữ liệu bí mật. Tệp chỉ được gửi đến AI khi bạn nhấn Gửi.</div>
+        </aside>
+
+        <main class="flex-1 min-w-0 flex flex-col ai-chat-main">
+          <section id="ai-chat-settings" class="hidden shrink-0 border-b border-violet-400/20 bg-[#0b1024] p-3 sm:p-4">
+            <div class="flex items-start justify-between gap-3 mb-3"><div><h3 class="text-sm font-black text-violet-200">KẾT NỐI MÔ HÌNH AI</h3><p class="text-[10px] text-slate-400 mt-1">Kết nối API tương thích OpenAI Chat Completions để PTOS AI trả lời thật.</p></div><button onclick="aiChatToggleSettings()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
+              <label class="text-[9px] text-slate-400">API endpoint<input id="ai-chat-endpoint" class="ai-chat-input mt-1" placeholder="https://api.openai.com/v1/chat/completions"></label>
+              <label class="text-[9px] text-slate-400">Tên model<input id="ai-chat-model" class="ai-chat-input mt-1" placeholder="gpt-4o-mini"></label>
+              <label class="text-[9px] text-slate-400 sm:col-span-2">API key<input id="ai-chat-key" type="password" autocomplete="off" class="ai-chat-input mt-1" placeholder="Dán API key của nhà cung cấp AI"></label>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
+              <label class="flex items-center gap-2 text-[9px] text-amber-200"><input id="ai-chat-save-key" type="checkbox" class="accent-cyan-400"> Lưu API key trên trình duyệt này</label>
+              <div class="flex gap-2"><button onclick="aiChatForgetKey()" class="rounded-lg border border-slate-600 px-3 py-2 text-[10px] text-slate-300 hover:bg-slate-800">Xóa key</button><button onclick="aiChatTestConnection()" class="rounded-lg border border-cyan-400/30 bg-cyan-500/10 hover:bg-cyan-500/20 px-3 py-2 text-[10px] font-bold text-cyan-100"><i class="fa-solid fa-plug-circle-check mr-1"></i>Kiểm tra</button><button onclick="aiChatSaveSettings()" class="rounded-lg bg-violet-600 hover:bg-violet-500 px-4 py-2 text-[10px] font-black text-white"><i class="fa-solid fa-floppy-disk mr-1"></i>Lưu cấu hình</button></div>
+            </div>
+            <p class="text-[9px] leading-relaxed text-amber-200/80 mt-3"><i class="fa-solid fa-triangle-exclamation mr-1"></i>API key lưu trong trình duyệt có thể bị người dùng máy này xem. Khi phát hành PTOS công khai, hãy dùng máy chủ trung gian giữ key.</p>
+            <p id="ai-chat-config-status" class="text-[10px] text-slate-400 mt-2" aria-live="polite">Chưa cấu hình kết nối.</p>
+          </section>
+
+          <div class="ai-chat-mainbar shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3">
+            <div class="flex items-center gap-3 min-w-0"><span class="ai-chat-main-indicator"><i class="fa-solid fa-chevron-left"></i></span><div class="min-w-0"><h3 id="ai-chat-current-title" class="text-sm font-bold text-slate-100 truncate">Cuộc trò chuyện mới</h3><span class="text-[9px] text-slate-500">Không gian trò chuyện PTOS</span></div></div>
+            <div class="flex items-center gap-2"><span class="hidden sm:inline text-[9px] text-slate-500"><i class="fa-solid fa-lock mr-1"></i>Lưu trên thiết bị này</span><button onclick="aiChatNewConversation()" class="ai-chat-main-new" title="Bắt đầu cuộc trò chuyện mới"><i class="fa-solid fa-plus mr-1"></i><span class="hidden sm:inline">Chat mới</span></button></div>
+          </div>
+
+          <div class="sm:hidden flex items-center gap-2 p-2 border-b border-slate-800/80">
+            <button onclick="aiChatNewConversation()" class="rounded-lg bg-violet-700 px-3 py-2 text-[10px] font-bold text-white"><i class="fa-solid fa-plus mr-1"></i>Chat mới</button>
+            <button onclick="aiChatToggleSettings()" class="rounded-lg bg-slate-800 px-3 py-2 text-[10px] text-slate-300"><i class="fa-solid fa-gear mr-1"></i>API</button>
+            <button onclick="aiChatToggleVoiceMode()" id="ai-chat-mobile-voice" class="rounded-lg bg-indigo-700 px-3 py-2 text-[10px] text-white"><i class="fa-solid fa-headset mr-1"></i>Voice</button>
+            <span id="ai-chat-mobile-status" class="ml-auto text-[9px] text-slate-500">PTOS AI</span>
+          </div>
+
+          <div id="ai-chat-messages" class="ai-chat-messages flex-1 min-h-0 overflow-y-auto px-3 sm:px-7 py-5 space-y-4" aria-live="polite">
+            <div class="ai-chat-welcome">
+              <div class="ai-chat-welcome-logo"><i class="fa-solid fa-robot"></i></div>
+              <h3 class="text-2xl sm:text-3xl font-black text-white">Xin chào! Mình là <span class="text-violet-300">PTOS AI</span>.</h3>
+              <p class="text-sm text-slate-400 mt-2 max-w-xl">Trợ lý thông minh tích hợp sẵn (chạy 100% không cần Wi-Fi): giải Toán &amp; phương trình, tra cứu 118 nguyên tố &amp; tính phân tử khối, viết code chạy ngay trong Code Lab, dịch thuật và phân tích tệp.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-6 w-full max-w-2xl">
+                <button onclick="aiChatUsePrompt('Giải phương trình 2x^2 - 7x + 3 = 0')" class="ai-chat-suggestion"><i class="fa-solid fa-calculator text-amber-300"></i><span><b>Giải Toán &amp; Phương trình</b><small>Tính biểu thức, giải bậc 1 &amp; bậc 2 từng bước</small></span></button>
+                <button onclick="aiChatUsePrompt('Tính phân tử khối H2SO4 và thông tin nguyên tố Fe')" class="ai-chat-suggestion"><i class="fa-solid fa-flask text-cyan-300"></i><span><b>Siêu trí tuệ Hóa học</b><small>Tra 118 nguyên tố, tính M(g/mol), phương trình</small></span></button>
+                <button onclick="aiChatUsePrompt('Viết code game đoán số bằng HTML JS')" class="ai-chat-suggestion"><i class="fa-solid fa-code text-emerald-300"></i><span><b>Viết Code chạy ngay</b><small>Sinh mã HTML/JS/Python &amp; mở Code Lab</small></span></button>
+                <button onclick="document.getElementById('ai-chat-file-input').click()" class="ai-chat-suggestion"><i class="fa-solid fa-file-lines text-violet-300"></i><span><b>Gửi tài liệu</b><small>Chọn tệp và đặt câu hỏi</small></span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ai-chat-compose-area shrink-0 border-t border-indigo-400/15 bg-[#090e20] p-3 sm:p-4">
+            <div id="ai-chat-attachments" class="flex flex-wrap gap-2 mb-2"></div>
+            <div class="ai-chat-composer">
+              <textarea id="ai-chat-prompt" rows="2" maxlength="12000" class="ai-chat-textarea" placeholder="Nhập tin nhắn cho PTOS AI… (Enter để gửi, Shift + Enter để xuống dòng)" onkeydown="aiChatComposerKeydown(event)"></textarea>
+              <div class="flex items-center justify-between gap-2 mt-2">
+                <div class="flex flex-wrap gap-2 items-center">
+                  <label class="ai-chat-tool cursor-pointer" title="Đính kèm tệp"><i class="fa-solid fa-paperclip"></i><span>Gửi tệp</span><input id="ai-chat-file-input" type="file" multiple class="hidden" accept=".txt,.md,.csv,.json,.html,.htm,.css,.js,.ts,.py,.xml,.pdf,.docx,image/png,image/jpeg,image/webp" onchange="aiChatAddFiles(event)"></label>
+                  <button id="ai-chat-mic" onclick="aiChatToggleDictation()" class="ai-chat-tool" title="Nói để nhập văn bản"><i class="fa-solid fa-microphone"></i><span>Micro</span></button>
+                  <button id="ai-chat-voice-mode" onclick="aiChatToggleVoiceMode()" class="ai-chat-tool" title="Bật trò chuyện bằng giọng nói liên tục"><i class="fa-solid fa-headset"></i><span>Trò chuyện giọng nói</span></button>
+                  <button onclick="aiChatToggleSettings()" class="ai-chat-tool" title="Cấu hình kết nối AI"><i class="fa-solid fa-plug"></i><span>Kết nối AI</span></button>
+                </div>
+                <button id="ai-chat-send" onclick="aiChatSend()" class="ai-chat-send-btn"><i class="fa-solid fa-paper-plane"></i><span>GỬI</span></button>
+              </div>
+              <div class="ai-chat-status-line flex flex-wrap items-center justify-between gap-2 mt-2"><span id="ai-chat-status" class="text-[9px] text-slate-500" aria-live="polite">PTOS AI Ultra Bot (Offline) đang bật · Hỏi Toán, Hóa, Code hoặc gửi tệp ngay!</span><span id="ai-chat-voice-status" class="text-[9px] text-slate-600">Micro sẵn sàng khi trình duyệt hỗ trợ</span></div>
+            </div>
+            <p class="text-center text-[8px] text-slate-600 mt-2">PTOS AI có thể mắc lỗi. Không gửi mật khẩu hoặc thông tin nhạy cảm.</p>
+          </div>
+        </main>
+      </div>
+    </section>
+  </div>
+
+  <!-- APP: PTOS WEATHER MAX -->
+  <div id="app-weather" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md hidden">
+    <section class="glass-panel w-full max-w-6xl h-[96vh] rounded-3xl relative border border-sky-400/40 shadow-2xl flex flex-col overflow-hidden">
+      <header class="shrink-0 flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-700 bg-[#0c1c30]">
+        <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-500/20"><i class="fa-solid fa-cloud-sun-rain text-white text-xl"></i></div><div><h2 class="text-xl font-black text-sky-200">PTOS WEATHER MAX</h2><p class="text-[10px] text-slate-400">Thời tiết · 16 ngày · Theo giờ · Chất lượng không khí</p></div></div>
+        <div class="flex items-center gap-2"><button onclick="toggleWeatherUnit()" id="weather-unit-toggle" class="rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-[10px] font-black text-sky-200">°C</button><button onclick="refreshWeather()" class="rounded-lg border border-slate-600 bg-slate-800 hover:bg-slate-700 px-3 py-2 text-[10px] font-bold text-white"><i class="fa-solid fa-rotate mr-1"></i>Làm mới</button><button onclick="toggleApp('app-weather')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-500 text-white"><i class="fa-solid fa-xmark"></i></button></div>
+      </header>
+      <div class="shrink-0 p-3 sm:p-4 border-b border-slate-800 bg-[#0a1728]">
+        <div class="flex flex-col sm:flex-row gap-2"><div class="flex flex-1 gap-2 min-w-0"><input id="weather-city" class="flex-1 min-w-0 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white outline-none focus:border-sky-400" placeholder="Nhập thành phố, ví dụ: Đồng Xoài, Việt Nam"><button onclick="lookupWeather()" class="rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2 text-xs font-bold text-white"><i class="fa-solid fa-magnifying-glass mr-1"></i>Tra cứu</button></div><button onclick="useMyWeatherLocation()" class="rounded-xl border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 px-4 py-2 text-xs font-bold text-sky-100"><i class="fa-solid fa-location-crosshairs mr-1"></i>Vị trí của tôi</button></div>
+        <div class="flex flex-wrap items-center gap-2 mt-2 text-[9px] text-slate-500"><span>Thử nhanh:</span><button type="button" class="weather-quick-city" onclick="searchWeatherCity('Đồng Xoài, Việt Nam')">Đồng Xoài</button><button type="button" class="weather-quick-city" onclick="searchWeatherCity('Thành phố Hồ Chí Minh, Việt Nam')">TP. Hồ Chí Minh</button><button type="button" class="weather-quick-city" onclick="searchWeatherCity('Hà Nội, Việt Nam')">Hà Nội</button><button type="button" class="weather-quick-city" onclick="searchWeatherCity('Đà Nẵng, Việt Nam')">Đà Nẵng</button></div>
+        <div id="weather-status" class="text-[10px] text-slate-300 mt-2 rounded-lg border border-slate-700/70 bg-slate-900/60 px-3 py-2" aria-live="polite">Nhập tên thành phố rồi bấm Tra cứu. Kết quả tìm thấy sẽ hiện ngay bên dưới; cần Internet.</div>
+        <div id="weather-place-results" class="hidden mt-2 rounded-xl border border-sky-500/20 bg-slate-900/70 p-2" aria-live="polite"></div>
+      </div>
+      <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-3 bg-[#07111f]">
+        <section id="weather-current" class="hidden"></section>
+        <section id="weather-hourly-section" class="hidden weather-panel p-3"><div class="flex items-center justify-between gap-2 mb-3"><div><h3 class="text-xs font-black text-white"><i class="fa-regular fa-clock text-sky-300 mr-2"></i>DỰ BÁO 24 GIỜ</h3><p class="text-[9px] text-slate-500">Nhiệt độ, biểu tượng thời tiết và xác suất mưa theo giờ</p></div><span class="text-[9px] text-sky-300">Cập nhật theo mô hình</span></div><div id="weather-hourly" class="weather-scroll flex gap-2 overflow-x-auto pb-2"></div></section>
+        <section class="grid grid-cols-1 xl:grid-cols-[1.5fr_1fr] gap-3">
+          <div id="weather-forecast-section" class="hidden weather-panel p-3"><div class="flex items-center justify-between mb-3"><div><h3 class="text-xs font-black text-white"><i class="fa-regular fa-calendar-days text-sky-300 mr-2"></i>DỰ BÁO 16 NGÀY</h3><p class="text-[9px] text-slate-500">Nhiệt độ cao/thấp, mưa, UV và gió tối đa</p></div><span class="text-[9px] text-slate-500">Tối đa 16 ngày</span></div><div id="weather-forecast" class="space-y-2"></div></div>
+          <div class="flex flex-col gap-3">
+            <section id="weather-air-section" class="hidden weather-panel p-3"><div class="flex items-center justify-between mb-2"><h3 class="text-xs font-black text-white"><i class="fa-solid fa-lungs text-emerald-300 mr-2"></i>CHẤT LƯỢNG KHÔNG KHÍ</h3><span class="text-[9px] text-slate-500">CAMS</span></div><div id="weather-air" class="space-y-2"></div></section>
+            <section id="weather-sun-section" class="hidden weather-panel p-3"><h3 class="text-xs font-black text-white mb-3"><i class="fa-solid fa-sun text-amber-300 mr-2"></i>MẶT TRỜI & CHỈ SỐ UV</h3><div id="weather-sun" class="grid grid-cols-2 gap-2"></div></section>
+          </div>
+        </section>
+        <p class="text-[9px] leading-relaxed text-slate-500 px-1">Nguồn dự báo: Open-Meteo Weather Forecast và Air Quality API. Dữ liệu mô hình có thể sai khác thực tế; dự báo xa nhiều ngày có độ bất định cao và không thay thế cảnh báo chính thức của cơ quan khí tượng.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- APP: PROGRAMMING WORKSPACE -->
+  <div id="app-programming" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-md hidden">
+    <section class="glass-panel w-full max-w-6xl h-[90vh] rounded-3xl p-5 relative border border-emerald-400/40 shadow-2xl flex flex-col overflow-hidden">
+      <button onclick="toggleApp('app-programming')" class="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-slate-800 hover:bg-red-500 text-white"><i class="fa-solid fa-xmark"></i></button>
+      <div class="flex items-center gap-3 mb-3 pr-10"><div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center"><i class="fa-solid fa-code text-white text-xl"></i></div><div><h2 class="text-xl font-black text-emerald-300">PTOS CODE LAB</h2><p class="text-[10px] text-slate-400">Trình soạn thảo HTML · CSS · JavaScript</p></div></div>
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <button onclick="runProgrammingPreview()" class="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-bold text-white"><i class="fa-solid fa-play mr-1"></i>Chạy code của tôi</button>
+        <button onclick="downloadProgrammingCode()" class="rounded-lg bg-slate-700 hover:bg-slate-600 px-4 py-2 text-xs font-bold text-white"><i class="fa-solid fa-download mr-1"></i>Tải dự án</button>
+        <button onclick="resetProgrammingCode()" class="rounded-lg bg-rose-950/80 hover:bg-rose-800 border border-rose-700/60 px-4 py-2 text-xs font-bold text-rose-200"><i class="fa-solid fa-trash-can mr-1"></i>Xóa mã</button>
+        <span id="prog-save-status" class="ml-auto text-[10px] text-emerald-300"><i class="fa-solid fa-cloud-arrow-down mr-1"></i>Lưu tự động trên thiết bị</span>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 flex-1 min-h-0">
+        <div class="min-h-0 flex flex-col">
+          <div class="flex items-center justify-between mb-1"><label for="prog-code" class="text-[10px] text-emerald-300">TRÌNH SOẠN THẢO · BẠN TỰ VIẾT CODE</label><span class="text-[9px] text-slate-500">HTML / CSS / JS</span></div>
+          <textarea id="prog-code" spellcheck="false" autocomplete="off" autocapitalize="off" class="code-editor flex-1 min-h-[240px] rounded-xl border border-slate-700 bg-[#050b16] p-3 text-[11px] leading-relaxed text-emerald-100 outline-none focus:border-emerald-400" placeholder="Bắt đầu viết code của bạn tại đây...
+
+Ví dụ: tự gõ <!DOCTYPE html> để bắt đầu một trang web.
+Không có code mẫu được chèn sẵn."></textarea>
+        </div>
+        <div class="min-h-0 flex flex-col"><div class="flex items-center justify-between mb-1"><div class="text-[10px] text-sky-300">KẾT QUẢ CHẠY</div><span class="text-[9px] text-slate-500">Chỉ chạy khi bạn bấm nút</span></div><iframe id="prog-preview" title="Bản xem trước chương trình" sandbox="allow-scripts" class="flex-1 min-h-[240px] w-full rounded-xl bg-white border border-slate-700"></iframe></div>
+      </div>
+      <p class="text-[9px] text-slate-500 mt-2">Code Lab không viết code thay bạn. Hãy tự nhập mã, bấm “Chạy code của tôi” để xem kết quả. Nội dung được lưu tự động trong trình duyệt trên thiết bị này.</p>
+    </section>
+  </div>
+
+  <!-- APP: PTOS ANIMATION STUDIO -->
+  <div id="app-animation-draw" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md hidden">
+    <section class="w-full max-w-[1500px] h-[96vh] rounded-2xl relative border border-fuchsia-400/40 bg-[#0c1220] shadow-2xl flex flex-col overflow-hidden text-slate-200">
+      <header class="shrink-0 flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-700 bg-[#121a2b]">
+        <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-500 to-violet-700 flex items-center justify-center"><i class="fa-solid fa-pen-ruler text-white text-lg"></i></div><div><h2 class="text-base sm:text-lg font-black text-fuchsia-200">PTOS ANIMATION STUDIO</h2><p class="text-[9px] text-slate-400">Bàn vẽ hoạt hình · từng khung hình · công cụ sáng tạo</p></div></div>
+        <div class="flex items-center gap-2"><span id="animation-frame-count" class="text-[10px] text-fuchsia-200 bg-fuchsia-500/10 border border-fuchsia-400/20 rounded-lg px-3 py-2">0 khung hình</span><button onclick="toggleApp('app-animation-draw')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-500 text-white"><i class="fa-solid fa-xmark"></i></button></div>
+      </header>
+      <div class="shrink-0 flex flex-wrap items-center gap-2 px-3 py-2 bg-[#172033] border-b border-slate-700">
+        <span class="anim-panel-title mr-1">Công cụ</span>
+        <button class="studio-tool active" data-animation-tool="brush" onclick="setAnimationTool('brush')" title="Bút vẽ"><i class="fa-solid fa-paintbrush"></i><span class="hidden sm:inline">Bút</span></button>
+        <button class="studio-tool" data-animation-tool="eraser" onclick="setAnimationTool('eraser')" title="Tẩy"><i class="fa-solid fa-eraser"></i><span class="hidden sm:inline">Tẩy</span></button>
+        <button class="studio-tool" data-animation-tool="line" onclick="setAnimationTool('line')" title="Đường thẳng"><i class="fa-solid fa-minus"></i></button>
+        <button class="studio-tool" data-animation-tool="rect" onclick="setAnimationTool('rect')" title="Hình chữ nhật"><i class="fa-regular fa-square"></i></button>
+        <span class="h-7 w-px bg-slate-600 mx-1"></span>
+        <label class="text-[10px] text-slate-300 flex items-center gap-2">Màu <input id="animation-color" type="color" value="#202a44" class="w-8 h-8 rounded cursor-pointer bg-transparent"></label>
+        <label class="text-[10px] text-slate-300 flex items-center gap-2">Cỡ <input id="animation-size" type="range" min="1" max="60" value="5" class="w-20"><b id="animation-size-label" class="w-5">5</b></label>
+        <label class="text-[10px] text-slate-300 flex items-center gap-2">Mờ <input id="animation-opacity" type="range" min="10" max="100" value="100" class="w-16"><b id="animation-opacity-label" class="w-7">100%</b></label>
+        <span class="h-7 w-px bg-slate-600 mx-1"></span>
+        <button onclick="undoAnimationDraw()" class="studio-tool" title="Hoàn tác"><i class="fa-solid fa-rotate-left"></i></button>
+        <button onclick="redoAnimationDraw()" class="studio-tool" title="Làm lại"><i class="fa-solid fa-rotate-right"></i></button>
+        <button onclick="clearAnimationFrame()" class="studio-tool" title="Xóa khung"><i class="fa-solid fa-trash-can"></i></button>
+        <label class="studio-tool cursor-pointer" title="Chèn ảnh"><i class="fa-solid fa-image"></i><span>Ảnh</span><input id="animation-image-import" type="file" accept="image/*" class="hidden" onchange="importAnimationImage(event)"></label>
+        <label class="text-[10px] flex items-center gap-1 ml-auto"><input id="animation-grid-toggle" type="checkbox" checked onchange="toggleAnimationGrid(this.checked)"> Lưới</label>
+        <label class="text-[10px] flex items-center gap-1"><input id="animation-onion-toggle" type="checkbox" onchange="toggleAnimationOnion(this.checked)"> Bóng khung trước</label>
+      </div>
+      <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_230px]">
+        <main class="min-h-0 flex flex-col p-3 gap-3">
+          <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400"><span><i class="fa-solid fa-crosshairs text-fuchsia-300 mr-1"></i> Điểm vẽ bám theo đúng tâm con trỏ</span><span>Canvas 900 × 520</span></div>
+          <div class="flex-1 min-h-0 flex items-center justify-center rounded-xl bg-[#080d17] border border-slate-700 p-2 overflow-hidden">
+            <div id="animation-stage" class="animation-stage grid-on"><canvas id="animation-onion-canvas" class="animation-onion-layer" width="900" height="520"></canvas><canvas id="animation-draw-canvas" width="900" height="520" class="animation-canvas"></canvas></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2"><button onclick="previousAnimationFrame()" class="studio-tool"><i class="fa-solid fa-backward-step"></i></button><button onclick="nextAnimationFrame()" class="studio-tool"><i class="fa-solid fa-forward-step"></i></button><button onclick="addAnimationFrame()" class="studio-tool active"><i class="fa-solid fa-plus"></i> Khung mới</button><button onclick="duplicateAnimationFrame()" class="studio-tool"><i class="fa-regular fa-copy"></i> Nhân đôi</button><button onclick="deleteAnimationFrame()" class="studio-tool"><i class="fa-solid fa-trash"></i> Xóa khung</button><button onclick="saveAnimationFrame()" class="studio-tool"><i class="fa-solid fa-floppy-disk"></i> Lưu khung</button><button onclick="downloadAnimationPNG()" class="studio-tool"><i class="fa-solid fa-download"></i> Xuất PNG</button><button onclick="exportAnimationWebM()" class="studio-tool"><i class="fa-solid fa-film"></i> Xuất video</button></div>
+          <div><div class="anim-panel-title mb-2">Dải khung hình · chọn một khung để chỉnh sửa</div><div id="animation-filmstrip" class="flex gap-2 overflow-x-auto pb-2"><span class="text-[10px] text-slate-500">Chưa có khung hình</span></div></div>
+        </main>
+        <aside class="hidden lg:flex flex-col gap-3 border-l border-slate-700 bg-[#111a2a] p-3 overflow-auto">
+          <section><div class="anim-panel-title mb-2">Thuộc tính nét vẽ</div><div class="rounded-lg border border-slate-700 bg-slate-900/70 p-3 space-y-2 text-[10px]"><div class="flex justify-between"><span class="text-slate-400">Công cụ</span><b id="animation-tool-name">Bút vẽ</b></div><div class="flex justify-between"><span class="text-slate-400">Màu</span><span id="animation-color-name">#202A44</span></div><div class="flex justify-between"><span class="text-slate-400">Kích thước</span><b id="animation-size-value">5 px</b></div><div class="flex justify-between"><span class="text-slate-400">Khung hiện tại</span><b id="animation-current-frame">0</b></div></div></section>
+          <section><div class="anim-panel-title mb-2">Quản lý dự án</div><div class="grid grid-cols-2 gap-2"><button onclick="addAnimationLayer()" class="studio-tool !w-full"><i class="fa-solid fa-layer-group"></i> Lớp mới</button><button onclick="saveAnimationFrame()" class="studio-tool !w-full"><i class="fa-solid fa-floppy-disk"></i> Lưu</button></div><p class="text-[9px] leading-relaxed text-slate-500 mt-2">Các lớp và khung hình được lưu trong trình duyệt. Mở Animator để xem timeline và phát hoạt ảnh.</p></section>
+          <section class="mt-auto rounded-xl border border-fuchsia-500/20 bg-fuchsia-500/5 p-3"><i class="fa-solid fa-lightbulb text-fuchsia-300"></i><b class="block text-[10px] text-fuchsia-100 mt-2">Mẹo vẽ</b><p class="text-[9px] text-slate-400 mt-1">Vẽ một chút ở mỗi khung, sau đó bấm Phát trong Animator. Bật “Bóng khung trước” để canh chuyển động.</p></section>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <!-- APP: PTOS ANIMATOR - TIMELINE WORKSPACE INSPIRED BY THE REFERENCE -->
+  <div id="app-animator" class="fixed inset-0 z-50 flex items-center justify-center p-1 sm:p-3 bg-black/85 backdrop-blur-md hidden">
+    <section class="w-full max-w-[1600px] h-[98vh] rounded-xl relative border border-slate-600 bg-[#0b101a] shadow-2xl flex flex-col overflow-hidden text-slate-200">
+      <header class="shrink-0 h-12 flex items-center justify-between gap-2 px-3 bg-[#171e2a] border-b border-slate-600">
+        <div class="flex items-center gap-2"><div class="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center"><i class="fa-solid fa-film text-white"></i></div><div><b class="text-xs sm:text-sm text-violet-200">PTOS ANIMATOR</b><p class="text-[8px] text-slate-500">Animation workspace · Timeline · Stage</p></div></div>
+        <div class="flex items-center gap-1"><button onclick="addAnimationLayer()" class="studio-tool"><i class="fa-solid fa-layer-group"></i><span class="hidden sm:inline">Thêm lớp</span></button><button onclick="playAnimation()" class="studio-tool !bg-emerald-700 !text-white"><i class="fa-solid fa-play"></i></button><button onclick="stopAnimationPlayback()" class="studio-tool"><i class="fa-solid fa-stop"></i></button><button onclick="exportAnimationWebM()" class="studio-tool"><i class="fa-solid fa-file-video"></i><span class="hidden sm:inline">Xuất video</span></button><button onclick="toggleApp('app-animator')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-500 text-white ml-2"><i class="fa-solid fa-xmark"></i></button></div>
+      </header>
+      <div class="flex-1 min-h-0 grid grid-cols-[126px_minmax(0,1fr)_190px] sm:grid-cols-[158px_minmax(0,1fr)_220px] grid-rows-[184px_minmax(0,1fr)_28px]">
+        <aside class="row-span-2 border-r border-slate-700 bg-[#151c28] p-2 flex flex-col gap-3 overflow-auto">
+          <section><div class="anim-panel-title mb-2">Color / Swatches</div><input id="animator-color" type="color" value="#22b8e8" class="w-full h-9 rounded bg-slate-800 cursor-pointer" onchange="syncAnimatorColor(this.value)"><div class="grid grid-cols-5 gap-1 mt-2" id="animator-swatches"><button style="background:#111827" class="h-5 rounded" onclick="syncAnimatorColor('#111827')"></button><button style="background:#ef4444" class="h-5 rounded" onclick="syncAnimatorColor('#ef4444')"></button><button style="background:#f59e0b" class="h-5 rounded" onclick="syncAnimatorColor('#f59e0b')"></button><button style="background:#22c55e" class="h-5 rounded" onclick="syncAnimatorColor('#22c55e')"></button><button style="background:#22b8e8" class="h-5 rounded" onclick="syncAnimatorColor('#22b8e8')"></button><button style="background:#3b82f6" class="h-5 rounded" onclick="syncAnimatorColor('#3b82f6')"></button><button style="background:#8b5cf6" class="h-5 rounded" onclick="syncAnimatorColor('#8b5cf6')"></button><button style="background:#ec4899" class="h-5 rounded" onclick="syncAnimatorColor('#ec4899')"></button><button style="background:#fff" class="h-5 rounded" onclick="syncAnimatorColor('#ffffff')"></button><button style="background:#a16207" class="h-5 rounded" onclick="syncAnimatorColor('#a16207')"></button></div></section>
+          <section><div class="anim-panel-title mb-2">Tools</div><div class="grid grid-cols-2 gap-1"><button class="studio-tool active !w-full" data-animation-tool="brush" onclick="setAnimationTool('brush')" title="Pen tool"><i class="fa-solid fa-pen"></i></button><button class="studio-tool !w-full" data-animation-tool="eraser" onclick="setAnimationTool('eraser')" title="Eraser"><i class="fa-solid fa-eraser"></i></button><button class="studio-tool !w-full" data-animation-tool="line" onclick="setAnimationTool('line')" title="Line"><i class="fa-solid fa-minus"></i></button><button class="studio-tool !w-full" data-animation-tool="rect" onclick="setAnimationTool('rect')" title="Rectangle"><i class="fa-regular fa-square"></i></button></div><label class="block text-[9px] text-slate-400 mt-3">Kích thước bút <input id="animator-size" type="range" min="1" max="60" value="5" class="w-full" oninput="syncAnimatorSize(this.value)"></label></section>
+          <section class="mt-auto"><div class="anim-panel-title mb-2">Align / Transform</div><div class="grid grid-cols-2 gap-1"><button onclick="centerAnimatorStage()" class="studio-tool !w-full"><i class="fa-solid fa-crosshairs"></i> Tâm</button><button onclick="clearAnimationFrame()" class="studio-tool !w-full"><i class="fa-solid fa-trash"></i> Xóa</button></div></section>
+        </aside>
+        <section class="min-w-0 border-b border-slate-700 bg-[#121a27] flex flex-col overflow-hidden">
+          <div class="shrink-0 flex items-center justify-between px-2 py-1 border-b border-slate-700"><div class="flex items-center gap-2"><b class="text-[10px] text-slate-200">Timeline</b><span id="animator-frame-count" class="text-[9px] text-violet-300">0 khung hình</span></div><div class="flex gap-1"><button onclick="addAnimationFrame()" class="studio-tool !h-7"><i class="fa-solid fa-plus"></i> Khung</button><button onclick="duplicateAnimationFrame()" class="studio-tool !h-7"><i class="fa-regular fa-copy"></i></button><button onclick="deleteAnimationFrame()" class="studio-tool !h-7"><i class="fa-solid fa-trash"></i></button></div></div>
+          <div id="animator-timeline" class="anim-timeline flex-1 min-h-0 overflow-auto m-1"><div class="text-[10px] text-slate-500 p-3">Timeline sẽ xuất hiện khi mở Animator.</div></div>
+        </section>
+        <aside class="row-span-2 border-l border-slate-700 bg-[#151c28] flex flex-col overflow-auto">
+          <section class="p-3 border-b border-slate-700"><div class="flex items-center justify-between mb-2"><b class="anim-panel-title">Properties</b><i class="fa-solid fa-sliders text-slate-500 text-xs"></i></div><div class="text-[10px] space-y-2"><div class="flex justify-between"><span class="text-slate-400">Công cụ</span><b id="animator-property-tool">Pen Tool</b></div><div class="flex justify-between"><span class="text-slate-400">Frame</span><b id="animator-property-frame">1</b></div><div class="flex justify-between"><span class="text-slate-400">Layer</span><b id="animator-property-layer">Layer 1</b></div><div class="flex justify-between"><span class="text-slate-400">Stage</span><b>900 × 520</b></div><label class="block text-slate-400 pt-2">Frame rate <div class="flex items-center gap-2 mt-1"><input id="animation-fps" type="range" min="1" max="60" value="12" class="flex-1" oninput="updateAnimationFPS(this.value)"><b id="animation-fps-label" class="text-violet-200 w-6">12</b></div></label></div></section>
+          <section class="p-3 flex-1 min-h-0 flex flex-col"><div class="flex items-center justify-between mb-2"><b class="anim-panel-title">Library</b><i class="fa-solid fa-photo-film text-slate-500 text-xs"></i></div><div id="animator-library" class="flex-1 overflow-auto space-y-2"><p class="text-[9px] text-slate-500">Các khung hình đã lưu sẽ hiển thị tại đây.</p></div></section>
+        </aside>
+        <main class="min-w-0 min-h-0 flex flex-col bg-[#252b35] overflow-hidden">
+          <div class="shrink-0 h-7 px-3 flex items-center justify-between bg-[#1a222e] border-b border-slate-700 text-[9px] text-slate-400"><span><i class="fa-solid fa-vector-square mr-1"></i> Scene 1 / Stage</span><span>Zoom <b id="animator-zoom-label">100%</b> · <button onclick="zoomAnimatorStage(-10)" class="px-1 hover:text-white">−</button><button onclick="zoomAnimatorStage(10)" class="px-1 hover:text-white">＋</button></span></div>
+          <div class="flex-1 min-h-0 flex items-center justify-center p-3 overflow-auto"><div id="animator-stage-wrap" class="animation-stage" ><canvas id="animator-preview" width="900" height="520" class="animation-canvas"></canvas><canvas id="animator-draw-overlay" width="900" height="520" class="animator-draw-overlay"></canvas></div></div>
+          <div class="shrink-0 px-3 py-1 border-t border-slate-700 bg-[#151c28] text-[9px] text-slate-400 flex justify-between"><span id="animator-status">Sẵn sàng · Thêm khung hình trong Vẽ Animation.</span><span id="animator-coordinates">X: — · Y: —</span></div>
+        </main>
+        <div class="col-span-3 bg-[#111722] border-t border-slate-700 px-3 text-[8px] text-slate-500 flex items-center justify-between"><span>PTOS ANIMATOR · Timeline-based 2D workspace</span><span>Đã lưu cục bộ trên thiết bị</span></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MAIN · NEXORA CONTINUOUS ANIMATION DISPLAY -->
+  <main class="relative z-10 w-full h-full p-3 sm:p-4 flex flex-col items-center justify-center max-w-[1400px]">
+    <header id="nexora-workspace-header">
+      <div class="nx-workspace-brand">
+        <div class="nx-workspace-brand-mark" aria-hidden="true">✦</div>
+        <div class="min-w-0">
+          <div class="nx-workspace-brand-name">NEXORA OS</div>
+          <div class="nx-workspace-brand-caption">PERSONAL WORKSPACE · CONTINUOUS MOTION</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="header-device-pill" type="button" onclick="toggleApp('app-device')" title="Mở ứng dụng Thiết bị (Chế độ PC / Laptop / Điện thoại)" class="py-1.5 px-3 text-xs rounded-xl bg-indigo-500/15 border border-indigo-400/40 text-indigo-200 hover:bg-indigo-500/25 transition flex items-center gap-1.5 font-semibold">
+          <i id="header-device-icon" class="fa-solid fa-desktop"></i> <span id="header-device-label">Thiết bị: PC</span>
+        </button>
+        <button id="header-conn-pill" type="button" onclick="toggleApp('app-connectivity')" title="Mở ứng dụng Kết nối" class="py-1.5 px-3 text-xs rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 transition flex items-center gap-1.5 font-semibold">
+          <i class="fa-solid fa-wifi"></i> <span id="header-conn-label">Không Internet · Sẵn sàng</span>
+        </button>
+        <button type="button" onclick="toggleApp('app-security')" title="Cài đặt mật khẩu & Bảo mật" class="py-1.5 px-3 text-xs rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/25 transition flex items-center gap-1.5 font-semibold">
+          <i class="fa-solid fa-shield-halved"></i> <span class="hidden sm:inline">Bảo mật</span>
+        </button>
+        <button onclick="lockSystem()" title="Khóa hệ thống" class="py-1.5 px-3 text-xs rounded-xl bg-rose-500/20 border border-rose-500/50 text-rose-300 hover:bg-rose-500 hover:text-white transition flex items-center gap-1.5 font-semibold">
+          <i class="fa-solid fa-lock"></i> <span>Khóa</span>
+        </button>
+      </div>
+    </header>
+
+    <section id="nexora-ambient-display" aria-label="Màn hình vũ trụ NEXORA OS với hoạt ảnh liên tục">
+      <div class="nx-cosmos-backdrop" aria-hidden="true">
+        <i class="nx-ref-star" aria-hidden="true" style="--x:4%;--y:18%;--s:2px;--t:2.8s;--delay:-1.2s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:8%;--y:68%;--s:2px;--t:3.8s;--delay:-2.5s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:12%;--y:34%;--s:2px;--t:4.5s;--delay:-0.4s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:17%;--y:12%;--s:1px;--t:3.2s;--delay:-2.1s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:21%;--y:79%;--s:2px;--t:3.6s;--delay:-1.7s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:25%;--y:29%;--s:2px;--t:4.2s;--delay:-3.1s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:29%;--y:57%;--s:1px;--t:3.1s;--delay:-0.8s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:33%;--y:9%;--s:2px;--t:4.7s;--delay:-2.8s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:38%;--y:73%;--s:2px;--t:3.9s;--delay:-1.9s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:42%;--y:21%;--s:1px;--t:3.4s;--delay:-0.3s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:47%;--y:11%;--s:2px;--t:4.1s;--delay:-2.2s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:52%;--y:82%;--s:1px;--t:3.5s;--delay:-1.5s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:57%;--y:28%;--s:2px;--t:4.4s;--delay:-3.0s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:62%;--y:66%;--s:2px;--t:3.2s;--delay:-0.7s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:67%;--y:14%;--s:1px;--t:4.8s;--delay:-2.6s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:72%;--y:48%;--s:2px;--t:3.7s;--delay:-1.4s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:77%;--y:75%;--s:1px;--t:4.0s;--delay:-0.5s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:81%;--y:23%;--s:2px;--t:3.3s;--delay:-2.4s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:86%;--y:58%;--s:2px;--t:4.6s;--delay:-1.1s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:91%;--y:35%;--s:1px;--t:3.5s;--delay:-3.2s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:95%;--y:12%;--s:2px;--t:4.3s;--delay:-1.8s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:14%;--y:91%;--s:1px;--t:3.8s;--delay:-0.9s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:36%;--y:91%;--s:2px;--t:4.9s;--delay:-2.7s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:74%;--y:92%;--s:2px;--t:3.6s;--delay:-1.3s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:89%;--y:86%;--s:1px;--t:4.2s;--delay:-2.0s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:5%;--y:43%;--s:1px;--t:3.1s;--delay:-0.6s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:55%;--y:46%;--s:1px;--t:4.7s;--delay:-2.9s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:97%;--y:70%;--s:2px;--t:3.4s;--delay:-1.6s"></i>
+        <i class="nx-ref-spark spark-a"></i><i class="nx-ref-spark spark-b"></i>
+        <i class="nx-ref-spark spark-c"></i><i class="nx-ref-spark spark-d"></i>
+        <div class="nx-cosmos-nebula nebula-a"></div>
+        <div class="nx-cosmos-nebula nebula-b"></div>
+        <div class="nx-cosmos-wide-orbit orbit-a"></div>
+        <div class="nx-cosmos-wide-orbit orbit-b"></div>
+        <div class="nx-cosmos-wide-orbit orbit-c"></div>
+      </div>
+      <div class="nx-ref-lockup">
+        <div class="nx-ref-emblem" aria-hidden="true">
+          <div class="nx-ref-emblem-orbit">
+            <span class="nx150-orbit-motion motion-a"><i class="nx-ref-emblem-satellite satellite-a"></i></span>
+            <span class="nx150-orbit-motion motion-b"><i class="nx-ref-emblem-satellite satellite-b"></i></span>
+          </div>
+          <div class="nx-ref-emblem-star"></div>
+          <div class="nx-ref-emblem-aura"></div>
+        </div>
+        <div class="nx-ref-wordmark"><span>NEXORA</span><b>OS</b></div>
+        <div class="nx-ref-tagline"><i></i><span>NEXT GENERATION OPERATING SYSTEM</span><i></i></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DOCK (THANH ỨNG DỤNG) -->
+  <div id="dock-bar" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 glass-panel rounded-3xl flex flex-col items-center border border-slate-700 shadow-[0_0_30px_rgba(0,0,0,0.8)]">
+    <button id="dock-swipe-handle" type="button" aria-label="Vuốt lên để xem tất cả ứng dụng" title="Vuốt lên hoặc chạm để xem ứng dụng">
+      <span class="dock-grip" aria-hidden="true"></span><i class="fa-solid fa-chevron-up" aria-hidden="true"></i><span>VUỐT LÊN · ỨNG DỤNG</span>
+    </button>
+    <div id="dock-apps" class="flex items-center"></div>
+  </div>
+
+  <!-- KHO ỨNG DỤNG (App Drawer) -->
+  <div id="app-drawer-panel" class="glass-panel rounded-2xl p-4 border border-slate-600 shadow-2xl overflow-hidden flex flex-col">
+    <div class="flex items-center justify-between mb-2">
+      <h3 class="text-sm font-bold text-white flex items-center gap-2">
+        <span class="inline-flex w-6 h-6 rounded-md bg-slate-800 border border-slate-600 items-center justify-center">
+          <span class="dock-drawer-glyph" style="width:12px;height:12px;gap:2px"><span></span><span></span><span></span><span>+</span></span>
+        </span>
+        Kho Ứng Dụng
+      </h3>
+      <button onclick="closeAppDrawer()" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-red-500 text-slate-300 hover:text-white flex items-center justify-center text-xs transition"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <p class="text-[10px] text-slate-400 mb-3">Tất cả ứng dụng được hiển thị kèm tên. Chạm vào biểu tượng để mở.</p>
+    <div id="app-drawer-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 overflow-auto flex-1 pr-1"></div>
+    <div class="pt-2 mt-2 border-t border-white/10 text-center text-[9px] text-slate-500">Vuốt xuống hoặc nhấn ✕ để đóng</div>
+  </div>
+
+  <!-- APP: PTOS APP STORE — ỨNG DỤNG CÀI SẴN DUY NHẤT -->
+  <div id="app-download-center" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#020617]/90 backdrop-blur-md hidden">
+    <section class="ptos-store-shell glass-panel w-full max-w-[1250px] h-[95vh] rounded-3xl border border-cyan-400/25 shadow-2xl flex flex-col overflow-hidden">
+      <header class="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-cyan-400/15 bg-[#071225]/90">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="ptos-store-icon bg-gradient-to-br from-cyan-400 to-blue-700 text-white text-xl"><i class="fa-solid fa-cloud-arrow-down"></i></div>
+          <div class="min-w-0"><div class="text-[9px] tracking-[.22em] font-black text-cyan-300">PTOS · NOVAOS</div><h2 class="text-lg sm:text-2xl font-black text-white">CỬA HÀNG ỨNG DỤNG</h2><p class="text-[10px] text-slate-400">Tải về để PTOS tự cài đặt · Cài xong sẽ xuất hiện trong Ứng dụng của tôi</p></div>
+        </div>
+        <button onclick="toggleApp('app-download-center')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-red-500 text-white border border-white/5" title="Đóng cửa hàng"><i class="fa-solid fa-xmark"></i></button>
+      </header>
+      <div class="px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400 border-b border-white/5">
+        <span id="ptos-store-count">Đang tải danh sách ứng dụng...</span>
+        <span>Tốc độ tải/cài đặt <b class="text-emerald-200">×1,9</b> · Thường <b class="text-cyan-200">15,8 giây</b> · PRO <b class="text-violet-200">7,9 giây</b></span>
+      </div>
+      <div class="ptos-store-scroll flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 space-y-4" tabindex="0" aria-label="Danh sách ứng dụng, cuộn để xem thêm">
+        <div class="ptos-store-search-wrap relative">
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm pointer-events-none"></i>
+            <input id="ptos-store-search" class="ptos-store-search pl-10 pr-10" type="search" placeholder="Tìm theo tên hoặc chức năng ứng dụng..." autocomplete="off" aria-label="Tìm ứng dụng trong kho" aria-controls="ptos-store-suggestions" aria-autocomplete="list" />
+          </div>
+          <div id="ptos-store-suggestions" class="ptos-store-suggestions hidden" role="listbox" aria-label="Ứng dụng phù hợp"></div>
+          <p id="ptos-store-search-status" class="ptos-store-status mt-2">Có thể tìm bằng tên, chức năng hoặc từ khóa liên quan.</p>
+          <section id="ptos-store-easter-egg" class="ptos-store-egg hidden mt-3" aria-live="polite">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-9 h-9 rounded-xl bg-violet-500/20 border border-violet-300/20 flex items-center justify-center text-violet-200"><i class="fa-solid fa-mug-hot"></i></span>
+              <div><div class="text-[9px] tracking-[.18em] font-black text-violet-300">PTOS SECRET LAB</div><h3 class="text-sm font-black text-white">Bạn tìm thấy Easter Egg bí mật!</h3></div>
+            </div>
+            <p class="text-[10px] leading-relaxed text-slate-300 mb-3">Chọn một ứng dụng NovaOS để xuất thành tệp <b class="text-violet-200">.html đầy đủ mã nguồn</b>, có giao diện, CSS và JavaScript để mở bằng trình duyệt.</p>
+            <label for="ptos-store-egg-app" class="block text-[9px] font-bold text-slate-400 mb-1.5">ỨNG DỤNG MUỐN XUẤT</label>
+            <select id="ptos-store-egg-app" class="ptos-store-egg-select"></select>
+            <button id="ptos-store-egg-export" type="button" class="ptos-store-egg-export mt-3"><i class="fa-solid fa-file-code mr-2"></i>Tải ứng dụng HTML đầy đủ (.html)</button>
+            <p id="ptos-store-egg-status" class="text-[9px] text-violet-200/80 mt-2" role="status">Tệp HTML chứa mã nguồn PTOS và tự mở ứng dụng đã chọn sau khi đăng nhập.</p>
+          </section>
+          <section id="ptos-vietnam-easter-egg" class="hidden mt-3 rounded-2xl border border-emerald-300/30 bg-gradient-to-br from-emerald-950/95 via-slate-950 to-cyan-950/95 p-4 shadow-xl" aria-live="polite" aria-label="Tín hiệu Việt Nam đã mở khóa">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-red-600 to-emerald-600 flex items-center justify-center text-white text-xl shadow-lg"><i class="fa-solid fa-star"></i></div>
+              <div class="min-w-0"><div class="text-[9px] tracking-[.2em] font-black text-emerald-300">NEXORA · VIETNAM SIGNAL</div><h3 class="text-base font-black text-white">Tín hiệu Việt Nam đã được xác nhận!</h3><p class="text-[10px] text-slate-300">Thành tựu bí mật thứ ba đã mở khóa.</p></div>
+            </div>
+            <div class="rounded-xl border border-emerald-300/20 bg-black/35 p-3"><div class="text-[9px] font-bold tracking-widest text-emerald-200">MẬT MÃ ĐƯỢC CHẤP NHẬN</div><div class="mt-1 text-2xl font-black tracking-[.22em] text-white">VIETNAM</div><p class="mt-1 text-[10px] text-slate-300">Đã mở ứng dụng CHỈNH MÀU MÀN HÌNH. Hãy vào Kho Ứng dụng để sử dụng.</p></div>
+          </section>
+          <section id="ptos-son-collab-easter-egg" class="ptos-collab-egg hidden mt-3" aria-live="polite" aria-label="Easter Egg hợp tác PTOS và NOVAOS">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="ptos-collab-seal">P×N</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 text-[9px] tracking-[.2em] font-black text-cyan-300"><span class="ptos-signal-dot"></span> SECRET TRANSMISSION</div>
+                <h3 class="text-base font-black text-white">Tín hiệu hợp tác đã được giải mã</h3>
+                <p class="text-[10px] text-slate-400">Một thông điệp bí mật từ PTOS gửi đến NOVAOS.</p>
+              </div>
+            </div>
+            <div class="rounded-xl border border-cyan-300/15 bg-slate-950/65 p-3 mb-3">
+              <div class="text-[9px] tracking-[.16em] text-slate-500 font-bold mb-2">MÃ MORSE · BẢN TRUYỀN</div>
+              <div class="ptos-morse-line text-sm sm:text-base" id="ptos-son-collab-morse">.--. - --- ... / .... --- .--. / - .- -.-. / -. --- ...- .- --- ...</div>
+            </div>
+            <div class="flex items-center justify-between gap-3 rounded-xl bg-cyan-300/10 border border-cyan-300/20 px-3 py-3">
+              <div><div class="text-[9px] text-cyan-200/70 font-bold tracking-wider">GIẢI MÃ THÀNH CÔNG</div><div class="text-lg sm:text-xl font-black text-cyan-100">PTOS HỢP TÁC NOVAOS</div></div>
+              <i class="fa-solid fa-handshake text-2xl text-cyan-200"></i>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-3">PTOS 🤝 NOVAOS · Hai hệ điều hành, một thông điệp.</p>
+          </section>
+        </div>
+        <div id="ptos-store-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+        <div id="ptos-store-empty" class="hidden rounded-2xl border border-dashed border-slate-700 bg-slate-900/40 p-10 text-center"><i class="fa-solid fa-box-open text-3xl text-slate-600"></i><p class="text-xs font-bold text-slate-300 mt-3">Không tìm thấy ứng dụng</p></div>
+        <p class="text-[9px] leading-relaxed text-slate-500">Các ứng dụng hệ thống đã tích hợp sẵn trong PTOS: chọn <b class="text-cyan-300">Mở ứng dụng</b> để dùng ngay. Khi tải ứng dụng ra máy, PTOS xuất tệp <b class="text-cyan-300">.html</b> có đầy đủ mã nguồn, không xuất manifest .ptosapp.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- APP: PTOS WORLD ATLAS — TRUE GEOGRAPHIC BOUNDARIES -->
+  <div id="app-world-map" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md hidden">
+    <section class="world-app-shell glass-panel w-full max-w-[1500px] h-[96vh] rounded-2xl border border-cyan-400/25 shadow-2xl flex flex-col overflow-hidden">
+      <header class="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-indigo-400/15 bg-[#080d20]/95">
+        <div class="flex items-center gap-3 min-w-0"><div class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-cyan-400 to-violet-700 flex items-center justify-center shadow-lg shadow-violet-600/20"><i class="fa-solid fa-earth-americas text-white text-lg"></i></div><div><h2 class="text-base sm:text-lg font-black tracking-wide text-cyan-100">PTOS WORLD ATLAS <span class="text-violet-300">50M</span></h2><p class="text-[9px] text-slate-500">Địa hình và biên giới quốc gia · Phép chiếu Equal Earth · Có thể chọn quốc gia</p></div></div>
+        <div class="flex items-center gap-2"><span class="hidden sm:inline-flex world-pill"><i class="world-legend-dot text-cyan-300 bg-cyan-300"></i> Biên giới quốc gia</span><button onclick="toggleApp('app-world-map')" class="w-9 h-9 shrink-0 rounded-lg bg-slate-800 hover:bg-red-500 text-white"><i class="fa-solid fa-xmark"></i></button></div>
+      </header>
+      <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_300px] gap-3">
+        <div class="min-w-0 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2"><div><div class="world-dashboard-title">BẢN ĐỒ ĐỊA LÝ TOÀN CẦU</div><p class="text-[9px] text-slate-500 mt-1">Dữ liệu biên giới Natural Earth 1:110m · Equal Earth giữ tương quan diện tích giữa các quốc gia; hình dạng và khoảng cách vẫn có biến dạng như mọi bản đồ phẳng.</p></div><div class="flex flex-wrap gap-2 text-[8px] text-slate-400"><span><i class="world-legend-dot bg-cyan-400 text-cyan-400"></i>Có dữ liệu PTOS</span><span><i class="world-legend-dot bg-violet-500 text-violet-500"></i>Quốc gia khác</span><span><i class="world-legend-dot bg-amber-300 text-amber-300"></i>Đang chọn</span></div></div>
+          <div id="worldmap-stage" class="world-map-stage" aria-label="Bản đồ thế giới với đường biên giới quốc gia"><div class="world-map-foot">NATURAL EARTH · 1:110M · NATURAL EARTH PROJECTION</div></div>
+          <div class="flex flex-wrap items-center gap-2"><button class="world-action-btn bg-cyan-900/70 hover:bg-cyan-800" onclick="worldMapSelect('USA')">🇺🇸 Hoa Kỳ</button><button class="world-action-btn bg-violet-900/70 hover:bg-violet-800" onclick="worldMapSelect('CHN')">🇨🇳 Trung Quốc</button><button class="world-action-btn bg-cyan-900/70 hover:bg-cyan-800" onclick="worldMapSelect('VNM')">🇻🇳 Việt Nam</button><button class="world-action-btn bg-slate-800 hover:bg-slate-700" onclick="worldMapReset()"><i class="fa-solid fa-rotate-left mr-1"></i>Bỏ chọn</button></div>
+        </div>
+        <aside class="min-w-0 flex flex-col gap-3">
+          <section class="world-dashboard-panel p-3"><h3 class="text-[10px] font-black text-white mb-2"><i class="fa-solid fa-magnifying-glass text-cyan-300 mr-1"></i>TÌM KIẾM QUỐC GIA</h3><input id="worldmap-search" class="world-input mb-2" placeholder="Tên quốc gia hoặc mã ISO..." oninput="worldMapFilterCountries()"><select id="worldmap-country-select" class="world-input" onchange="worldMapSelect(this.value)"></select><p class="text-[8px] text-slate-500 mt-2">Bấm trực tiếp vào một vùng quốc gia có dữ liệu để xem hồ sơ.</p></section>
+          <section class="world-map-selection-card flex-1 min-h-[220px]"><div class="world-dashboard-title text-cyan-300 mb-3">HỒ SƠ QUỐC GIA</div><div id="worldmap-country-info" class="text-slate-300 text-xs">Đang tải dữ liệu địa lý...</div></section>
+          <section class="world-dashboard-panel p-3"><div class="world-dashboard-title mb-2">PHẠM VI DỮ LIỆU</div><div class="text-[9px] text-slate-400 leading-relaxed">Bản đồ hiển thị đường biên giới của nhiều quốc gia trên thế giới. Các chỉ số kinh tế và sandbox hiện được thiết lập cho 42 quốc gia; quốc gia chưa có hồ sơ vẫn hiển thị trên bản đồ nhưng chưa thể mô phỏng.</div><div id="worldmap-data-status" class="text-[8px] text-cyan-300 mt-2">Đang kết nối dữ liệu bản đồ...</div></section>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <!-- APP: PTOS WORLD SIMULATOR — GEOPOLITICAL ANALYTICS DASHBOARD -->
+  <div id="app-world-sim" class="fixed inset-0 z-50 flex items-center justify-center p-1 sm:p-3 bg-black/90 backdrop-blur-md hidden">
+    <section class="world-app-shell glass-panel w-full max-w-[1580px] h-[98vh] rounded-2xl border border-violet-400/25 shadow-2xl flex flex-col overflow-hidden">
+      <header class="shrink-0 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-2.5 border-b border-indigo-400/15 bg-[#080b1d]/95">
+        <div class="flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-600 to-violet-700 flex items-center justify-center shadow-lg shadow-violet-700/25"><i class="fa-solid fa-earth-americas text-white"></i></div><div><h2 class="text-sm sm:text-base font-black tracking-wider text-white">PTOS <span class="text-violet-300">WORLD SIMULATOR</span></h2><p class="text-[8px] text-slate-500">GLOBAL INTELLIGENCE · ECONOMY · HISTORY · SANDBOX</p></div></div>
+        <nav class="hidden lg:flex items-center gap-4 text-[8px] font-bold tracking-widest text-slate-500"><span class="text-violet-300">OVERVIEW</span><a href="#worldsim-analytics" class="hover:text-white">ANALYTICS</a><a href="#worldsim-controls" class="hover:text-white">SCENARIOS</a><a href="#worldsim-timeline" class="hover:text-white">TIMELINE</a></nav>
+        <div class="flex items-center gap-2"><span id="worldsim-year-badge" class="world-pill text-violet-200">Năm 2026</span><button onclick="toggleApp('app-world-sim')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-500 text-white"><i class="fa-solid fa-xmark"></i></button></div>
+      </header>
+      <div class="flex-1 min-h-0 overflow-y-auto p-2 sm:p-3 space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2 px-1"><div class="text-[8px] text-slate-500 tracking-widest">GLOBAL STATUS / LIVE SIMULATION STATE</div><div class="text-[8px] text-amber-200/70"><i class="fa-solid fa-flask mr-1"></i>Mô hình giả tưởng, không phải dự báo hoặc dữ liệu trực tiếp</div></div>
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-2" id="worldsim-global-stats">
+          <div class="world-stat-card"><div class="text-[8px] tracking-widest text-slate-500">QUỐC GIA TRONG SANDBOX</div><div id="worldsim-stat-count" class="world-kpi-value">42</div><div class="text-[8px] text-cyan-300 mt-1">Hồ sơ mô phỏng</div></div>
+          <div class="world-stat-card"><div class="text-[8px] tracking-widest text-slate-500">NĂM HIỆN TẠI</div><div id="worldsim-stat-year" class="world-kpi-value text-cyan-300">2026</div><div class="text-[8px] text-slate-500 mt-1">Thời gian của thế giới</div></div>
+          <div class="world-stat-card"><div class="text-[8px] tracking-widest text-slate-500">TỔNG GDP MÔ PHỎNG</div><div id="worldsim-stat-gdp" class="world-kpi-value text-emerald-300">—</div><div class="text-[8px] text-slate-500 mt-1">Tổng hợp các quốc gia</div></div>
+          <div class="world-stat-card"><div class="text-[8px] tracking-widest text-slate-500">TỔNG DÂN SỐ MÔ PHỎNG</div><div id="worldsim-stat-pop" class="world-kpi-value text-fuchsia-200">—</div><div class="text-[8px] text-slate-500 mt-1">Đơn vị: triệu người</div></div>
+        </div>
+        <div class="grid grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_310px] gap-3">
+          <section class="world-dashboard-panel p-2 sm:p-3 min-w-0">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-2"><div><div class="world-dashboard-title text-cyan-200">WORLD GEOGRAPHIC THEATER</div><p class="text-[8px] text-slate-500 mt-1">Bản đồ tương tác theo biên giới quốc gia · Chạm vào vùng để chọn hồ sơ mô phỏng</p></div><div class="flex gap-2 text-[8px] text-slate-500"><span><i class="world-legend-dot bg-cyan-400 text-cyan-400"></i>Hồ sơ PTOS</span><span><i class="world-legend-dot bg-violet-500 text-violet-500"></i>Quốc gia khác</span><span><i class="world-legend-dot bg-amber-300 text-amber-300"></i>Đang chọn</span></div></div>
+            <div id="worldsim-map-stage" class="world-map-stage" style="height:clamp(340px,52vh,590px)" aria-label="Bản đồ tương tác của mô phỏng thế giới"><div class="world-map-foot">GLOBAL MAP · NATURAL EARTH 1:110M · SIMULATION VIEW</div></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-2"><div class="flex flex-wrap gap-2"><span class="world-pill"><i class="fa-solid fa-circle text-cyan-300"></i>Chọn quốc gia trên bản đồ</span><span class="world-pill"><i class="fa-solid fa-bolt text-violet-300"></i>Chỉ số thay đổi theo thời gian</span></div><button onclick="worldSimExport()" class="text-[9px] text-cyan-300 hover:text-white"><i class="fa-solid fa-file-export mr-1"></i>Xuất báo cáo</button></div>
+          </section>
+          <aside class="space-y-3 min-w-0">
+            <section class="world-map-selection-card"><div class="flex items-center justify-between gap-2"><div class="world-dashboard-title text-cyan-200">COUNTRY PROFILE</div><span id="worldsim-focus-status" class="world-pill">Ổn định</span></div><div class="grid grid-cols-[auto_1fr] gap-3 items-center mt-3"><div id="worldsim-focus-flag" class="text-4xl">🇺🇸</div><div class="min-w-0"><div id="worldsim-focus-name" class="text-base font-black text-white truncate">Hoa Kỳ</div><div id="worldsim-focus-continent" class="text-[8px] text-cyan-300 mt-1">Bắc Mỹ</div></div></div><label class="block text-[8px] text-slate-500 mt-3 mb-1">CHỌN QUỐC GIA</label><select id="worldsim-focus-country" class="world-input" onchange="worldSimRender()"></select><div id="worldsim-country-dashboard" class="grid grid-cols-2 gap-2 mt-3"></div></section>
+            <section class="world-dashboard-panel p-3"><div class="world-dashboard-title mb-2">ECONOMIC RANKING</div><div id="worldsim-leaderboard" class="space-y-1.5"></div></section>
+            <section class="world-dashboard-panel p-3"><div class="world-dashboard-title mb-2">STABILITY INDEX</div><div id="worldsim-stability-ring" class="flex items-center gap-3"><div class="text-3xl font-black text-cyan-200">—</div><div class="text-[9px] text-slate-500">Đang tổng hợp chỉ số ổn định</div></div></section>
+          </aside>
+        </div>
+        <div id="worldsim-analytics" class="grid grid-cols-1 lg:grid-cols-3 gap-3 world-section-anchor">
+          <section class="world-dashboard-panel p-3 min-w-0"><div class="flex justify-between items-center gap-2"><div class="world-dashboard-title">GDP DISTRIBUTION</div><span class="text-[8px] text-violet-300">Top 8</span></div><div id="worldsim-gdp-chart" class="mt-2"></div></section>
+          <section class="world-dashboard-panel p-3 min-w-0"><div class="flex justify-between items-center gap-2"><div class="world-dashboard-title">ECONOMIC COMPARISON</div><span class="text-[8px] text-cyan-300">Tỷ USD</span></div><div id="worldsim-economy-chart" class="mt-2"></div></section>
+          <section class="world-dashboard-panel p-3 min-w-0"><div class="flex justify-between items-center gap-2"><div class="world-dashboard-title">COUNTRY DEVELOPMENT</div><span class="text-[8px] text-fuchsia-300">Điểm / 100</span></div><div id="worldsim-development-chart" class="mt-2"></div></section>
+        </div>
+        <section id="worldsim-controls" class="world-dashboard-panel p-3 sm:p-4 world-section-anchor">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3"><div><div class="world-dashboard-title text-violet-200">SIMULATION CONTROL CENTER</div><p class="text-[8px] text-slate-500 mt-1">Tạo kịch bản và điều chỉnh các chỉ số quốc gia trong sandbox</p></div><span class="world-pill"><i class="fa-solid fa-flask text-violet-300"></i>Sandbox mode</span></div>
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
+            <section class="world-sim-control"><div class="text-[9px] font-black text-emerald-200 mb-2"><i class="fa-solid fa-coins mr-1"></i>ECONOMY / AID</div><label class="text-[8px] text-slate-500">VIỆN TRỢ / TIỀN (TỶ USD)</label><div class="flex gap-2 mt-1"><input id="worldsim-aid-amount" class="world-input" type="number" min="1" max="1000000" value="100"><button onclick="worldSimGiveMoney()" class="world-action-btn bg-emerald-800 hover:bg-emerald-700 shrink-0">+ TIỀN</button></div><p class="text-[8px] text-slate-500 mt-2">Tăng ngân quỹ, GDP và độ ổn định của quốc gia đang chọn.</p></section>
+            <section class="world-sim-control"><div class="text-[9px] font-black text-sky-200 mb-2"><i class="fa-solid fa-shield-halved mr-1"></i>DEFENSE / EQUIPMENT</div><label class="text-[8px] text-slate-500">TĂNG CHỈ SỐ QUỐC PHÒNG</label><div class="flex gap-2 mt-1"><input id="worldsim-weapon-amount" class="world-input" type="number" min="1" max="50" value="10"><button onclick="worldSimGiveDefense()" class="world-action-btn bg-sky-800 hover:bg-sky-700 shrink-0">+ TRANG BỊ</button></div><p class="text-[8px] text-slate-500 mt-2">Chỉ tăng điểm sức mạnh trừu tượng trong trò chơi.</p></section>
+            <section class="world-sim-control"><div class="text-[9px] font-black text-amber-200 mb-2"><i class="fa-solid fa-triangle-exclamation mr-1"></i>WORLD EVENTS</div><label class="text-[8px] text-slate-500">SỰ KIỆN ĐẶC BIỆT</label><div class="flex gap-2 mt-1"><select id="worldsim-crisis-type" class="world-input"><option value="disaster">🌪️ Thảm họa</option><option value="economic">📉 Khủng hoảng kinh tế</option><option value="collapse">💥 Sụp đổ quốc gia (giả lập)</option></select><button onclick="worldSimApplyCrisis()" class="world-action-btn bg-amber-800 hover:bg-amber-700 shrink-0">KÍCH HOẠT</button></div><p class="text-[8px] text-slate-500 mt-2">Sự kiện chỉ tác động lên chỉ số giả tưởng.</p></section>
+          </div>
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-3 mt-3">
+            <section class="world-sim-control"><div class="text-[9px] font-black text-rose-200 mb-2"><i class="fa-solid fa-arrows-left-right mr-1"></i>CONFLICT SCENARIO</div><div class="grid grid-cols-[1fr_auto_1fr] gap-2 items-end"><div><label class="text-[8px] text-slate-500">QUỐC GIA A</label><select id="worldsim-attacker" class="world-input mt-1"></select></div><div class="text-rose-400 font-black pb-2">VS</div><div><label class="text-[8px] text-slate-500">QUỐC GIA B</label><select id="worldsim-defender" class="world-input mt-1"></select></div></div><button onclick="worldSimStartWar()" class="w-full mt-3 rounded-lg bg-gradient-to-r from-rose-700 to-violet-700 hover:brightness-110 text-white py-2.5 text-[10px] font-black"><i class="fa-solid fa-bolt mr-2"></i>CHẠY KỊCH BẢN XUNG ĐỘT GIẢ LẬP</button></section>
+            <section id="worldsim-timeline" class="world-sim-control world-section-anchor"><div class="flex flex-wrap justify-between items-center gap-2 mb-2"><div class="text-[9px] font-black text-cyan-200"><i class="fa-solid fa-hourglass-half mr-1"></i>TIME MACHINE</div><span id="worldsim-time-note" class="text-[8px] text-cyan-300">Năm 2026</span></div><div class="grid grid-cols-[1fr_auto] gap-2 items-end"><div><label class="text-[8px] text-slate-500">TUA BAO NHIÊU NĂM? (1–2.000)</label><input id="worldsim-years" class="world-input mt-1" type="number" min="1" max="2000" value="10"></div><button onclick="worldSimAdvanceFromInput()" class="world-action-btn bg-cyan-800 hover:bg-cyan-700 py-2.5"><i class="fa-solid fa-forward mr-1"></i>TUA</button></div><div class="flex flex-wrap gap-2 mt-2"><button onclick="worldSimAdvance(1)" class="world-action-btn bg-slate-800">+1 năm</button><button onclick="worldSimAdvance(10)" class="world-action-btn bg-slate-800">+10 năm</button><button onclick="worldSimAdvance(50)" class="world-action-btn bg-slate-800">+50 năm</button><button onclick="worldSimAdvance(100)" class="world-action-btn bg-indigo-900">+1 thế kỷ</button><button onclick="worldSimAdvance(500)" class="world-action-btn bg-violet-900">+5 thế kỷ</button></div></section>
+          </div>
+        </section>
+        <div class="grid grid-cols-1 xl:grid-cols-[1.1fr_.9fr] gap-3">
+          <section class="world-dashboard-panel p-3"><div class="flex justify-between items-center gap-2 mb-2"><div class="world-dashboard-title">GLOBAL EVENT STREAM</div><button onclick="worldSimClearHistory()" class="text-[8px] text-slate-500 hover:text-rose-300">Xóa nhật ký</button></div><div id="worldsim-history" class="space-y-1.5 max-h-[280px] overflow-y-auto pr-1"></div></section>
+          <section class="world-dashboard-panel p-3"><div class="world-dashboard-title mb-2">SYSTEM MANAGEMENT</div><div class="text-[8px] leading-relaxed text-slate-500 mb-3">Dữ liệu được lưu trên trình duyệt. Các số liệu là dữ liệu nền minh họa, không phải thống kê chính thức hoặc dự báo tương lai. Xóa dữ liệu trang web hoặc đổi thiết bị có thể làm mất bản lưu.</div><div class="flex flex-wrap gap-2"><button onclick="worldSimReset()" class="world-action-btn bg-slate-800 hover:bg-slate-700"><i class="fa-solid fa-rotate-left mr-1"></i>Đặt lại thế giới</button><button onclick="worldSimExport()" class="world-action-btn bg-emerald-900 hover:bg-emerald-800"><i class="fa-solid fa-download mr-1"></i>Xuất báo cáo</button><button onclick="toggleApp('app-world-map')" class="world-action-btn bg-cyan-900 hover:bg-cyan-800"><i class="fa-solid fa-map mr-1"></i>Mở bản đồ</button></div></section>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- VIEWER ỨNG DỤNG TỪ TỆP -->
+  <div id="app-file-viewer" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+    <div class="glass-panel w-full max-w-2xl max-h-[80vh] rounded-3xl p-6 relative border border-violet-500/40 shadow-2xl flex flex-col overflow-hidden">
