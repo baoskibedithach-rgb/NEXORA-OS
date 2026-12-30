@@ -1,0 +1,1000 @@
+    body.nexora-session-exit > main.relative.z-10,
+    body.nexora-session-exit > #dock-bar {
+      animation-duration:700ms !important;
+    }
+  }
+</style>
+
+
+<script id="nexora-v137-lock-wait-clock">
+(function () {
+  'use strict';
+  if (window.__NEXORA_V137_LOCK_CLOCK__) return;
+  window.__NEXORA_V137_LOCK_CLOCK__ = true;
+
+  const CLOCK_TZ = 'Asia/Ho_Chi_Minh';
+  let lockSequenceTimer = null;
+  let lockProgressFrame = null;
+  let clockInterval = null;
+  let sequenceToken = 0;
+
+  function ensureLockScene() {
+    let scene = document.getElementById('nexora-lock-return-screen');
+    if (scene) return scene;
+    scene = document.createElement('section');
+    scene.id = 'nexora-lock-return-screen';
+    scene.setAttribute('role', 'status');
+    scene.setAttribute('aria-label', 'NEXORA OS đang khóa và chờ người dùng');
+    scene.innerHTML = `
+      <div class="nx137-lock-content">
+        <div class="nx137-lock-emblem" aria-hidden="true"><div class="nx137-lock-orbit"></div>✦</div>
+        <div class="nx137-lock-brand">NEXORA <span>OS</span></div>
+        <div class="nx137-lock-caption">SECURE SESSION · NEXORA OS</div>
+        <div class="nx137-lock-status" id="nx137-lock-status">ĐANG KHÓA PHIÊN LÀM VIỆC</div>
+        <div class="nx137-lock-track" aria-hidden="true"><i id="nx137-lock-progress"></i></div>
+        <div class="nx137-lock-hint" id="nx137-lock-hint">ĐANG CHUYỂN VỀ MÀN HÌNH CHỜ</div>
+      </div>`;
+    document.body.appendChild(scene);
+    return scene;
+  }
+
+  function ensureClock() {
+    let root = document.getElementById('nexora-lock-clock');
+    if (root) return root;
+    root = document.createElement('div');
+    root.id = 'nexora-lock-clock';
+    root.innerHTML = `
+      <div class="nx137-clock-panel" id="nx137-clock-panel" role="dialog" aria-label="Giờ hiện tại" aria-hidden="true">
+        <div class="nx137-clock-eyebrow">NEXORA · GIỜ HIỆN TẠI</div>
+        <div class="nx137-clock-time" id="nx137-clock-time">--:--:--</div>
+        <div class="nx137-clock-date" id="nx137-clock-date">Đang cập nhật ngày...</div>
+        <div class="nx137-clock-zone">VIỆT NAM · GMT+7</div>
+      </div>
+      <button class="nx137-clock-trigger" id="nx137-clock-trigger" type="button" aria-expanded="false" aria-controls="nx137-clock-panel">
+        <span class="nx137-clock-trigger-icon" aria-hidden="true">◷</span>
+        <span>NHẤN ĐỂ XEM GIỜ</span>
+      </button>`;
+    document.body.appendChild(root);
+    const trigger = root.querySelector('#nx137-clock-trigger');
+    trigger.addEventListener('click', function () {
+      const open = root.classList.toggle('nexora-clock-open');
+      trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      root.querySelector('#nx137-clock-panel').setAttribute('aria-hidden', open ? 'false' : 'true');
+      if (open) updateClock();
+    });
+    document.addEventListener('pointerdown', function (event) {
+      if (!root.classList.contains('nexora-clock-open') || root.contains(event.target)) return;
+      root.classList.remove('nexora-clock-open');
+      trigger.setAttribute('aria-expanded', 'false');
+      root.querySelector('#nx137-clock-panel').setAttribute('aria-hidden', 'true');
+    }, true);
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && root.classList.contains('nexora-clock-open')) {
+        root.classList.remove('nexora-clock-open');
+        trigger.setAttribute('aria-expanded', 'false');
+        root.querySelector('#nx137-clock-panel').setAttribute('aria-hidden', 'true');
+      }
+    });
+    return root;
+  }
+
+  function updateClock() {
+    const timeEl = document.getElementById('nx137-clock-time');
+    const dateEl = document.getElementById('nx137-clock-date');
+    if (!timeEl || !dateEl) return;
+    const now = new Date();
+    try {
+      timeEl.textContent = new Intl.DateTimeFormat('vi-VN', {
+        timeZone: CLOCK_TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      }).format(now);
+      dateEl.textContent = new Intl.DateTimeFormat('vi-VN', {
+        timeZone: CLOCK_TZ, weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
+      }).format(now);
+    } catch (_) {
+      timeEl.textContent = now.toLocaleTimeString('vi-VN', { hour12: false });
+      dateEl.textContent = now.toLocaleDateString('vi-VN', { dateStyle: 'full' });
+    }
+  }
+
+  function showClock() {
+    const root = ensureClock();
+    updateClock();
+    root.classList.add('nexora-clock-visible');
+    if (clockInterval) clearInterval(clockInterval);
+    clockInterval = setInterval(function () {
+      if (root.classList.contains('nexora-clock-visible')) updateClock();
+    }, 1000);
+  }
+
+  function hideClock() {
+    const root = document.getElementById('nexora-lock-clock');
+    if (root) {
+      root.classList.remove('nexora-clock-visible', 'nexora-clock-open');
+      const trigger = root.querySelector('#nx137-clock-trigger');
+      const panel = root.querySelector('#nx137-clock-panel');
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      if (panel) panel.setAttribute('aria-hidden', 'true');
+    }
+    if (clockInterval) { clearInterval(clockInterval); clockInterval = null; }
+  }
+
+  function clearSequence() {
+    sequenceToken++;
+    if (lockSequenceTimer) { clearTimeout(lockSequenceTimer); lockSequenceTimer = null; }
+    if (lockProgressFrame) { cancelAnimationFrame(lockProgressFrame); lockProgressFrame = null; }
+  }
+
+  function showLockWaitingSequence() {
+    clearSequence();
+    const token = sequenceToken;
+    const scene = ensureLockScene();
+    const fill = scene.querySelector('#nx137-lock-progress');
+    const status = scene.querySelector('#nx137-lock-status');
+    const hint = scene.querySelector('#nx137-lock-hint');
+    scene.style.visibility = 'visible';
+    scene.classList.remove('nexora-lock-exit', 'nexora-lock-visible');
+    if (fill) fill.style.transform = 'scaleX(0)';
+    if (status) status.textContent = 'ĐANG KHÓA PHIÊN LÀM VIỆC';
+    if (hint) hint.textContent = 'ĐANG CHUYỂN VỀ MÀN HÌNH CHỜ';
+    void scene.offsetWidth;
+    scene.classList.add('nexora-lock-visible');
+    showClock();
+
+    const duration = 1150;
+    let start = 0;
+    function frame(now) {
+      if (token !== sequenceToken || !scene.isConnected) return;
+      if (!start) start = now;
+      const ratio = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - ratio, 1.35);
+      if (fill) fill.style.transform = 'scaleX(' + eased.toFixed(4) + ')';
+      if (ratio >= 1) {
+        lockProgressFrame = null;
+        if (status) status.textContent = 'NEXORA OS ĐÃ KHÓA';
+        if (hint) hint.textContent = 'ĐANG CHỜ BẠN MỞ KHÓA';
+        lockSequenceTimer = setTimeout(function () {
+          if (token !== sequenceToken) return;
+          scene.classList.remove('nexora-lock-visible');
+          scene.classList.add('nexora-lock-exit');
+          lockSequenceTimer = setTimeout(function () {
+            if (token !== sequenceToken) return;
+            scene.classList.remove('nexora-lock-exit');
+            scene.style.visibility = 'hidden';
+            if (typeof window.showAuthScreenAnimated === 'function') window.showAuthScreenAnimated();
+            else {
+              const auth = document.getElementById('auth-screen');
+              if (auth) { auth.classList.remove('hidden'); auth.setAttribute('aria-hidden', 'false'); }
+            }
+            const password = document.getElementById('auth-password-input');
+            if (password) password.focus({ preventScroll: true });
+            lockSequenceTimer = null;
+          }, 430);
+        }, 420);
+        return;
+      }
+      lockProgressFrame = requestAnimationFrame(frame);
+    }
+    lockProgressFrame = requestAnimationFrame(frame);
+  }
+
+  // Replace the old direct lock-to-login jump with a boot-like secure waiting sequence.
+  window.lockSystem = function () {
+    const body = document.body;
+    if (window.nexoraWorkspaceEntryTimer !== null && window.nexoraWorkspaceEntryTimer !== undefined) clearTimeout(window.nexoraWorkspaceEntryTimer);
+    if (window.nexoraWorkspaceExitTimer !== null && window.nexoraWorkspaceExitTimer !== undefined) clearTimeout(window.nexoraWorkspaceExitTimer);
+    if (body) {
+      body.classList.remove('nexora-session-enter', 'nexora-session-exit');
+      void body.offsetWidth;
+      body.classList.add('nexora-session-exit');
+      if (window.__nexoraWorkspaceHideTimer) clearTimeout(window.__nexoraWorkspaceHideTimer);
+      // Match the existing desktop close animation (~620 ms), then hard-hide it.
+      window.__nexoraWorkspaceHideTimer = window.setTimeout(function () {
+        body.classList.remove('nexora-session-exit');
+        body.classList.add('nexora-workspace-locked');
+        window.__nexoraWorkspaceHideTimer = null;
+      }, 700);
+    }
+    const passwordInput = document.getElementById('auth-password-input');
+    const authError = document.getElementById('auth-error');
+    if (passwordInput) passwordInput.value = '';
+    if (authError) authError.classList.add('hidden');
+    if (typeof window.syncAuthScreenMode === 'function') window.syncAuthScreenMode();
+    if (typeof window.checkLockout === 'function' && !window.checkLockout()) {
+      const lockoutMessage = document.getElementById('lockout-msg');
+      if (lockoutMessage) lockoutMessage.classList.add('hidden');
+    }
+    if (typeof window.closeElementModal === 'function') window.closeElementModal();
+    const authScreen = document.getElementById('auth-screen');
+    if (authScreen) {
+      authScreen.classList.add('hidden');
+      authScreen.classList.remove('nexora-auth-enter', 'nexora-auth-exit');
+      authScreen.setAttribute('aria-hidden', 'true');
+      authScreen.dataset.nexoraLeaving = '0';
+    }
+    showLockWaitingSequence();
+    if (typeof window.showToast === 'function') window.showToast('Đã khóa NEXORA OS. Hệ thống đang chờ bạn mở khóa.');
+  };
+
+  // The clock disappears once the login succeeds and the workspace becomes visible.
+  const auth = document.getElementById('auth-screen');
+  if (auth) {
+    const observer = new MutationObserver(function () {
+      if (auth.classList.contains('hidden')) hideClock();
+    });
+    observer.observe(auth, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  // Expose safe helpers for internal wake/lock flows and automated testing.
+  window.__NEXORA_V137__ = {
+    showClock, hideClock,
+    getClockText: function () {
+      return {
+        time: document.getElementById('nx137-clock-time')?.textContent || '',
+        date: document.getElementById('nx137-clock-date')?.textContent || ''
+      };
+    }
+  };
+})();
+</script>
+
+
+<script id="nexora-achievements-and-theme-unlocks">
+(function () {
+  'use strict';
+  const STORAGE_KEY = 'nexora_achievements_v1';
+  const THEME_KEY = 'nexora_theme_preference_v1';
+  const ACHIEVEMENT_DEFS = {
+    mystery: {
+      title: 'Người giải mã bí ẩn',
+      subtitle: 'Khám phá tín hiệu bí mật được giấu trong NEXORA.',
+      detail: 'Tìm thông điệp bí mật PTOS × NOVAOS trong Cửa hàng tải ứng dụng. Có thể tìm thấy bằng cách khám phá các từ khóa ẩn.',
+      reward: 'Mở khóa RUBY EDITION màu đỏ và ứng dụng Đổi màu màn hình.',
+      icon: 'fa-user-secret', color: '#e34b66'
+    },
+    chess34: {
+      title: 'Kỳ thủ Ngọc Bích',
+      subtitle: 'Đánh bại Bot cờ vua ở cấp độ 3 hoặc cấp độ 4.',
+      detail: 'Bật Bot, chọn Cờ Vua đấu Bot, chọn cấp 3 hoặc 4 và giành chiến thắng bằng chiếu hết. Hòa hoặc chơi hai người không tính.',
+      reward: 'Mở khóa AMETHYST / JADE EDITION màu tím ngọc bích.',
+      icon: 'fa-chess-queen', color: '#a879e8'
+    },
+    vietnam: {
+      title: 'Sắc màu Việt Nam',
+      subtitle: 'Tìm ra mật mã VIETNAM trong ô tìm kiếm của Cửa hàng ứng dụng.',
+      detail: 'Mở Cửa hàng ứng dụng và nhập từ khóa vietnam vào ô tìm kiếm ứng dụng. Không cần tải ứng dụng nào.',
+      reward: 'Mở khóa ứng dụng CHỈNH MÀU MÀN HÌNH để tự chọn màu nhấn và màu nền giao diện NEXORA.',
+      icon: 'fa-palette', color: '#34d399'
+    }
+  };
+
+  function safeStore() { return window.__PTOS_SAFE_STORAGE__ || window.localStorage; }
+  function readState() {
+    try {
+      const parsed = JSON.parse(safeStore().getItem(STORAGE_KEY) || '{}') || {};
+      return { mystery: parsed.mystery === true, chess34: parsed.chess34 === true, vietnam: parsed.vietnam === true };
+    } catch (_) { return { mystery: false, chess34: false, vietnam: false }; }
+  }
+  let achievementState = readState();
+  window.__NEXORA_ACHIEVEMENT_STATE__ = achievementState;
+  window.isNexoraAchievementUnlocked = function (id) {
+    return achievementState[id] === true;
+  };
+
+  function saveState() {
+    try { safeStore().setItem(STORAGE_KEY, JSON.stringify(achievementState)); return true; }
+    catch (_) { if (typeof window.showToast === 'function') showToast('Không thể lưu thành tựu trên thiết bị này.'); return false; }
+  }
+  function updateEditionBadges(theme) {
+    const labels = {
+      golden: '✦ GOLDEN EDITION · RARE APPEARANCE',
+      ruby: '♦ RUBY EDITION · ACHIEVEMENT UNLOCKED',
+      amethyst: '✦ AMETHYST / JADE EDITION · ACHIEVEMENT UNLOCKED'
+    };
+    const label = labels[theme];
+    if (!label) return;
+    ['nexora-golden-badge', 'nexora-login-golden-badge'].forEach(function (id) {
+      const node = document.getElementById(id);
+      if (node) node.textContent = label;
+    });
+  }
+  function applyTheme(theme, persist) {
+    const allowed = ['standard', 'golden', 'ruby', 'amethyst'];
+    if (!allowed.includes(theme)) return false;
+    if (theme === 'ruby' && !achievementState.mystery) return false;
+    if (theme === 'amethyst' && !achievementState.chess34) return false;
+    const root = document.documentElement;
+    ['golden', 'white', 'ruby', 'amethyst'].forEach(name => root.classList.remove('nexora-' + name + '-edition'));
+    root.setAttribute('data-nexora-edition', theme);
+    if (theme !== 'standard') root.classList.add('nexora-' + theme + '-edition');
+    window.__NEXORA_EDITION__ = theme;
+    window.__NEXORA_GOLDEN_EDITION__ = theme === 'golden';
+    window.__NEXORA_WHITE_EDITION__ = false;
+    window.__NEXORA_RUBY_EDITION__ = theme === 'ruby';
+    window.__NEXORA_AMETHYST_EDITION__ = theme === 'amethyst';
+    if (persist !== false && theme !== 'golden') {
+      try { safeStore().setItem(THEME_KEY, theme); } catch (_) {}
+      window.__NEXORA_THEME_PREFERENCE__ = theme;
+    }
+    updateEditionBadges(theme);
+    const status = document.getElementById('nexora-theme-current-status');
+    if (status) status.textContent = 'Đang sử dụng: ' + ({standard:'NEXORA STANDARD · CYAN',golden:'GOLDEN EDITION · GOLD',ruby:'RUBY EDITION · RED',amethyst:'AMETHYST / JADE EDITION · PURPLE'}[theme]);
+    return true;
+  }
+  window.selectNexoraTheme = function (theme) {
+    if (!applyTheme(theme, true)) {
+      if (typeof window.showToast === 'function') showToast('Bạn chưa mở khóa giao diện này. Hãy hoàn thành thành tựu tương ứng.');
+      return;
+    }
+    renderNexoraThemeChanger();
+    if (typeof window.showToast === 'function') showToast('Đã áp dụng giao diện ' + theme.toUpperCase() + ' cho NEXORA OS.');
+  };
+
+  function statusChip(done, yes, no) {
+    return done
+      ? '<span class="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-[10px] font-black text-emerald-300"><i class="fa-solid fa-check"></i>' + yes + '</span>'
+      : '<span class="inline-flex items-center gap-1 rounded-full border border-slate-600 bg-slate-800/80 px-3 py-1 text-[10px] font-black text-slate-400"><i class="fa-solid fa-lock"></i>' + no + '</span>';
+  }
+  window.renderNexoraAchievements = function () {
+    const host = document.getElementById('nexora-achievements-content');
+    if (!host) return;
+    const cards = Object.keys(ACHIEVEMENT_DEFS).map(function (id, index) {
+      const def = ACHIEVEMENT_DEFS[id];
+      const done = achievementState[id] === true;
+      return `<article class="mb-3 rounded-2xl border ${done ? 'border-emerald-400/30 bg-emerald-950/15' : 'border-slate-700 bg-slate-900/75'} p-4 sm:p-5">
+        <div class="flex items-start gap-3">
+          <div class="w-12 h-12 shrink-0 rounded-xl flex items-center justify-center text-xl border" style="color:${def.color};border-color:${def.color}55;background:${def.color}16"><i class="fa-solid ${def.icon}"></i></div>
+          <div class="min-w-0 flex-1"><div class="flex flex-wrap items-center justify-between gap-2"><span class="text-[9px] tracking-[.18em] font-black text-slate-500">THÀNH TỰU ${index + 1}</span>${statusChip(done, 'ĐÃ MỞ KHÓA', 'CHƯA ĐẠT')}</div>
+            <h3 class="mt-1 text-base font-black text-white">${def.title}</h3><p class="mt-1 text-xs text-slate-300">${def.subtitle}</p>
+            <p class="mt-3 text-[11px] leading-relaxed text-slate-400">${def.detail}</p>
+            <div class="mt-3 rounded-xl border border-slate-700/80 bg-slate-950/50 p-3"><div class="text-[9px] font-black tracking-widest text-amber-300">PHẦN THƯỞNG</div><p class="mt-1 text-[11px] ${done ? 'text-emerald-200' : 'text-slate-400'}">${def.reward}</p></div>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+    const count = Number(achievementState.mystery) + Number(achievementState.chess34) + Number(achievementState.vietnam);
+    host.innerHTML = `<div class="mb-4 grid grid-cols-2 gap-3"><div class="rounded-xl border border-amber-400/20 bg-amber-500/5 p-3"><div class="text-[9px] font-black tracking-widest text-amber-300">TIẾN ĐỘ</div><div class="mt-1 text-2xl font-black text-white tabular-nums">${count}<span class="text-sm text-slate-500"> / 3</span></div><div class="mt-2 h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-400" style="width:${count / 3 * 100}%"></div></div></div><div class="rounded-xl border border-slate-700 bg-slate-900/70 p-3"><div class="text-[9px] font-black tracking-widest text-slate-400">PHẦN THƯỞNG ĐÃ MỞ</div><div class="mt-2 text-xs font-bold text-rose-300">${achievementState.mystery ? '♦ Ruby' : '🔒 Ruby'}</div><div class="mt-1 text-xs font-bold text-violet-300">${achievementState.chess34 ? '✦ Tím Ngọc Bích' : '🔒 Tím Ngọc Bích'}</div><div class="mt-1 text-xs font-bold text-emerald-300">${achievementState.vietnam ? '✓ Chỉnh màu' : '🔒 Chỉnh màu'}</div></div></div>${cards}<div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button type="button" onclick="toggleApp('app-theme-changer')" ${achievementState.mystery ? '' : 'disabled'} class="w-full rounded-xl px-4 py-3 text-xs font-black ${achievementState.mystery ? 'bg-gradient-to-r from-rose-600 to-violet-700 text-white hover:brightness-110' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}"><i class="fa-solid fa-palette mr-2"></i>${achievementState.mystery ? 'MỞ ỨNG DỤNG ĐỔI MÀU' : 'ĐẠT THÀNH TỰU 1 ĐỂ MỞ ĐỔI MÀU'}</button><button type="button" onclick="toggleApp('app-color-studio')" ${achievementState.vietnam ? '' : 'disabled'} class="w-full rounded-xl px-4 py-3 text-xs font-black ${achievementState.vietnam ? 'bg-gradient-to-r from-emerald-600 to-cyan-700 text-white hover:brightness-110' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}"><i class="fa-solid fa-swatchbook mr-2"></i>${achievementState.vietnam ? 'MỞ ỨNG DỤNG CHỈNH MÀU' : 'NHẬP VIETNAM ĐỂ MỞ CHỈNH MÀU'}</button></div>`;
+  };
+
+  window.renderNexoraThemeChanger = function () {
+    const host = document.getElementById('nexora-theme-changer-content');
+    if (!host) return;
+    const current = document.documentElement.getAttribute('data-nexora-edition') || 'standard';
+    const options = [
+      {id:'standard', name:'NEXORA STANDARD', label:'Xanh Cyan', color:'#38bdf8', desc:'Giao diện mặc định của NEXORA OS.', unlocked:true},
+      {id:'ruby', name:'RUBY EDITION', label:'Đỏ Hồng Ngọc', color:'#e34b66', desc:'Phần thưởng khi giải mã bí ẩn đầu tiên.', unlocked:achievementState.mystery},
+      {id:'amethyst', name:'AMETHYST / JADE EDITION', label:'Tím Ngọc Bích', color:'#a879e8', desc:'Phần thưởng khi thắng Bot cờ vua cấp 3 hoặc 4.', unlocked:achievementState.chess34}
+    ];
+    host.innerHTML = `<div id="nexora-theme-current-status" class="mb-4 rounded-xl border border-slate-700 bg-slate-950/70 p-3 text-xs font-bold text-cyan-200">Đang sử dụng: ${current.toUpperCase()}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${options.map(opt => `<article class="rounded-2xl border ${current === opt.id ? 'border-cyan-300/50 bg-slate-800/90' : 'border-slate-700 bg-slate-900/70'} p-4"><div class="flex items-center gap-3"><div class="w-12 h-12 rounded-xl border flex items-center justify-center text-xl" style="color:${opt.color};border-color:${opt.color}66;background:${opt.color}18;box-shadow:0 0 25px ${opt.color}22"><i class="fa-solid fa-sparkles"></i></div><div class="min-w-0"><h3 class="text-xs font-black text-white">${opt.name}</h3><p class="text-[10px]" style="color:${opt.color}">${opt.label}</p></div></div><p class="mt-3 min-h-10 text-[11px] leading-relaxed text-slate-400">${opt.desc}</p><button type="button" ${opt.unlocked ? `onclick="selectNexoraTheme('${opt.id}')"` : 'disabled'} class="mt-3 w-full rounded-xl px-3 py-2.5 text-[10px] font-black ${opt.unlocked ? 'text-white hover:brightness-110' : 'cursor-not-allowed bg-slate-800 text-slate-500'}" style="${opt.unlocked ? `background:linear-gradient(110deg,${opt.color}bb,${opt.color})` : ''}">${opt.unlocked ? (current === opt.id ? 'ĐANG SỬ DỤNG' : 'ÁP DỤNG GIAO DIỆN') : '<i class="fa-solid fa-lock mr-1"></i>CHƯA MỞ KHÓA'}</button></article>`).join('')}</div><div class="mt-4 rounded-xl border border-amber-400/20 bg-amber-500/5 p-3"><div class="text-[10px] font-black text-amber-300">GOLDEN EDITION · 10% MỖI LẦN KHỞI ĐỘNG</div><p class="mt-1 text-[11px] leading-relaxed text-slate-400">Mỗi lần mở NEXORA, hệ thống quay độc lập với xác suất 10% để xuất hiện Golden Edition. Kết quả từng lần là ngẫu nhiên nên có thể không xuất hiện trong nhiều lượt hoặc hiếm khi xuất hiện liên tiếp. Ứng dụng này không thể chọn cưỡng bức Golden Edition.</p></div><button type="button" onclick="toggleApp('app-achievements')" class="mt-4 w-full rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-[10px] font-black text-slate-200 hover:bg-slate-700"><i class="fa-solid fa-trophy mr-2"></i>XEM THÀNH TỰU</button>`;
+  };
+
+  const COLOR_STUDIO_KEY = 'nexora_color_studio_settings_v1';
+  const COLOR_DEFAULTS = { primary:'#22d3ee', secondary:'#818cf8', tint:'#0b1730' };
+  const COLOR_PRESETS = {
+    ocean:{primary:'#22d3ee',secondary:'#818cf8',tint:'#0b1730'},
+    emerald:{primary:'#34d399',secondary:'#14b8a6',tint:'#09251f'},
+    sunset:{primary:'#fb7185',secondary:'#f59e0b',tint:'#291522'},
+    violet:{primary:'#c084fc',secondary:'#818cf8',tint:'#1b1230'},
+    crimson:{primary:'#fb7185',secondary:'#e11d48',tint:'#260c18'}
+  };
+  function validHex(value, fallback) { return /^#[0-9a-f]{6}$/i.test(String(value || '')) ? String(value) : fallback; }
+  function readColorStudioSettings() {
+    try {
+      const parsed = JSON.parse(safeStore().getItem(COLOR_STUDIO_KEY) || '{}') || {};
+      return {primary:validHex(parsed.primary,COLOR_DEFAULTS.primary),secondary:validHex(parsed.secondary,COLOR_DEFAULTS.secondary),tint:validHex(parsed.tint,COLOR_DEFAULTS.tint)};
+    } catch (_) { return Object.assign({},COLOR_DEFAULTS); }
+  }
+  function applyNexoraCustomColors(colors, persist) {
+    const value = {primary:validHex(colors.primary,COLOR_DEFAULTS.primary),secondary:validHex(colors.secondary,COLOR_DEFAULTS.secondary),tint:validHex(colors.tint,COLOR_DEFAULTS.tint)};
+    const root = document.documentElement;
+    root.style.setProperty('--nexora-user-primary',value.primary);
+    root.style.setProperty('--nexora-user-secondary',value.secondary);
+    root.style.setProperty('--nexora-user-tint',value.tint);
+    root.classList.add('nexora-custom-colors');
+    let style = document.getElementById('nexora-user-color-studio-style');
+    if (!style) { style=document.createElement('style'); style.id='nexora-user-color-studio-style'; document.head.appendChild(style); }
+    style.textContent = `
+      html.nexora-custom-colors #dock-bar { border-color: color-mix(in srgb,var(--nexora-user-primary) 48%,transparent)!important; box-shadow:0 12px 35px color-mix(in srgb,var(--nexora-user-primary) 14%,transparent)!important; }
+      html.nexora-custom-colors #dock-bar .dock-icon { border-color:color-mix(in srgb,var(--nexora-user-primary) 48%,transparent)!important; }
+      html.nexora-custom-colors .ptos-window-chrome { background:linear-gradient(105deg,color-mix(in srgb,var(--nexora-user-primary) 30%,#0b1222),color-mix(in srgb,var(--nexora-user-secondary) 28%,#0b1222))!important; border-color:color-mix(in srgb,var(--nexora-user-primary) 48%,transparent)!important; }
+      html.nexora-custom-colors .ptos-store-btn { background:linear-gradient(105deg,var(--nexora-user-primary),var(--nexora-user-secondary))!important; border-color:color-mix(in srgb,var(--nexora-user-primary) 58%,white)!important; }
+      html.nexora-custom-colors #app-drawer-panel { border-color:color-mix(in srgb,var(--nexora-user-primary) 42%,transparent)!important; background-color:color-mix(in srgb,var(--nexora-user-tint) 78%,#020617)!important; }
+      html.nexora-custom-colors #app-achievements>section,html.nexora-custom-colors #app-theme-changer>section,html.nexora-custom-colors #app-color-studio>section { border-color:color-mix(in srgb,var(--nexora-user-primary) 40%,#334155)!important; }
+      html.nexora-custom-colors #app-achievements header,html.nexora-custom-colors #app-theme-changer header,html.nexora-custom-colors #app-color-studio header { background:linear-gradient(105deg,color-mix(in srgb,var(--nexora-user-primary) 28%,#0b1222),color-mix(in srgb,var(--nexora-user-secondary) 28%,#0b1222))!important; }
+      html.nexora-custom-colors #nexora-welcome-card { border-color:color-mix(in srgb,var(--nexora-user-primary) 45%,#334155)!important; }
+    `;
+    if (persist) {
+      try { safeStore().setItem(COLOR_STUDIO_KEY,JSON.stringify(value)); }
+      catch (_) { if (typeof window.showToast==='function') showToast('Không thể lưu bảng màu trên thiết bị này.'); }
+    }
+    window.__NEXORA_CUSTOM_COLORS__=value;
+    return value;
+  }
+  window.setNexoraColorPreset = function(name) {
+    const preset=COLOR_PRESETS[name]; if(!preset)return;
+    const host=document.getElementById('nexora-color-studio-content');
+    if(host) ['primary','secondary','tint'].forEach(key=>{const input=host.querySelector('[data-color-field="'+key+'"]');if(input)input.value=preset[key];});
+    applyNexoraCustomColors(preset,false);
+  };
+  window.saveNexoraCustomColors = function() {
+    const host=document.getElementById('nexora-color-studio-content'); if(!host)return;
+    const colors={}; ['primary','secondary','tint'].forEach(key=>{colors[key]=host.querySelector('[data-color-field="'+key+'"]')?.value||COLOR_DEFAULTS[key];});
+    applyNexoraCustomColors(colors,true);
+    if(typeof window.showToast==='function')showToast('Đã lưu màu tùy chỉnh cho NEXORA OS.');
+  };
+  window.resetNexoraCustomColors = function() {
+    try { safeStore().removeItem(COLOR_STUDIO_KEY); } catch (_) {}
+    const root=document.documentElement; root.classList.remove('nexora-custom-colors');
+    ['--nexora-user-primary','--nexora-user-secondary','--nexora-user-tint'].forEach(key=>root.style.removeProperty(key));
+    document.getElementById('nexora-user-color-studio-style')?.remove(); window.__NEXORA_CUSTOM_COLORS__=null;
+    window.renderNexoraColorStudio(); if(typeof window.showToast==='function')showToast('Đã khôi phục màu NEXORA mặc định.');
+  };
+  window.renderNexoraColorStudio = function() {
+    const host=document.getElementById('nexora-color-studio-content'); if(!host)return;
+    if(!achievementState.vietnam){host.innerHTML='<div class="rounded-xl border border-slate-700 bg-slate-900 p-4 text-sm text-slate-300">Ứng dụng đang khóa. Nhập <b class="text-emerald-300">vietnam</b> trong ô tìm kiếm của Cửa hàng ứng dụng để mở khóa.</div>';return;}
+    const colors=window.__NEXORA_CUSTOM_COLORS__||readColorStudioSettings();
+    const fields=[{key:'primary',label:'Màu nhấn chính',hint:'Viền, điểm nhấn và nút'},{key:'secondary',label:'Màu nhấn phụ',hint:'Chuyển sắc và chi tiết'},{key:'tint',label:'Màu nền phụ',hint:'Tông nền của một số bảng'}];
+    const presetLabels={ocean:'Đại dương',emerald:'Ngọc lục bảo',sunset:'Hoàng hôn',violet:'Tím',crimson:'Đỏ ruby'};
+    host.innerHTML=`<div class="rounded-2xl border border-emerald-300/20 bg-slate-950/70 p-4 mb-4"><div class="text-[9px] tracking-[.2em] font-black text-emerald-300">LIVE COLOR WORKSPACE</div><h3 class="mt-1 text-base font-black text-white">Tùy chỉnh bảng màu NEXORA</h3><p class="mt-1 text-[11px] text-slate-400">Chọn màu để xem trước trực tiếp, sau đó lưu để áp dụng ở lần mở sau.</p></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${fields.map(item=>`<label class="block rounded-xl border border-slate-700 bg-slate-900/90 p-3"><span class="block text-xs font-bold text-white">${item.label}</span><span class="block mt-1 text-[10px] text-slate-400">${item.hint}</span><input type="color" data-color-field="${item.key}" value="${colors[item.key]}" class="mt-3 w-full h-12 rounded-lg cursor-pointer bg-slate-950 border border-slate-700 p-1"></label>`).join('')}</div><div class="mt-4 rounded-2xl border border-slate-700 bg-slate-950/75 p-4"><div class="text-[9px] font-black tracking-widest text-slate-400 mb-3">BẢNG MÀU NHANH</div><div class="grid grid-cols-2 sm:grid-cols-5 gap-2">${Object.keys(COLOR_PRESETS).map(name=>`<button type="button" onclick="setNexoraColorPreset('${name}')" class="rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 p-2 text-[10px] font-bold text-slate-200">${presetLabels[name]}</button>`).join('')}</div></div><div class="mt-4 flex flex-wrap gap-2"><button type="button" onclick="saveNexoraCustomColors()" class="flex-1 rounded-xl bg-gradient-to-r from-emerald-600 to-cyan-700 px-4 py-3 text-xs font-black text-white"><i class="fa-solid fa-floppy-disk mr-2"></i>LƯU BẢNG MÀU</button><button type="button" onclick="resetNexoraCustomColors()" class="rounded-xl border border-slate-600 bg-slate-800 px-4 py-3 text-xs font-black text-slate-200">KHÔI PHỤC</button></div>`;
+    host.querySelectorAll('[data-color-field]').forEach(input=>input.addEventListener('input',function(){const next={};['primary','secondary','tint'].forEach(key=>{next[key]=host.querySelector('[data-color-field="'+key+'"]')?.value||COLOR_DEFAULTS[key];});applyNexoraCustomColors(next,false);}));
+  };
+  try { if(safeStore().getItem(COLOR_STUDIO_KEY)) applyNexoraCustomColors(readColorStudioSettings(),false); } catch (_) {}
+
+  window.unlockNexoraAchievement = function (id) {
+    if (!Object.prototype.hasOwnProperty.call(ACHIEVEMENT_DEFS, id) || achievementState[id]) return false;
+    achievementState[id] = true;
+    window.__NEXORA_ACHIEVEMENT_STATE__ = achievementState;
+    saveState();
+    const rewardTheme = id === 'mystery' ? 'ruby' : id === 'chess34' ? 'amethyst' : null;
+    if (rewardTheme) applyTheme(rewardTheme, true);
+    if (typeof window.showToast === 'function') {
+      const messages = {
+        mystery: 'THÀNH TỰU MỚI! Đã mở RUBY EDITION và ứng dụng Đổi màu màn hình.',
+        chess34: 'THÀNH TỰU MỚI! Đã mở AMETHYST / JADE EDITION màu tím ngọc bích.',
+        vietnam: 'THÀNH TỰU MỚI! Đã mở ứng dụng CHỈNH MÀU MÀN HÌNH.'
+      };
+      showToast(messages[id] || 'Đã mở khóa thành tựu NEXORA.');
+    }
+    const achievementsApp = document.getElementById('app-achievements');
+    if (achievementsApp && !achievementsApp.classList.contains('hidden')) renderNexoraAchievements();
+    const themeApp = document.getElementById('app-theme-changer');
+    if (themeApp && !themeApp.classList.contains('hidden')) renderNexoraThemeChanger();
+    const colorStudioApp = document.getElementById('app-color-studio');
+    if (colorStudioApp && !colorStudioApp.classList.contains('hidden')) renderNexoraColorStudio();
+    const drawer = document.getElementById('app-drawer-panel');
+    if (drawer && drawer.classList.contains('open') && typeof window.renderAppDrawerGrid === 'function') renderAppDrawerGrid();
+    const store = document.getElementById('app-download-center');
+    if (store && !store.classList.contains('hidden') && typeof window.renderPTOSDownloadStore === 'function') renderPTOSDownloadStore();
+    return true;
+  };
+
+  // Re-apply the saved theme (or the boot-time independent 10% Golden roll) after achievement state is normalized.
+  document.addEventListener('DOMContentLoaded', function () {
+    const bootTheme = document.documentElement.getAttribute('data-nexora-edition') || 'standard';
+    if (bootTheme === 'ruby' && !achievementState.mystery) applyTheme('standard', false);
+    if (bootTheme === 'amethyst' && !achievementState.chess34) applyTheme('standard', false);
+    if (document.getElementById('nexora-achievements-content')) renderNexoraAchievements();
+  }, { once: true });
+})();
+</script>
+
+
+<style id="nexora-achievements-visibility-v141">
+  /* v1.4.1: Achievement window must be solid and readable over the periodic table. */
+  #app-achievements {
+    z-index: 1300 !important;
+    background: rgba(2, 6, 23, .86) !important;
+    -webkit-backdrop-filter: blur(9px) saturate(.72) !important;
+    backdrop-filter: blur(9px) saturate(.72) !important;
+  }
+  #app-achievements.hidden,
+  #app-achievements.ptos-app-minimized {
+    display: none !important;
+  }
+  #app-achievements:not(.hidden):not(.ptos-app-minimized) {
+    visibility: visible !important;
+  }
+  #app-achievements > .ptos-window-surface {
+    background: #080f1d !important;
+    background-color: #080f1d !important;
+    color: #f1f5f9 !important;
+    opacity: 1 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border: 1px solid rgba(148, 163, 184, .34) !important;
+    box-shadow: 0 28px 90px rgba(0, 0, 0, .78), 0 0 0 1px rgba(56, 189, 248, .10) !important;
+  }
+  #app-achievements #nexora-achievements-content {
+    background: #0a1425 !important;
+    color: #f1f5f9 !important;
+    opacity: 1 !important;
+    isolation: isolate;
+  }
+  #app-achievements #nexora-achievements-content article {
+    background-color: #111d30 !important;
+    border-color: rgba(148, 163, 184, .30) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .22) !important;
+  }
+  #app-achievements #nexora-achievements-content article:has(.text-emerald-300) {
+    background-color: #10251f !important;
+    border-color: rgba(52, 211, 153, .38) !important;
+  }
+  #app-achievements #nexora-achievements-content .mb-4.grid > div {
+    background-color: #111d30 !important;
+    border-color: rgba(148, 163, 184, .34) !important;
+  }
+  #app-achievements #nexora-achievements-content .rounded-xl.border.bg-slate-950\/50 {
+    background: #080f1d !important;
+    border-color: rgba(148, 163, 184, .28) !important;
+  }
+  #app-achievements .text-slate-500 { color: #a8b5c8 !important; }
+  #app-achievements .text-slate-400 { color: #b9c5d6 !important; }
+  #app-achievements .text-slate-300 { color: #d3dce8 !important; }
+  #app-achievements .text-white { color: #ffffff !important; }
+  #app-achievements .ptos-window-chrome { opacity: 1 !important; }
+  @media (max-width: 640px) {
+    #app-achievements > .ptos-window-surface {
+      width: 96vw !important;
+      height: 88dvh !important;
+      max-height: 90dvh !important;
+      min-height: 0 !important;
+    }
+  }
+</style>
+
+<style id="nexora-color-studio-visibility-v142">
+  #app-color-studio { z-index:1301!important; background:rgba(2,6,23,.88)!important; -webkit-backdrop-filter:blur(8px)!important; backdrop-filter:blur(8px)!important; }
+  #app-color-studio.hidden,#app-color-studio.ptos-app-minimized { display:none!important; }
+  #app-color-studio > .ptos-window-surface { background:#090f1d!important; color:#f1f5f9!important; border:1px solid rgba(52,211,153,.42)!important; box-shadow:0 28px 90px rgba(0,0,0,.72),0 0 30px rgba(16,185,129,.09)!important; }
+  #app-color-studio .text-slate-400 { color:#cbd5e1!important; }
+  #app-color-studio button:focus-visible,#app-color-studio input:focus-visible { outline:2px solid #6ee7b7!important; outline-offset:3px!important; }
+  @media(max-width:640px){#app-color-studio > .ptos-window-surface{width:96vw!important;height:88dvh!important;min-height:0!important}}
+</style>
+
+<script id="nexora-color-vision-app-v144">
+(function(){
+  'use strict';
+  const QUESTIONS = [
+    {name:'Đỏ san hô',target:'#d65b50',options:['#74a96a','#d65b50','#d4b94b','#4e88bb'],answer:1},
+    {name:'Xanh lá',target:'#63a35c',options:['#c55c50','#d2bd54','#63a35c','#4b82b8'],answer:2},
+    {name:'Cam',target:'#e18a43',options:['#5e9b69','#4f83ba','#e18a43','#c45c69'],answer:2},
+    {name:'Đỏ đậm',target:'#a9434e',options:['#a9434e','#5d9c68','#d1bd50','#497dac'],answer:0},
+    {name:'Xanh lục',target:'#328b62',options:['#d65e55','#328b62','#d2ad48','#597fba'],answer:1},
+    {name:'Hồng đỏ',target:'#d76c83',options:['#72a36a','#d6b94d','#4b83b6','#d76c83'],answer:3},
+    {name:'Nâu đỏ',target:'#9b5848',options:['#9b5848','#5e9366','#d4c05a','#4e7fb2'],answer:0},
+    {name:'Vàng lục',target:'#a5a545',options:['#d65b50','#4e83b8','#a5a545','#bb6e86'],answer:2},
+    {name:'Xanh dương',target:'#426fae',options:['#d9b94f','#426fae','#a55a58','#55a16c'],answer:1},
+    {name:'Vàng',target:'#e2c64e',options:['#4f86bd','#d35d58','#e2c64e','#4f9b71'],answer:2},
+    {name:'Xanh ngọc',target:'#31a6a1',options:['#b85e68','#31a6a1','#d4ba50','#537fc0'],answer:1},
+    {name:'Cam sáng',target:'#f09a43',options:['#599c69','#4d82bb','#f09a43','#c35d83'],answer:2}
+  ];
+  let testIndex=0,testScore=0,testAnswers=[],sessionQuestions=[],simMode='normal',simIntensity=100,sampleImage=null,sampleName='Bảng màu minh họa có sẵn.';
+  const MATRIX={
+    protan:[0.152286,1.052583,-0.204868,0.114503,0.786281,0.099216,-0.003882,-0.048116,1.051998],
+    deutan:[0.367322,0.860646,-0.227968,0.280085,0.672501,0.047413,-0.01182,0.04294,0.968881]
+  };
+  const $=id=>document.getElementById(id);
+  function shuffledQuestion(q){
+    const pairs=q.options.map((color,index)=>({color,correct:index===q.answer}));
+    for(let i=pairs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pairs[i],pairs[j]]=[pairs[j],pairs[i]];}
+    return {...q,options:pairs.map(x=>x.color),answer:pairs.findIndex(x=>x.correct)};
+  }
+  function resetSessionQuestions(){sessionQuestions=QUESTIONS.map(shuffledQuestion);}
+  resetSessionQuestions();
+  window.renderNexoraColorVisionApp=function(){if(!sessionQuestions.length)resetSessionQuestions();renderTest();renderSimulation();updateContrast();};
+  window.nexoraColorVisionSetMode=function(mode){
+    const panels={test:'nexora-cv-test-panel',simulate:'nexora-cv-simulate-panel',contrast:'nexora-cv-contrast-panel',guide:'nexora-cv-guide-panel'};
+    if(!Object.prototype.hasOwnProperty.call(panels,mode))return;
+    Object.entries(panels).forEach(([key,id])=>$(id)?.classList.toggle('hidden',key!==mode));
+    Object.keys(panels).forEach(key=>{
+      const tab=$('nexora-cv-tab-'+key);if(!tab)return;
+      const colors={test:['rgba(6,182,212,.16)','rgba(103,232,249,.55)'],simulate:['rgba(139,92,246,.18)','rgba(196,181,253,.58)'],contrast:['rgba(16,185,129,.16)','rgba(110,231,183,.58)'],guide:['rgba(245,158,11,.14)','rgba(252,211,77,.55)']};
+      tab.style.background=key===mode?colors[key][0]:'rgba(15,23,42,.78)';tab.style.borderColor=key===mode?colors[key][1]:'rgba(51,65,85,.95)';tab.style.boxShadow=key===mode?'0 0 0 1px rgba(255,255,255,.04) inset':'none';
+    });
+    if(mode==='simulate')renderSimulation();if(mode==='contrast')updateContrast();
+  };
+  function renderTest(){
+    const host=$('nexora-cv-test-content');if(!host)return;
+    if(testIndex>=sessionQuestions.length){
+      const total=sessionQuestions.length,percent=Math.round(testScore/total*100);
+      let headline,detail,accent;
+      if(testScore>=10){headline='Bạn ghép màu khá chính xác trong bài luyện này.';detail='Bài tập này chưa ghi nhận nhiều lựa chọn khác màu mẫu. Điều đó không loại trừ rối loạn sắc giác.';accent='emerald';}
+      else if(testScore>=7){headline='Có một vài màu bạn chọn chưa khớp.';detail='Một số câu có thể khó hơn do màn hình, ánh sáng hoặc độ sáng. Hãy thử lại trong điều kiện ánh sáng ổn định.';accent='amber';}
+      else{headline='Bạn gặp khó khăn khi ghép một số màu trong bài luyện.';detail='Kết quả không thể kết luận bạn bị mù màu. Nếu thường xuyên khó phân biệt màu trong sinh hoạt, hãy khám chuyên khoa mắt.';accent='rose';}
+      const rows=testAnswers.map((a,i)=>'<div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-800 last:border-0"><span class="text-[10px] text-slate-300">Câu '+(i+1)+' · '+sessionQuestions[i].name+'</span><span class="text-[10px] font-bold '+(a?'text-emerald-300':'text-rose-300')+'">'+(a?'Khớp':'Chưa khớp')+'</span></div>').join('');
+      const icon=accent==='emerald'?'check':accent==='amber'?'circle-exclamation':'eye';
+      const accentStyle=accent==='emerald'?'color:#6ee7b7;background:rgba(16,185,129,.10);border:1px solid rgba(52,211,153,.30)':accent==='amber'?'color:#fcd34d;background:rgba(245,158,11,.10);border:1px solid rgba(251,191,36,.30)':'color:#fda4af;background:rgba(244,63,94,.10);border:1px solid rgba(251,113,133,.30)';
+      host.innerHTML=`<div class="text-center py-4"><div class="mx-auto w-16 h-16 rounded-2xl flex items-center justify-center text-2xl" style="${accentStyle}"><i class="fa-solid fa-${icon}"></i></div><div class="mt-4 text-[9px] tracking-[.2em] font-black text-slate-400">KẾT QUẢ BÀI LUYỆN</div><div class="mt-1 text-4xl font-black text-white tabular-nums">${testScore}/${total}</div><div class="mt-2 text-sm font-black text-cyan-200">${percent}% câu ghép khớp</div><h3 class="mt-3 text-base font-black text-white">${headline}</h3><p class="max-w-xl mx-auto mt-2 text-xs leading-relaxed text-slate-300">${detail}</p><div class="max-w-xl mx-auto mt-4 rounded-xl border border-slate-700 bg-slate-900/80 p-3 text-left"><div class="text-[10px] font-black text-slate-300 mb-2">CHI TIẾT TỪNG CÂU</div>${rows}</div><button type="button" onclick="nexoraColorVisionRestartTest()" class="mt-5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 px-5 py-3 text-xs font-black text-white"><i class="fa-solid fa-rotate-right mr-2"></i>LÀM LẠI · XÁO TRỘN CÂU MỚI</button></div>`;
+      return;
+    }
+    const q=sessionQuestions[testIndex],optionsHtml=q.options.map((color,i)=>'<button type="button" aria-label="Lựa chọn màu '+(i+1)+'" onclick="nexoraColorVisionAnswer('+i+')" class="group rounded-xl border border-slate-700 bg-slate-900/80 p-2 hover:border-cyan-300/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"><span class="block aspect-[4/3] rounded-lg border border-white/10" style="background:'+color+'"></span><span class="block mt-2 text-[10px] font-bold text-slate-200">Màu '+(i+1)+'</span></button>').join('');
+    host.innerHTML=`<div class="flex items-center justify-between gap-2"><div><div class="text-[9px] tracking-[.18em] font-black text-cyan-300">CÂU ${testIndex+1} / ${sessionQuestions.length}</div><h3 class="mt-1 text-sm font-black text-white">Chọn ô có màu giống mẫu nhất</h3></div><span class="rounded-full bg-slate-800 px-3 py-1 text-[10px] font-bold text-slate-200">Đúng ${testScore}</span></div><div class="mt-3 h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400" style="width:${testIndex/sessionQuestions.length*100}%"></div></div><div class="mt-5 rounded-xl border border-slate-700 bg-slate-950/60 p-4 sm:p-5"><div class="text-center text-[10px] font-bold text-slate-300">MÀU MẪU</div><div class="mx-auto mt-3 w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-4 border-white/10 shadow-xl" style="background:${q.target}"></div><div class="mt-2 text-center text-[10px] text-slate-300">Nhìn màu phía trên, rồi chọn màu gần giống nhất.</div></div><div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">${optionsHtml}</div><p class="mt-4 text-center text-[9px] text-slate-400">Không giới hạn thời gian. Bạn có thể làm lại để nhận bộ câu hỏi xáo trộn khác.</p>`;
+  }
+  window.nexoraColorVisionAnswer=function(choice){const q=sessionQuestions[testIndex];if(!q||!Number.isInteger(choice)||choice<0||choice>=q.options.length)return;const correct=choice===q.answer;if(correct)testScore++;testAnswers.push(correct);testIndex++;renderTest();};
+  window.nexoraColorVisionRestartTest=function(){testIndex=0;testScore=0;testAnswers=[];resetSessionQuestions();renderTest();};
+  function drawSample(ctx,w,h){
+    const grad=ctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,'#101d35');grad.addColorStop(1,'#0b302d');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#f8fafc';ctx.font='bold 34px Arial';ctx.fillText('NEXORA · BẢNG MÀU THAM KHẢO',38,58);
+    ctx.fillStyle='#aab8ca';ctx.font='18px Arial';ctx.fillText('So sánh một số sắc đỏ, xanh lá, cam và xanh dương',40,90);
+    const colors=[['Đỏ','#e34b55'],['Cam','#ed8b3a'],['Vàng','#e8d34f'],['Xanh lá','#35a66b'],['Xanh ngọc','#28aeb2'],['Xanh dương','#367bd0'],['Tím','#9566c8'],['Nâu','#8e5a40']];
+    const gap=18,pad=38,cols=4,boxW=(w-pad*2-gap*(cols-1))/cols,boxH=150;
+    colors.forEach((item,i)=>{const x=pad+(i%cols)*(boxW+gap),y=130+Math.floor(i/cols)*(boxH+22);ctx.fillStyle='#17263a';roundRect(ctx,x,y,boxW,boxH,18);ctx.fill();ctx.fillStyle=item[1];roundRect(ctx,x+12,y+12,boxW-24,92,12);ctx.fill();ctx.fillStyle='#f8fafc';ctx.font='bold 20px Arial';ctx.fillText(item[0],x+16,y+132);});
+    const cy=h-70;[['#dc454c','ĐỎ',-250],['#3ca56a','LỤC',-185],['#367bd0','LAM',-120]].forEach(([color,label,offset])=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(w+offset,cy,22,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d5deeb';ctx.font='16px Arial';ctx.fillText(label,w+offset-20,cy+42);});
+  }
+  function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+  function renderSimulation(){
+    const canvas=$('nexora-cv-canvas');if(!canvas)return;const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    if(sampleImage){const maxW=1100,maxH=700,scale=Math.min(maxW/sampleImage.width,maxH/sampleImage.height,1);canvas.width=Math.max(1,Math.round(sampleImage.width*scale));canvas.height=Math.max(1,Math.round(sampleImage.height*scale));ctx.drawImage(sampleImage,0,0,canvas.width,canvas.height);}else{canvas.width=1100;canvas.height=620;drawSample(ctx,canvas.width,canvas.height);}
+    if(simMode!=='normal'&&simIntensity>0){const image=ctx.getImageData(0,0,canvas.width,canvas.height),data=image.data,m=MATRIX[simMode],mix=simIntensity/100;for(let i=0;i<data.length;i+=4){const r=data[i],g=data[i+1],b=data[i+2],sr=clamp(m[0]*r+m[1]*g+m[2]*b),sg=clamp(m[3]*r+m[4]*g+m[5]*b),sb=clamp(m[6]*r+m[7]*g+m[8]*b);data[i]=clamp(r+(sr-r)*mix);data[i+1]=clamp(g+(sg-g)*mix);data[i+2]=clamp(b+(sb-b)*mix);}ctx.putImageData(image,0,0);}
+    const labels={normal:'Màu bình thường',protan:'Protan · giảm cảm nhận đỏ',deutan:'Deutan · giảm cảm nhận xanh lá'};const label=$('nexora-cv-sim-label');if(label)label.textContent='Đang xem: '+labels[simMode];const name=$('nexora-cv-image-name');if(name)name.textContent=sampleName;
+    const slider=$('nexora-cv-intensity');if(slider)slider.value=String(simIntensity);const value=$('nexora-cv-intensity-value');if(value)value.textContent=simIntensity+'%';
+    document.querySelectorAll('[data-cv-sim]').forEach(btn=>{const active=btn.dataset.cvSim===simMode;btn.style.background=active?'rgba(6,182,212,.16)':'rgba(15,23,42,.78)';btn.style.borderColor=active?'rgba(103,232,249,.55)':'rgba(51,65,85,.95)';});
+  }
+  function clamp(v){return Math.max(0,Math.min(255,Math.round(v)));}
+  window.nexoraColorVisionSetSimulation=function(mode){if(!['normal','protan','deutan'].includes(mode))return;simMode=mode;renderSimulation();};
+  window.nexoraColorVisionSetIntensity=function(value){const v=Number(value);if(!Number.isFinite(v))return;simIntensity=Math.max(0,Math.min(100,v));renderSimulation();};
+  window.nexoraColorVisionLoadImage=function(event){const file=event.target.files&&event.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){if(typeof window.showToast==='function')showToast('Vui lòng chọn tệp hình ảnh.');return;}if(file.size>12*1024*1024){if(typeof window.showToast==='function')showToast('Ảnh quá lớn. Hãy chọn ảnh tối đa 12 MB.');event.target.value='';return;}const url=URL.createObjectURL(file),img=new Image();img.onload=function(){sampleImage=img;sampleName='Ảnh của bạn: '+file.name+' · xử lý ngay trên thiết bị.';renderSimulation();URL.revokeObjectURL(url);};img.onerror=function(){URL.revokeObjectURL(url);if(typeof window.showToast==='function')showToast('Không thể mở ảnh này.');};img.src=url;};
+  window.nexoraColorVisionResetSample=function(){sampleImage=null;sampleName='Đang dùng bảng màu minh họa có sẵn.';const input=document.querySelector('#app-color-vision input[type=file]');if(input)input.value='';renderSimulation();};
+  window.nexoraColorVisionDownloadImage=function(){const canvas=$('nexora-cv-canvas');if(!canvas)return;try{canvas.toBlob(blob=>{if(!blob){if(typeof window.showToast==='function')showToast('Không tạo được ảnh PNG.');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='NEXORA-color-vision-'+simMode+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);},'image/png');}catch(_){if(typeof window.showToast==='function')showToast('Trình duyệt không hỗ trợ xuất PNG.');}};
+  function hexRgb(hex){const value=String(hex||'').replace('#','');if(!/^[0-9a-f]{6}$/i.test(value))return[255,255,255];return[parseInt(value.slice(0,2),16),parseInt(value.slice(2,4),16),parseInt(value.slice(4,6),16)];}
+  function linearChannel(v){v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);}
+  function luminance(hex){const [r,g,b]=hexRgb(hex).map(linearChannel);return .2126*r+.7152*g+.0722*b;}
+  function updateContrast(){const fg=$('nexora-cv-fg'),bg=$('nexora-cv-bg');if(!fg||!bg)return;const f=fg.value,b=bg.value,ratio=(Math.max(luminance(f),luminance(b))+.05)/(Math.min(luminance(f),luminance(b))+.05);const ratioEl=$('nexora-cv-contrast-ratio'),gradeEl=$('nexora-cv-contrast-grade'),detailEl=$('nexora-cv-contrast-detail'),preview=$('nexora-cv-contrast-preview');if($('nexora-cv-fg-label'))$('nexora-cv-fg-label').textContent=f.toUpperCase();if($('nexora-cv-bg-label'))$('nexora-cv-bg-label').textContent=b.toUpperCase();if(preview){preview.style.color=f;preview.style.backgroundColor=b;}if(ratioEl)ratioEl.textContent=ratio.toFixed(2)+':1';let grade,detail,color;if(ratio>=7){grade='AAA · Rất tốt';detail='Đạt WCAG AAA cho chữ thường và chữ lớn (theo tỷ lệ tương phản).';color='#6ee7b7';}else if(ratio>=4.5){grade='AA · Đạt';detail='Đạt WCAG AA cho chữ thường và chữ lớn.';color='#86efac';}else if(ratio>=3){grade='AA · Chữ lớn';detail='Đạt ngưỡng AA cho chữ lớn, chưa đạt ngưỡng AA cho chữ thường.';color='#fcd34d';}else{grade='Chưa đạt';detail='Độ tương phản thấp. Hãy đổi màu chữ hoặc nền để chữ dễ đọc hơn.';color='#fda4af';}if(gradeEl){gradeEl.textContent=grade;gradeEl.style.color=color;gradeEl.style.border='1px solid '+color+'55';gradeEl.style.background=color+'18';}if(detailEl)detailEl.textContent=detail;}
+  window.nexoraColorVisionUpdateContrast=updateContrast;
+  window.nexoraColorVisionContrastPreset=function(fg,bg){if($('nexora-cv-fg'))$('nexora-cv-fg').value=fg;if($('nexora-cv-bg'))$('nexora-cv-bg').value=bg;updateContrast();};
+  window.nexoraColorVisionSwapContrast=function(){const fg=$('nexora-cv-fg'),bg=$('nexora-cv-bg');if(!fg||!bg)return;const old=fg.value;fg.value=bg.value;bg.value=old;updateContrast();};
+})();
+</script>
+<style id="nexora-color-vision-style-v144">
+  #app-color-vision { z-index:1302!important; background:rgba(2,6,23,.92)!important; -webkit-backdrop-filter:blur(9px)!important; backdrop-filter:blur(9px)!important; }
+  #app-color-vision.hidden,#app-color-vision.ptos-app-minimized { display:none!important; }
+  #app-color-vision > .ptos-window-surface { background:#080f1d!important; color:#f1f5f9!important; border:1px solid rgba(148,163,184,.32)!important; box-shadow:0 28px 90px rgba(0,0,0,.76)!important; }
+  #app-color-vision .text-slate-400 { color:#cbd5e1!important; }
+  #app-color-vision button:focus-visible,#app-color-vision input:focus-visible { outline:2px solid #67e8f9!important; outline-offset:3px!important; }
+  #app-color-vision input[type="color"]{background:#0f172a;border:1px solid #475569;padding:2px;}
+  #app-color-vision input[type="range"]{cursor:pointer;}
+  @media(max-width:640px){#app-color-vision>section{width:96vw!important;height:92dvh!important;max-height:94dvh!important;min-height:0!important;}#app-color-vision .grid.grid-cols-2.lg\:grid-cols-4{grid-template-columns:repeat(2,minmax(0,1fr));}}
+</style>
+
+
+<style id="nexora-v149-startup-refresh">
+  /* NEXORA OS v1.4.9 — one coherent cinematic style for boot and Continue. */
+  :root {
+    --nx-start-accent:#aeb5ff;
+    --nx-start-glow:rgba(132,145,255,.27);
+    --nx-start-orbit:rgba(155,168,255,.42);
+    --nx-start-text:#f6f7ff;
+  }
+
+  #nexora-boot-sequence,
+  #nexora-welcome-screen {
+    --nx-ref-accent:var(--nx-start-accent);
+    --nx-ref-glow:var(--nx-start-glow);
+    --nx-ref-orbit:var(--nx-start-orbit);
+    color:var(--nx-start-text) !important;
+    background:
+      radial-gradient(ellipse at 50% 46%,rgba(67,76,151,.19),transparent 35%),
+      radial-gradient(ellipse at 12% 75%,rgba(28,43,103,.16),transparent 28%),
+      radial-gradient(ellipse at 88% 22%,rgba(30,41,100,.15),transparent 29%),
+      #020307 !important;
+    isolation:isolate !important;
+    overflow:hidden !important;
+  }
+  #nexora-boot-sequence {
+    position:fixed !important;
+    inset:0 !important;
+    z-index:2147483647 !important;
+    width:100vw !important;
+    height:100vh !important;
+    height:100dvh !important;
+    display:block !important;
+    opacity:1;
+    visibility:visible;
+  }
+  #nexora-boot-sequence::before,
+  #nexora-boot-sequence::after,
+  #nexora-welcome-screen::before,
+  #nexora-welcome-screen::after { content:none !important; }
+
+  #nexora-boot-sequence .nx-startup-vignette {
+    position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:radial-gradient(ellipse at 50% 49%,transparent 18%,rgba(0,0,0,.18) 61%,rgba(0,0,0,.58) 100%);
+  }
+  #nexora-boot-sequence .nx-startup-cosmos,
+  #nexora-welcome-screen > .nx-startup-cosmos {
+    position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none;
+  }
+  #nexora-boot-sequence .nx-cosmos-nebula,
+  #nexora-welcome-screen .nx-cosmos-nebula { opacity:.2; }
+  #nexora-boot-sequence .nx-cosmos-wide-orbit,
+  #nexora-welcome-screen .nx-cosmos-wide-orbit { border-color:rgba(120,135,222,.095); }
+  #nexora-boot-sequence .nx-cosmos-wide-orbit.orbit-b,
+  #nexora-welcome-screen .nx-cosmos-wide-orbit.orbit-b { border-color:rgba(120,135,222,.055); }
+
+  #nexora-boot-sequence .nx-startup-lockup {
+    position:absolute !important; left:50% !important; top:49% !important;
+    transform:translate(-50%,-50%) !important;
+    width:min(94vw,900px) !important; z-index:3 !important;
+    display:flex !important; flex-direction:column !important;
+    align-items:center !important; text-align:center !important;
+    gap:0 !important; padding:24px 16px !important;
+    pointer-events:none !important;
+  }
+  #nexora-boot-sequence .nx-startup-emblem {
+    position:relative; width:clamp(112px,13vw,154px); height:clamp(108px,12vw,140px);
+    display:grid; place-items:center; margin:0 0 18px;
+    opacity:0; transform:translateY(16px) scale(.88);
+  }
+  #nexora-boot-sequence.nexora-boot-play .nx-startup-emblem {
+    animation:nx149-emblem-in 850ms cubic-bezier(.18,.88,.22,1.12) 80ms both;
+  }
+  #nexora-boot-sequence .nx-ref-emblem-orbit {
+    position:absolute; width:clamp(220px,24vw,292px); height:clamp(75px,8.5vw,108px);
+    border:1px solid var(--nx-ref-orbit); border-radius:50%;
+    transform:rotate(-17deg); animation:nx149-orbit-spin 30s linear infinite;
+    box-shadow:0 0 25px var(--nx-start-glow),inset 0 0 18px rgba(150,164,255,.035);
+  }
+  #nexora-boot-sequence .nx-ref-emblem-satellite { width:12px;height:12px;background:#f6f7ff;border-radius:50%;box-shadow:0 0 12px 4px var(--nx-start-glow),0 0 24px rgba(205,214,255,.55); }
+  #nexora-boot-sequence .nx-ref-emblem-satellite.satellite-a { left:18%;bottom:-5px; }
+  #nexora-boot-sequence .nx-ref-emblem-satellite.satellite-b { right:18%;top:-5px;width:10px;height:10px; }
+  #nexora-boot-sequence .nx-ref-emblem-star {
+    position:relative; z-index:2; width:clamp(68px,7.2vw,90px); height:clamp(68px,7.2vw,90px);
+    clip-path:polygon(50% 0%,59% 39%,100% 50%,59% 61%,50% 100%,41% 61%,0% 50%,41% 39%);
+    background:linear-gradient(145deg,#fff 0%,#e8eaff 48%,var(--nx-start-accent) 100%);
+    filter:drop-shadow(0 0 14px rgba(204,212,255,.9)) drop-shadow(0 0 38px var(--nx-start-glow));
+    animation:nx149-star-breathe 4.5s ease-in-out infinite alternate,nx149-star-turn 48s linear infinite;
+  }
+  #nexora-boot-sequence .nx-ref-emblem-aura {
+    position:absolute; inset:4%; border-radius:50%; z-index:1; pointer-events:none;
+    background:radial-gradient(circle,rgba(154,169,255,.25),rgba(103,116,207,.08) 45%,transparent 72%);
+    filter:blur(14px); animation:nx149-aura 5.2s ease-in-out infinite alternate;
+  }
+  .nx-ref-blackhole {
+    display:none; position:absolute; z-index:2; width:clamp(112px,12vw,145px); height:clamp(78px,8vw,100px);
+    border-radius:50%; transform:rotate(-16deg) skewX(-8deg);
+    background:conic-gradient(from 5deg,transparent 0 7%,rgba(143,91,23,.22) 12%,#9f641b 19%,#ffe9ad 27%,#c78b2c 37%,transparent 47%,rgba(255,231,167,.96) 58%,#b77b23 67%,rgba(239,186,85,.17) 78%,transparent 89%);
+    filter:drop-shadow(0 0 11px rgba(231,174,72,.6)) drop-shadow(0 0 30px rgba(204,145,46,.22));
+    animation:nx149-gold-ring 18s linear infinite;
+  }
+  .nx-ref-blackhole::before {
+    content:""; position:absolute; left:31%; top:20%; width:39%; height:61%; border-radius:50%;
+    background:radial-gradient(circle at 40% 32%,#000 0 58%,#100b04 78%,rgba(255,219,145,.38) 100%);
+    box-shadow:0 0 0 2px rgba(255,224,151,.32),0 0 20px 8px rgba(0,0,0,.92),0 0 31px rgba(255,206,120,.44);
+  }
+  .nx-ref-blackhole::after {
+    content:""; position:absolute; inset:8% 3%; border:1px solid rgba(255,229,172,.55);
+    border-radius:50%; transform:rotate(-9deg); filter:blur(.25px);
+  }
+  #nexora-boot-sequence .nx-ref-wordmark {
+    color:#f7f8ff; font:500 clamp(34px,4.1vw,52px)/1.1 Inter,system-ui,sans-serif;
+    letter-spacing:.19em; text-indent:.19em; gap:.16em;
+    text-shadow:0 0 26px rgba(159,171,255,.16);
+    opacity:0; transform:translateY(14px);
+  }
+  #nexora-boot-sequence.nexora-boot-play .nx-ref-wordmark { animation:nx149-wordmark-in .7s cubic-bezier(.2,.8,.2,1) .42s both; }
+  #nexora-boot-sequence .nx-ref-wordmark b { color:var(--nx-start-accent); font-weight:500; }
+  .nx-startup-golden-label {
+    display:none; margin-top:8px; color:#efd08b;
+    font:800 9px/1.3 Inter,system-ui,sans-serif; letter-spacing:.48em; text-indent:.48em;
+  }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-startup-golden-label { display:block; }
+  #nexora-boot-sequence .nx-ref-tagline {
+    margin-top:12px; display:flex; align-items:center; justify-content:center; gap:15px;
+    color:#9ca3b8; font:700 clamp(7px,.72vw,10px)/1.5 Inter,system-ui,sans-serif;
+    letter-spacing:.42em; text-indent:.42em; white-space:nowrap;
+    opacity:0; transform:translateY(8px);
+  }
+  #nexora-boot-sequence.nexora-boot-play .nx-ref-tagline { animation:nx149-wordmark-in .62s ease .63s both; }
+  #nexora-boot-sequence .nx-ref-tagline i { width:26px;height:1px;background:linear-gradient(90deg,transparent,rgba(191,198,235,.58)); }
+  #nexora-boot-sequence .nx-ref-tagline i:last-child { transform:scaleX(-1); }
+  #nexora-boot-sequence .nexora-boot-track {
+    display:block !important; width:clamp(230px,25vw,330px) !important; height:7px !important;
+    margin:25px auto 0 !important; padding:0 !important; overflow:hidden !important;
+    border:1px solid rgba(155,168,255,.27) !important; border-radius:999px !important;
+    background:rgba(35,40,71,.7) !important; box-shadow:0 0 24px rgba(130,145,255,.14) !important;
+    opacity:0; animation:none !important;
+  }
+  #nexora-boot-sequence.nexora-boot-play .nexora-boot-track { animation:nx149-fade-in .35s ease .82s both !important; }
+  #nexora-boot-sequence .nexora-boot-track i {
+    display:block !important; width:100% !important; height:100% !important; border-radius:inherit !important;
+    transform:scaleX(0); transform-origin:left center; transition:transform 70ms linear !important;
+    background:linear-gradient(90deg,#7575d9,#a7a8ff 56%,#f1f2ff) !important;
+    box-shadow:0 0 16px rgba(163,169,255,.75) !important; animation:none !important;
+  }
+  #nexora-boot-sequence .nexora-boot-status {
+    display:block !important; min-height:15px; margin-top:12px; color:#c3c7dd !important;
+    font:600 11px/1.35 Inter,system-ui,sans-serif !important; letter-spacing:.025em !important;
+    text-shadow:0 0 12px rgba(159,171,255,.25); opacity:0;
+  }
+  #nexora-boot-sequence.nexora-boot-play .nexora-boot-status { animation:nx149-fade-in .35s ease .9s both !important; }
+  #nexora-boot-sequence.nexora-boot-exit { animation:nx149-boot-exit 440ms cubic-bezier(.55,.02,.8,.22) both !important; pointer-events:none !important; }
+
+  /* Continue screen: same starfield, orbital emblem and uncluttered centered wordmark. */
+  #nexora-welcome-screen {
+    z-index:2147483000 !important; display:flex !important;
+    align-items:center !important; justify-content:center !important;
+    padding:24px 18px !important; text-align:center !important;
+  }
+  #nexora-welcome-screen #nexora-welcome-card {
+    position:relative; z-index:3; width:min(94vw,850px) !important;
+    max-width:850px !important; padding:16px 18px 8px !important;
+    display:flex; flex-direction:column; align-items:center;
+    border:0 !important; border-radius:0 !important; background:transparent !important;
+    box-shadow:none !important; backdrop-filter:none !important;
+  }
+  #nexora-welcome-screen #nexora-welcome-logo {
+    width:clamp(112px,13vw,150px) !important; height:clamp(106px,12vw,140px) !important;
+    margin:0 auto 14px !important; position:relative !important;
+    display:grid !important; place-items:center !important; overflow:visible !important;
+    border:0 !important; border-radius:0 !important; background:transparent !important;
+    box-shadow:none !important; color:transparent !important; font-size:0 !important;
+  }
+  .nx-welcome-orbit {
+    position:absolute; width:clamp(210px,23vw,285px); height:clamp(72px,8.5vw,104px);
+    border:1px solid var(--nx-ref-orbit); border-radius:50%; transform:rotate(-17deg);
+    box-shadow:0 0 23px var(--nx-start-glow); animation:nx149-orbit-spin 32s linear infinite;
+  }
+  .nx-welcome-orbit i { position:absolute; display:block; width:11px;height:11px;border-radius:50%;background:#f7f8ff;box-shadow:0 0 12px 4px var(--nx-start-glow); }
+  .nx-welcome-orbit .satellite-a { left:18%;bottom:-5px; }
+  .nx-welcome-orbit .satellite-b { right:18%;top:-5px;width:10px;height:10px; }
+  .nx-welcome-star {
+    position:relative; z-index:2; width:clamp(68px,7.2vw,88px); height:clamp(68px,7.2vw,88px);
+    clip-path:polygon(50% 0%,59% 39%,100% 50%,59% 61%,50% 100%,41% 61%,0% 50%,41% 39%);
+    background:linear-gradient(145deg,#fff 0%,#e8eaff 48%,var(--nx-start-accent) 100%);
+    filter:drop-shadow(0 0 14px rgba(204,212,255,.9)) drop-shadow(0 0 38px var(--nx-start-glow));
+    animation:nx149-star-breathe 4.5s ease-in-out infinite alternate,nx149-star-turn 48s linear infinite;
+  }
+  .nx-welcome-aura { position:absolute; inset:4%; border-radius:50%; background:radial-gradient(circle,rgba(154,169,255,.25),rgba(103,116,207,.08) 45%,transparent 72%); filter:blur(14px); animation:nx149-aura 5.2s ease-in-out infinite alternate; }
+  .nx-welcome-blackhole { display:none; position:absolute; width:clamp(112px,12vw,145px);height:clamp(78px,8vw,100px);border-radius:50%;transform:rotate(-16deg) skewX(-8deg);background:conic-gradient(from 5deg,transparent 0 7%,rgba(143,91,23,.22) 12%,#9f641b 19%,#ffe9ad 27%,#c78b2c 37%,transparent 47%,rgba(255,231,167,.96) 58%,#b77b23 67%,rgba(239,186,85,.17) 78%,transparent 89%);filter:drop-shadow(0 0 11px rgba(231,174,72,.6)) drop-shadow(0 0 30px rgba(204,145,46,.22));animation:nx149-gold-ring 18s linear infinite; }
+  .nx-welcome-blackhole::before { content:"";position:absolute;left:31%;top:20%;width:39%;height:61%;border-radius:50%;background:radial-gradient(circle at 40% 32%,#000 0 58%,#100b04 78%,rgba(255,219,145,.38) 100%);box-shadow:0 0 0 2px rgba(255,224,151,.32),0 0 20px 8px rgba(0,0,0,.92),0 0 31px rgba(255,206,120,.44); }
+  .nx-welcome-blackhole::after { content:"";position:absolute;inset:8% 3%;border:1px solid rgba(255,229,172,.55);border-radius:50%;transform:rotate(-9deg); }
+  #nexora-welcome-screen .nexora-kicker {
+    display:block !important; margin:7px auto 12px !important;
+    color:#9ca3b8 !important; font:700 9px/1.5 Inter,system-ui,sans-serif !important;
+    letter-spacing:.42em !important; text-indent:.42em !important;
+  }
+  #nexora-welcome-screen h1 {
+    margin:0 0 13px !important; color:#f7f8ff !important;
+    font:500 clamp(35px,5vw,54px)/1.1 Inter,system-ui,sans-serif !important;
+    letter-spacing:.18em !important; text-indent:.18em !important;
+    text-shadow:0 0 26px rgba(159,171,255,.17) !important;
+  }
+  #nexora-welcome-screen #nexora-welcome-card > p:not(.nexora-kicker):not(.nexora-subtitle):not(#nexora-welcome-foot) {
+    margin:0 auto 6px !important; color:#e1e4f4 !important;
+    font:500 clamp(13px,1.35vw,16px)/1.5 Inter,system-ui,sans-serif !important;
+  }
+  #nexora-welcome-screen .nexora-subtitle {
+    max-width:500px !important; margin:0 auto 25px !important;
+    color:#858da8 !important; font:400 12px/1.6 Inter,system-ui,sans-serif !important;
+  }
+  #nexora-welcome-screen #nexora-welcome-continue {
+    min-width:245px; min-height:46px; padding:12px 28px !important;
+    border:1px solid var(--nx-start-accent) !important; border-radius:999px !important;
+    color:#e9ebff !important; background:rgba(8,10,24,.34) !important;
+    font:700 12px/1.2 Inter,system-ui,sans-serif !important; letter-spacing:.09em !important;
+    box-shadow:0 0 20px var(--nx-start-glow),inset 0 0 14px rgba(145,157,255,.045) !important;
+    transition:transform .25s ease,background .25s ease,box-shadow .25s ease !important;
+  }
+  #nexora-welcome-screen #nexora-welcome-continue:hover {
+    transform:translateY(-2px) !important; background:rgba(29,31,65,.48) !important;
+    box-shadow:0 0 30px var(--nx-start-glow),inset 0 0 18px rgba(145,157,255,.08) !important;
+  }
+  #nexora-welcome-screen #nexora-welcome-foot {
+    margin:22px auto 0 !important; color:#626b86 !important;
+    font:700 8px/1.4 Inter,system-ui,sans-serif !important; letter-spacing:.25em !important;
+  }
+  #nexora-golden-badge { display:none !important; }
+  html.nexora-golden-edition #nexora-welcome-screen #nexora-golden-badge {
+    display:flex !important; margin:0 auto 14px !important; padding:7px 13px !important;
+    border-color:rgba(232,189,88,.48) !important; color:#ffe8a3 !important;
+    background:rgba(100,67,16,.18) !important; font-size:9px !important;
+  }
+
+  /* Golden Edition: warm black-hole visual on BOTH loading and Continue screens. */
+  html.nexora-golden-edition {
+    --nx-start-accent:#f0cf83;
+    --nx-start-glow:rgba(232,189,88,.30);
+    --nx-start-orbit:rgba(232,189,88,.50);
+    --nx-start-text:#fff0c2;
+  }
+  html.nexora-golden-edition #nexora-boot-sequence,
+  html.nexora-golden-edition #nexora-welcome-screen {
+    background:
+      radial-gradient(ellipse at 50% 47%,rgba(160,104,24,.20),transparent 36%),
+      radial-gradient(ellipse at 14% 72%,rgba(106,65,14,.15),transparent 28%),
+      radial-gradient(ellipse at 87% 24%,rgba(116,75,15,.14),transparent 29%),
+      #030201 !important;
+  }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-cosmos-nebula,
+  html.nexora-golden-edition #nexora-welcome-screen .nx-cosmos-nebula { opacity:.23; }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-cosmos-nebula.nebula-a,
+  html.nexora-golden-edition #nexora-welcome-screen .nx-cosmos-nebula.nebula-a { background:radial-gradient(ellipse,rgba(146,91,18,.8),rgba(73,44,9,.24) 38%,transparent 70%); }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-cosmos-nebula.nebula-b,
+  html.nexora-golden-edition #nexora-welcome-screen .nx-cosmos-nebula.nebula-b { background:radial-gradient(ellipse,rgba(163,112,30,.72),rgba(68,42,10,.20) 40%,transparent 72%); }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-cosmos-wide-orbit,
+  html.nexora-golden-edition #nexora-welcome-screen .nx-cosmos-wide-orbit { border-color:rgba(225,173,75,.105); }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-ref-emblem-star,
+  html.nexora-golden-edition #nexora-welcome-screen .nx-welcome-star { display:none !important; }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-ref-blackhole,
+  html.nexora-golden-edition #nexora-welcome-screen .nx-welcome-blackhole { display:block !important; }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-ref-emblem-orbit,
+  html.nexora-golden-edition #nexora-welcome-screen .nx-welcome-orbit { border-color:rgba(232,189,88,.5) !important; box-shadow:0 0 25px rgba(232,189,88,.18) !important; }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-ref-emblem-satellite,
+  html.nexora-golden-edition #nexora-welcome-screen .nx-welcome-orbit i { background:#fff0b8 !important; box-shadow:0 0 12px 4px rgba(232,189,88,.65) !important; }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-ref-wordmark b,
+  html.nexora-golden-edition #nexora-welcome-screen h1 { color:#f2cf7d !important; }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-ref-tagline,
+  html.nexora-golden-edition #nexora-welcome-screen .nexora-kicker { color:#bba46c !important; }
+  html.nexora-golden-edition #nexora-boot-sequence .nexora-boot-track { border-color:rgba(232,189,88,.42) !important; background:rgba(80,56,18,.55) !important; box-shadow:0 0 25px rgba(232,189,88,.14) !important; }
+  html.nexora-golden-edition #nexora-boot-sequence .nexora-boot-track i { background:linear-gradient(90deg,#9a681b,#e8bd58 55%,#fff0b8) !important; box-shadow:0 0 17px rgba(232,189,88,.68) !important; }
+  html.nexora-golden-edition #nexora-boot-sequence .nexora-boot-status { color:#d9c58f !important; text-shadow:0 0 12px rgba(232,189,88,.3) !important; }
+  html.nexora-golden-edition #nexora-welcome-screen #nexora-welcome-continue {
+    color:#fff0c2 !important; border-color:rgba(232,189,88,.68) !important;
+    background:rgba(43,29,8,.38) !important; box-shadow:0 0 22px rgba(232,189,88,.23),inset 0 0 14px rgba(232,189,88,.06) !important;
+  }
+  html.nexora-golden-edition #nexora-welcome-screen #nexora-welcome-foot { color:#99814c !important; }
+
+  /* Keep the special unlocked themes coherent without changing their unlock rules. */
+  html.nexora-ruby-edition { --nx-start-accent:#f0a3b5; --nx-start-glow:rgba(227,75,102,.28); --nx-start-orbit:rgba(255,183,196,.44); }
+  html.nexora-amethyst-edition { --nx-start-accent:#d1b2ff; --nx-start-glow:rgba(168,121,232,.28); --nx-start-orbit:rgba(218,194,255,.44); }
+
+  @keyframes nx149-emblem-in { from{opacity:0;transform:translateY(16px) scale(.78) rotate(-12deg)} 72%{opacity:1;transform:translateY(-2px) scale(1.05) rotate(2deg)} to{opacity:1;transform:translateY(0) scale(1) rotate(0)} }
+  @keyframes nx149-wordmark-in { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes nx149-orbit-spin { from{transform:rotate(-17deg)} to{transform:rotate(343deg)} }
+  @keyframes nx149-star-turn { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+  @keyframes nx149-star-breathe { from{opacity:.82;filter:drop-shadow(0 0 10px rgba(190,202,255,.62)) drop-shadow(0 0 24px var(--nx-start-glow))} to{opacity:1;filter:drop-shadow(0 0 17px rgba(245,247,255,.95)) drop-shadow(0 0 42px var(--nx-start-glow))} }
+  @keyframes nx149-aura { from{transform:scale(.82);opacity:.42} to{transform:scale(1.17);opacity:.95} }
+  @keyframes nx149-gold-ring { from{rotate:0deg} to{rotate:360deg} }
+  @keyframes nx149-fade-in { from{opacity:0} to{opacity:1} }
+  @keyframes nx149-boot-exit { to{opacity:0;transform:scale(1.025);filter:blur(5px);visibility:hidden} }
+  @media(max-width:640px) {
+    #nexora-boot-sequence .nx-startup-lockup { top:48% !important; width:98vw !important; padding:16px 8px !important; }
+    #nexora-boot-sequence .nx-startup-emblem { width:112px;height:106px;margin-bottom:14px; }
+    #nexora-boot-sequence .nx-ref-emblem-orbit,.nx-welcome-orbit { width:210px;height:76px; }
+    #nexora-boot-sequence .nx-ref-wordmark { font-size:clamp(30px,8vw,38px);letter-spacing:.14em;text-indent:.14em; }
+    #nexora-boot-sequence .nx-ref-tagline { gap:7px;font-size:6px;letter-spacing:.22em;text-indent:.22em;margin-top:10px; }
+    #nexora-boot-sequence .nx-ref-tagline i { width:14px; }
+    #nexora-boot-sequence .nexora-boot-track { width:min(76vw,300px) !important;margin-top:22px !important; }
+    #nexora-welcome-screen { padding:16px 12px !important; }
+    #nexora-welcome-screen #nexora-welcome-card { width:98vw !important;padding:10px 6px !important; }
+    #nexora-welcome-screen #nexora-welcome-logo { width:112px !important;height:106px !important;margin-bottom:10px !important; }
+    #nexora-welcome-screen h1 { font-size:clamp(31px,8vw,39px) !important;letter-spacing:.13em !important;text-indent:.13em !important; }
+    #nexora-welcome-screen .nexora-kicker { font-size:7px !important;letter-spacing:.22em !important;text-indent:.22em !important; }
+    #nexora-welcome-screen #nexora-welcome-continue { min-width:220px;min-height:44px; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    #nexora-boot-sequence .nx-ref-star,#nexora-welcome-screen .nx-ref-star,
+    #nexora-boot-sequence .nx-ref-emblem-orbit,#nexora-welcome-screen .nx-welcome-orbit,
+    #nexora-boot-sequence .nx-ref-emblem-star,#nexora-welcome-screen .nx-welcome-star,
+    #nexora-boot-sequence .nx-ref-blackhole,#nexora-welcome-screen .nx-welcome-blackhole {
+      animation-duration:30s !important;
+    }
+  }
+</style>
+
+
+<style id="nexora-v151-fixed-star-and-orbit">
+  /* NEXORA OS v1.5.1: lock the emblem; animate only the two satellites. */
+  #nexora-boot-sequence .nx-ref-emblem-orbit,
+  #nexora-ambient-display .nx-ref-emblem-orbit,
+  #nexora-welcome-screen .nx-welcome-orbit {
+    animation: none !important;
+    transform: rotate(-17deg) !important;
+    transform-origin: 50% 50% !important;
+    overflow: visible !important;
+  }
+
+  #nexora-boot-sequence .nx150-orbit-motion,
+  #nexora-ambient-display .nx150-orbit-motion,
+  #nexora-welcome-screen .nx150-orbit-motion {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    transform-origin: 50% 50% !important;
+    animation: nx151-satellite-orbit 12s linear infinite !important;
+    pointer-events: none !important;
+  }
+  #nexora-boot-sequence .nx150-orbit-motion.motion-b,
+  #nexora-ambient-display .nx150-orbit-motion.motion-b,
+  #nexora-welcome-screen .nx150-orbit-motion.motion-b {
