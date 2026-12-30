@@ -567,6 +567,19 @@
       if(duration>0&&end>duration+.05){ptosSetWallpaperStatus('Thời điểm kết thúc vượt quá thời lượng video ('+ptosFormatClock(duration)+').',true);return null;}
       return {start,end,duration};
     }
+    window.nexoraSetUploadedVideoAsWallpaper = async function(){
+      const file=ptosWallpaperSelectedFile||ptosWallpaperRecord?.blob;
+      if(!file){ptosSetWallpaperStatus('Hãy chọn video trên thiết bị trước.',true);return;}
+      const clip=ptosGetSelectedClip();if(!clip)return;
+      try{
+        const record={id:'active',blob:file,name:file.name||ptosWallpaperRecord?.name||'NEXORA-video',type:file.type||ptosWallpaperRecord?.type||'video/mp4',size:file.size||ptosWallpaperRecord?.size||0,duration:clip.duration,start:clip.start,end:clip.end,savedAt:Date.now()};
+        await ptosWallpaperDBRequest('readwrite',record);
+        ptosWallpaperRecord=record;
+        const ok=await window.nexoraSetVideoWallpaper({kind:'file',blob:file,start:clip.start,end:clip.end,name:record.name,persist:false});
+        if(ok){ptosSetWallpaperStatus('Đã thay màn hình chính bằng video đã chọn. Video sẽ lặp đúng đoạn '+ptosFormatClock(clip.start)+' → '+ptosFormatClock(clip.end)+'.');showToast('Đã thay màn hình bằng video.');}
+      }catch(error){ptosSetWallpaperStatus('Không thể thay màn hình: '+(error?.message||'lỗi không xác định'),true);}
+    };
+
     function ptosPreviewWallpaperClip(){
       const preview=document.getElementById('ptos-wallpaper-preview');if(!preview||!preview.src){ptosSetWallpaperStatus('Hãy chọn video trước.',true);return;}
       const clip=ptosGetSelectedClip();if(!clip)return;preview.pause();preview.currentTime=clip.start;preview.ontimeupdate=()=>{if(preview.currentTime>=clip.end-.04){preview.currentTime=clip.start;preview.play().catch(()=>{});}};preview.play().then(()=>ptosSetWallpaperStatus('Đang xem thử đoạn '+ptosFormatClock(clip.start)+' – '+ptosFormatClock(clip.end)+'.')).catch(()=>ptosSetWallpaperStatus('Không thể phát thử video. Hãy bấm phát trực tiếp trên khung xem trước.',true));
