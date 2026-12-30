@@ -1,0 +1,999 @@
+        }
+      }
+      const lMatch = cleaned.match(/([+-]?\d*\.?\d*)x([+-]\d+\.?\d*)?=([+-]?\d+\.?\d*)/i);
+      if (lMatch && !cleaned.includes('x^2')) {
+        const a = (lMatch[1] === '' || lMatch[1] === '+') ? 1 : (lMatch[1] === '-') ? -1 : parseFloat(lMatch[1]);
+        const b = lMatch[2] ? parseFloat(lMatch[2]) : 0;
+        const c = parseFloat(lMatch[3]);
+        if (a !== 0 && Number.isFinite(a) && Number.isFinite(b) && Number.isFinite(c)) {
+          const x = (c - b) / a;
+          return `📐 Giải phương trình bậc 1: ${a}x ${b >= 0 ? '+ ' + b : '- ' + Math.abs(b)} = ${c}\n• Chuyển vế: ${a}x = ${c - b}\n• Chia hai vế cho ${a}: x = ${Number.isInteger(x) ? x : x.toFixed(4)}`;
+        }
+      }
+      return null;
+    }
+
+    function ptosEvalMath(prompt) {
+      const eq = ptosSolveEquation(prompt);
+      if (eq) return eq;
+
+      const pctMatch = prompt.match(/(\d+(?:\.\d+)?)\s*%\s*(?:của|of|\*)\s*(\d+(?:\.\d+)?)/i);
+      if (pctMatch) {
+        const p = parseFloat(pctMatch[1]), v = parseFloat(pctMatch[2]);
+        return `🧮 Tính phần trăm: ${p}% của ${v.toLocaleString('vi-VN')} = ${(p / 100 * v).toLocaleString('vi-VN')}`;
+      }
+
+      const primeMatch = prompt.match(/(?:nguyên tố|thừa số)\s*(?:của|số)?\s*(\d+)/i);
+      if (primeMatch) {
+        let n = parseInt(primeMatch[1], 10);
+        if (n >= 2 && n <= 100000000) {
+          const orig = n, factors = [];
+          for (let d = 2; d * d <= n; d++) {
+            while (n % d === 0) { factors.push(d); n /= d; }
+          }
+          if (n > 1) factors.push(n);
+          const isPrime = factors.length === 1 && factors[0] === orig;
+          return isPrime
+            ? `🔢 Số ${orig} là SỐ NGUYÊN TỐ (chỉ chia hết cho 1 và chính nó).`
+            : `🔢 Số ${orig} là hợp số.\n• Phân tích ra thừa số nguyên tố: ${orig} = ${factors.join(' × ')}`;
+        }
+      }
+
+      let expr = prompt
+        .replace(/×/g, '*').replace(/÷/g, '/').replace(/,/g, '.')
+        .replace(/\^/g, '**')
+        .replace(/\bpi\b/gi, 'Math.PI')
+        .replace(/\bsqrt\s*\(/gi, 'Math.sqrt(')
+        .replace(/\bsin\s*\(/gi, 'Math.sin(')
+        .replace(/\bcos\s*\(/gi, 'Math.cos(')
+        .replace(/\btan\s*\(/gi, 'Math.tan(')
+        .replace(/\blog\s*\(/gi, 'Math.log10(')
+        .replace(/\bln\s*\(/gi, 'Math.log(')
+        .replace(/\babs\s*\(/gi, 'Math.abs(');
+      const stripped = expr.replace(/Math\.(PI|sqrt|sin|cos|tan|log10|log|abs)/g, '').replace(/[0-9+\-*/().%\s]/g, '');
+      if (stripped === '' && /[0-9]/.test(expr) && /[+\-*/%]|Math\./.test(expr)) {
+        try {
+          const res = Function('"use strict"; return (' + expr + ')')();
+          if (Number.isFinite(res)) {
+            const cleanDisp = prompt.trim();
+            return `🧮 Kết quả tính toán:\n${cleanDisp} = ${Number.isInteger(res) ? res : Number(res.toFixed(8))}`;
+          }
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    function ptosGenerateSmartCode(prompt) {
+      const p = prompt.toLowerCase();
+      if (p.includes('game') || p.includes('đoán số')) {
+        return {
+          title: 'Mini Game Đoán Số (HTML + JS)',
+          code: `<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Game Đoán Số</title>
+<style>body{font-family:sans-serif;background:#0f172a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0}input,button{padding:10px 14px;font-size:16px;border-radius:8px;border:none;margin:4px}button{background:#06b6d4;color:#000;font-weight:bold;cursor:pointer}</style>
+</head>
+<body>
+  <h2>🎯 Game Đoán Số (1 - 100)</h2>
+  <div><input id="g" type="number" min="1" max="100" placeholder="Nhập số..."><button onclick="check()">Đoán</button></div>
+  <p id="msg">Hãy thử đoán một số từ 1 đến 100!</p>
+  <script>
+    const target = Math.floor(Math.random()*100)+1; let tries = 0;
+    function check(){
+      const v = Number(document.getElementById('g').value); tries++;
+      const m = document.getElementById('msg');
+      if(v === target) m.textContent = '🎉 Chính xác! Số bí mật là ' + target + ' (sau ' + tries + ' lần thử)';
+      else m.textContent = v < target ? '⬆️ Số bí mật LỚN hơn ' + v : '⬇️ Số bí mật NHỎ hơn ' + v;
+    }
+  <\/script>
+
+
+<style id="nexora-v150-stationary-star-two-satellites">
+  /* v1.5.0 — fixed central emblem; only the two satellites orbit. */
+  #nexora-boot-sequence .nexora-boot-track,
+  #nexora-boot-sequence .nexora-boot-status,
+  #nexora-boot-sequence #nexora-boot-status-text,
+  #nexora-boot-sequence #nexora-boot-progress-fill {
+    display:none !important;
+    visibility:hidden !important;
+  }
+
+  /* The welcome emblem and boot emblem share the same fixed elliptical track. */
+  #nexora-boot-sequence .nx-ref-emblem-orbit,
+  #nexora-ambient-display .nx-ref-emblem-orbit,
+  #nexora-welcome-screen .nx-welcome-orbit {
+    animation:none !important;
+    transform:rotate(-17deg) !important;
+  }
+  #nexora-boot-sequence .nx-ref-emblem-orbit,
+  #nexora-ambient-display .nx-ref-emblem-orbit {
+    overflow:visible !important;
+  }
+  #nexora-welcome-screen .nx-welcome-orbit {
+    overflow:visible !important;
+  }
+  #nexora-boot-sequence .nx150-orbit-motion,
+  #nexora-ambient-display .nx150-orbit-motion,
+  #nexora-welcome-screen .nx150-orbit-motion {
+    position:absolute !important;
+    inset:0 !important;
+    display:block !important;
+    width:100% !important;
+    height:100% !important;
+    transform-origin:50% 50% !important;
+    animation:nx150-satellite-orbit 12s linear infinite !important;
+    pointer-events:none !important;
+  }
+  #nexora-boot-sequence .nx150-orbit-motion.motion-b,
+  #nexora-ambient-display .nx150-orbit-motion.motion-b,
+  #nexora-welcome-screen .nx150-orbit-motion.motion-b {
+    animation-delay:-6s !important;
+  }
+  #nexora-boot-sequence .nx150-orbit-motion > .nx-ref-emblem-satellite,
+  #nexora-ambient-display .nx150-orbit-motion > .nx-ref-emblem-satellite,
+  #nexora-welcome-screen .nx150-orbit-motion > i {
+    position:absolute !important;
+    left:100% !important;
+    right:auto !important;
+    top:50% !important;
+    bottom:auto !important;
+    display:block !important;
+    margin:0 !important;
+    transform:translate(-50%,-50%) scaleY(2.72) !important;
+    border-radius:50% !important;
+  }
+  #nexora-boot-sequence .nx150-orbit-motion .satellite-a,
+  #nexora-ambient-display .nx150-orbit-motion .satellite-a,
+  #nexora-welcome-screen .nx150-orbit-motion .satellite-a {
+    width:12px !important;
+    height:12px !important;
+  }
+  #nexora-boot-sequence .nx150-orbit-motion .satellite-b,
+  #nexora-ambient-display .nx150-orbit-motion .satellite-b,
+  #nexora-welcome-screen .nx150-orbit-motion .satellite-b {
+    width:10px !important;
+    height:10px !important;
+  }
+
+  /* Star is stationary. Its glow rises, stays bright for 2s, then fades smoothly. */
+  #nexora-boot-sequence .nx-ref-emblem-star,
+  #nexora-ambient-display .nx-ref-emblem-star,
+  #nexora-welcome-screen .nx-welcome-star {
+    transform:rotate(0deg) !important;
+    animation:nx150-star-glow-cycle 5s linear infinite !important;
+    will-change:filter,opacity;
+  }
+  #nexora-boot-sequence .nx-ref-emblem-aura,
+  #nexora-ambient-display .nx-ref-emblem-aura,
+  #nexora-welcome-screen .nx-welcome-aura {
+    animation:none !important;
+    opacity:.58 !important;
+    transform:scale(1) !important;
+  }
+
+  /* Keep the Golden black-hole emblem stationary too; pulse only its light. */
+  html.nexora-golden-edition #nexora-boot-sequence .nx-ref-blackhole,
+  html.nexora-golden-edition #nexora-welcome-screen .nx-welcome-blackhole {
+    animation:nx150-golden-glow-cycle 5s linear infinite !important;
+    will-change:filter;
+  }
+
+  /* Intro motion never rotates the emblem; other welcome content keeps its transitions. */
+  @keyframes nx149-emblem-in {
+    from { opacity:0; transform:translateY(16px) scale(.88); }
+    72% { opacity:1; transform:translateY(-2px) scale(1.04); }
+    to { opacity:1; transform:translateY(0) scale(1); }
+  }
+  @keyframes nx133-welcome-logo {
+    0% { opacity:0; transform:translate3d(0,20px,0) scale(.7); }
+    72% { opacity:1; transform:translate3d(0,-2px,0) scale(1.04); }
+    100% { opacity:1; transform:translate3d(0,0,0) scale(1); }
+  }
+  @keyframes nexora-welcome-logo-in {
+    0% { opacity:0; transform:translateY(20px) scale(.78); }
+    70% { opacity:1; transform:translateY(-3px) scale(1.06); }
+    100% { opacity:1; transform:translateY(0) scale(1); }
+  }
+  @keyframes nx135-logo-in {
+    from { opacity:0; transform:translate3d(0,10px,0) scale(.92); }
+    to { opacity:1; transform:translate3d(0,0,0) scale(1); }
+  }
+  @keyframes nx150-satellite-orbit {
+    from { transform:scaleY(.365) rotate(0deg); }
+    to { transform:scaleY(.365) rotate(360deg); }
+  }
+  @keyframes nx150-star-glow-cycle {
+    0% { opacity:.82; filter:drop-shadow(0 0 8px rgba(190,202,255,.48)) drop-shadow(0 0 20px var(--nx-start-glow)); }
+    10%,50% { opacity:1; filter:drop-shadow(0 0 20px rgba(250,251,255,.98)) drop-shadow(0 0 52px var(--nx-start-glow)) brightness(1.28); }
+    100% { opacity:.82; filter:drop-shadow(0 0 8px rgba(190,202,255,.48)) drop-shadow(0 0 20px var(--nx-start-glow)); }
+  }
+  @keyframes nx150-golden-glow-cycle {
+    0% { filter:drop-shadow(0 0 8px rgba(231,174,72,.35)) drop-shadow(0 0 20px rgba(204,145,46,.16)); }
+    10%,50% { filter:drop-shadow(0 0 18px rgba(255,224,151,.92)) drop-shadow(0 0 48px rgba(232,189,88,.48)) brightness(1.22); }
+    100% { filter:drop-shadow(0 0 8px rgba(231,174,72,.35)) drop-shadow(0 0 20px rgba(204,145,46,.16)); }
+  }
+
+  @media(max-width:640px) {
+    #nexora-boot-sequence .nx-ref-emblem-orbit,
+    #nexora-ambient-display .nx-ref-emblem-orbit,
+    #nexora-welcome-screen .nx-welcome-orbit {
+      width:210px !important;
+      height:76px !important;
+    }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    /* The requested orbital motion and 5s glow pulse are part of the visual identity. */
+    #nexora-boot-sequence .nx150-orbit-motion,
+    #nexora-ambient-display .nx150-orbit-motion,
+    #nexora-welcome-screen .nx150-orbit-motion,
+    #nexora-boot-sequence .nx-ref-emblem-star,
+    #nexora-ambient-display .nx-ref-emblem-star,
+    #nexora-welcome-screen .nx-welcome-star,
+    html.nexora-golden-edition #nexora-boot-sequence .nx-ref-blackhole,
+    html.nexora-golden-edition #nexora-welcome-screen .nx-welcome-blackhole {
+      animation-duration:12s !important;
+    }
+    #nexora-boot-sequence .nx-ref-emblem-star,
+    #nexora-welcome-screen .nx-welcome-star,
+    html.nexora-golden-edition #nexora-boot-sequence .nx-ref-blackhole,
+    html.nexora-golden-edition #nexora-welcome-screen .nx-welcome-blackhole {
+      animation-duration:5s !important;
+    }
+  }
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+</body>
+</html>`
+        };
+      }
+      if (p.includes('máy tính') || p.includes('calculator')) {
+        return {
+          title: 'Ứng dụng Máy Tính Bỏ Túi (HTML + CSS + JS)',
+          code: `<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Máy Tính</title>
+<style>body{font-family:sans-serif;background:#090d16;color:#fff;display:flex;justify-content:center;align-items:center;height:100vh}.box{background:#1e293b;padding:16px;border-radius:16px;width:240px}#d{width:100%;box-sizing:border-box;padding:10px;font-size:20px;text-align:right;margin-bottom:10px;border-radius:8px;border:none}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}button{padding:12px;font-size:16px;border-radius:8px;border:none;background:#334155;color:#fff;cursor:pointer}button.eq{background:#10b981;color:#000;font-weight:bold}</style>
+</head>
+<body>
+  <div class="box"><input id="d" readonly><div class="grid" id="keys"></div></div>
+  <script>
+    const d=document.getElementById('d'), keys='789/456*123-0.C+'.split('');
+    keys.forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{if(k==='C')d.value='';else d.value+=k;};document.getElementById('keys').appendChild(b);});
+    const eq=document.createElement('button');eq.textContent='=';eq.className='eq';eq.style.gridColumn='span 4';eq.onclick=()=>{try{d.value=Function('return ('+d.value+')')();}catch{d.value='Lỗi';}};document.getElementById('keys').appendChild(eq);
+  <\/script>
+</body>
+</html>`
+        };
+      }
+      if (p.includes('python')) {
+        return {
+          title: 'Chương trình Python mẫu',
+          code: `def giai_thua(n: int) -> int:
+    ket_qua = 1
+    for i in range(2, n + 1):
+        ket_qua *= i
+    return ket_qua
+
+for so in range(1, 11):
+    print(f"{so}! = {giai_thua(so)}")`
+        };
+      }
+      return {
+        title: 'Trang Web Tương Tác Mẫu (HTML + CSS + JS)',
+        code: `<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>PTOS Web App</title>
+<style>body{font-family:system-ui,sans-serif;background:linear-gradient(135deg,#0f172a,#1e1b4b);color:#f8fafc;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}.card{background:rgba(255,255,255,.08);padding:28px;border-radius:18px;text-align:center;max-width:420px}button{margin-top:14px;padding:10px 18px;border-radius:10px;border:none;background:#38bdf8;color:#0f172a;font-weight:700;cursor:pointer}</style>
+
+
+</head>
+<body>
+  <div class="card">
+    <h1>Xin chào từ PTOS Code Lab!</h1>
+    <p id="clock">Đang cập nhật thời gian...</p>
+    <button onclick="alert('Chạy mượt 100% không cần Wi-Fi!')">Kiểm tra tương tác</button>
+  </div>
+  <script>setInterval(()=>{document.getElementById('clock').textContent='Giờ hiện tại: '+new Date().toLocaleTimeString('vi-VN');},500);<\/script>
+</body>
+</html>`
+      };
+    }
+
+    let ptosLastGeneratedCode = '';
+    let ptosLastSuggestedApp = null;
+
+    function aiChatUltraBotReply(prompt, files) {
+      ptosLastGeneratedCode = '';
+      ptosLastSuggestedApp = null;
+      const raw = (prompt || '').trim();
+      const lower = raw.toLowerCase();
+
+      if (files && files.length) {
+        const summaries = files.map(f => {
+          if (f.text) {
+            const lines = f.text.split(/\r?\n/);
+            const nonEmpty = lines.filter(l => l.trim());
+            const words = f.text.trim() ? f.text.trim().split(/\s+/).length : 0;
+            let extra = '';
+            if (f.name.toLowerCase().endsWith('.csv') && nonEmpty.length > 0) {
+              const cols = nonEmpty[0].split(',');
+              extra = `\n• Cấu trúc CSV: ${cols.length} cột (${cols.slice(0, 6).join(', ')}), ${Math.max(0, nonEmpty.length - 1)} dòng dữ liệu.`;
+            } else if (f.name.toLowerCase().endsWith('.json')) {
+              try {
+                const parsed = JSON.parse(f.text);
+                extra = Array.isArray(parsed)
+                  ? `\n• Cấu trúc JSON: Mảng gồm ${parsed.length} phần tử.`
+                  : `\n• Cấu trúc JSON: Đối tượng có các khóa [${Object.keys(parsed).slice(0, 8).join(', ')}].`;
+              } catch (_) {}
+            }
+            let searchHit = '';
+            if (raw) {
+              const kws = lower.split(/\s+/).filter(w => w.length >= 3 && !['đọc','tệp','file','phân','tích','cho','mình','tóm','tắt'].includes(w));
+              if (kws.length) {
+                const matched = nonEmpty.filter(l => kws.some(k => l.toLowerCase().includes(k))).slice(0, 5);
+                if (matched.length) searchHit = `\n• Dòng liên quan đến câu hỏi:\n  - ${matched.join('\n  - ')}`;
+              }
+            }
+            return `📄 Tệp: ${f.name} (${formatBytes(f.size)})\n• Thống kê: ${lines.length} dòng · ${words} từ · ${f.text.length.toLocaleString('vi-VN')} ký tự${extra}${searchHit}\n• Nội dung trích đoạn:\n${f.text.slice(0, 900)}${f.text.length > 900 ? '\n...(đã rút gọn)...' : ''}`;
+          }
+          return `📎 Tệp: ${f.name} (${formatBytes(f.size)}) — ${f.status}`;
+        });
+        return `📂 PHÂN TÍCH TÀI LIỆU OFFLINE:\n\n${summaries.join('\n\n')}`;
+      }
+
+      const appShortcuts = [
+        { keys: ['quay video', 'ghi màn hình', 'quay màn hình'], id: 'app-video-recorder', name: 'Quay Video' },
+        { keys: ['bảo mật', 'cài mật khẩu', 'đặt mật khẩu', 'xóa mật khẩu'], id: 'app-security', name: 'Bảo mật' },
+        { keys: ['kết nối', 'không internet', 'tắt wifi', 'mạng'], id: 'app-connectivity', name: 'Kết nối' },
+        { keys: ['cờ vua', 'chess'], id: 'app-games', name: 'Thư viện Trò chơi' },
+        { keys: ['thời tiết', 'weather'], id: 'app-weather', name: 'Thời tiết MAX' },
+        { keys: ['thí nghiệm', 'hóa học', 'lò phản ứng'], id: 'app-chem', name: 'Phòng thí nghiệm Hóa học' },
+        { keys: ['bản đồ'], id: 'app-world-map', name: 'Bản đồ thế giới' },
+        { keys: ['code lab', 'lập trình'], id: 'app-programming', name: 'PTOS Code Lab' }
+      ];
+      if (lower.startsWith('mở ') || lower.startsWith('bật ')) {
+        const foundApp = appShortcuts.find(a => a.keys.some(k => lower.includes(k)));
+        if (foundApp) {
+          ptosLastSuggestedApp = foundApp;
+          return `🚀 Mình đã sẵn sàng mở ứng dụng **${foundApp.name}** cho bạn! Bấm nút bên dưới để mở ngay.`;
+        }
+      }
+
+      const mathRes = ptosEvalMath(raw);
+      if (mathRes) return mathRes;
+
+      const formulaTokens = raw.match(/\b(?:[A-Z][a-z]?\d*|\([A-Za-z0-9]+\)\d+){2,}\b/g);
+      if (formulaTokens && (lower.includes('phân tử khối') || lower.includes('khối lượng mol') || lower.includes('tính m') || (formulaTokens.length === 1 && raw.length <= 25))) {
+        const outputs = [];
+        for (const fTok of formulaTokens) {
+          const mm = ptosComputeMolarMass(fTok);
+          if (mm) {
+            outputs.push(`⚗️ Phân tử khối của ${fTok}:\n${mm.parts.join('\n')}\n=> Tổng M(${fTok}) = ${mm.total.toFixed(3)} g/mol`);
+          }
+        }
+        if (outputs.length) return outputs.join('\n\n');
+      }
+
+      if (typeof ELEMENTS_DATA !== 'undefined') {
+        const zMatch = lower.match(/\b(?:z\s*=?\s*|nguyên tố\s*(?:số|thứ)?\s*)(\d{1,3})\b/);
+        let el = null;
+        if (zMatch) {
+          el = ELEMENTS_DATA.find(e => e.z === parseInt(zMatch[1], 10));
+        }
+        if (!el) {
+          const words = raw.replace(/[?,!.]/g, ' ').split(/\s+/);
+          for (const w of words) {
+            if (!w) continue;
+            el = ELEMENTS_DATA.find(e => e.s === w || (w.length >= 3 && e.n.toLowerCase() === w.toLowerCase()));
+            if (el) break;
+          }
+        }
+        if (el) {
+          const grp = (typeof TYPE_STYLES !== 'undefined' && TYPE_STYLES[el.type]) ? TYPE_STYLES[el.type].name : el.type;
+          return `🧪 TRA CỨU BẢNG TUẦN HOÀN (118 NGUYÊN TỐ):\n• Tên nguyên tố: ${el.n} (${el.s})\n• Số hiệu nguyên tử (Z): ${el.z} (${el.z} proton, ${el.z} electron)\n• Nguyên tử khối: ${el.m} u\n• Cấu hình electron: ${el.cfg}\n• Số electron từng lớp: ${el.shells.join(' - ')}\n• Phân loại: ${grp}`;
+        }
+      }
+
+      if (typeof CHEM_RECIPES !== 'undefined' && (lower.includes('phản ứng') || lower.includes('điều chế') || lower.includes('phương trình') || lower.includes('tạo ra'))) {
+        const matchedRecipes = CHEM_RECIPES.filter(r =>
+          lower.includes(r.result.toLowerCase().split('(')[0].trim()) ||
+          Object.keys(r.ratio).some(sym => new RegExp('\\b' + sym + '\\b').test(raw))
+        ).slice(0, 4);
+        if (matchedRecipes.length) {
+          return `⚗️ CÁC PHẢN ỨNG HÓA HỌC LIÊN QUAN:\n` + matchedRecipes.map(r => `• ${r.result}: ${r.equation}`).join('\n');
+        }
+      }
+
+      const transMatch = raw.match(/^dịch(?:\s+sang\s+(tiếng\s+anh|tiếng\s+trung|tiếng\s+nhật|tiếng\s+hàn|tiếng\s+pháp|tiếng\s+việt))?\s*[:\-]\s*(.+)$/i);
+      if (transMatch) {
+        const langLabel = (transMatch[1] || 'tiếng anh').toLowerCase();
+        const bodyText = transMatch[2].trim();
+        const mapLang = { 'tiếng anh': 'en', 'tiếng trung': 'zh-CN', 'tiếng nhật': 'ja', 'tiếng hàn': 'ko', 'tiếng pháp': 'fr', 'tiếng việt': 'vi' };
+        const toCode = mapLang[langLabel] || 'en';
+        const fromCode = typeof ptosDetectLanguage === 'function' ? ptosDetectLanguage(bodyText) : 'vi';
+        const translated = typeof offlineTranslateFallback === 'function' ? offlineTranslateFallback(bodyText, fromCode, toCode) : bodyText;
+        return `🌐 Kết quả dịch (${langLabel}):\n"${translated}"`;
+      }
+
+      if (lower.includes('viết code') || lower.includes('tạo code') || lower.includes('lập trình') || lower.includes('html') || lower.includes('python') || lower.includes('game')) {
+        const gen = ptosGenerateSmartCode(raw);
+        if (gen.code.includes('<!DOCTYPE html>')) ptosLastGeneratedCode = gen.code;
+        return `💻 ${gen.title}:\n\n${gen.code}\n\n💡 Bấm nút "Mở & Chạy trong Code Lab" bên dưới để chạy trực tiếp ngay trên PTOS!`;
+      }
+
+      if (lower.includes('đố vui') || lower.includes('câu đố')) {
+        const list = typeof PUZZLES !== 'undefined' ? PUZZLES : [{ q: 'Cái gì càng lấy đi thì càng lớn?', a: 'Cái lỗ' }];
+        const pick = list[Math.floor(Math.random() * list.length)];
+        return `🧩 Câu đố trí tuệ cho bạn:\n"${pick.q}"\n\n(Gợi ý đáp án: ${pick.a})`;
+      }
+
+      if (lower.includes('kế hoạch học') || lower.includes('thời gian biểu')) {
+        return `📅 GỢI Ý KẾ HOẠCH HỌC TẬP HIỆU QUẢ (PHƯƠNG PHÁP POMODORO):\n1. Buổi sáng (8:00 – 10:30): Học các môn tư duy logic (Toán, Hóa học, Lập trình) — chia thành 3 phiên, mỗi phiên 45 phút + nghỉ 10 phút.\n2. Buổi chiều (14:30 – 16:30): Luyện bài tập thực hành trên PTOS (Phòng thí nghiệm Hóa, Quiz Hóa, Code Lab).\n3. Buổi tối (19:30 – 21:00): Ôn tập từ vựng ngoại ngữ và tổng kết kiến thức trong ngày.`;
+      }
+
+      if (/^(xin\s*chào|chào|hello|hi|hey)\b/i.test(lower)) {
+        return `Chào bạn! 👋 Mình là **PTOS AI Ultra Bot** — trợ lý tích hợp sẵn chạy 100% không cần Wi-Fi.\nBạn cần mình giúp gì hôm nay? Ví dụ:\n• Giải phương trình: *"Giải phương trình x^2 - 5x + 6 = 0"*\n• Hóa học: *"Tính phân tử khối Ca(OH)2"* hoặc *"Nguyên tố Au"*\n• Viết code: *"Viết code máy tính bỏ túi"*\n• Dịch văn bản: *"Dịch sang tiếng Anh: Hôm nay trời rất đẹp"*`;
+      }
+
+      return `🤖 **PTOS AI Ultra Bot (Offline)** đã nhận câu hỏi: *"${raw}"*\n\nMình có thể xử lý ngay lập tức các yêu cầu sau mà **không cần Wi-Fi**:\n• **Toán học:** Nhập phép tính (\`125 * 48 + sqrt(144)\`), phần trăm (\`20% của 500000\`), số nguyên tố (\`thừa số 360\`), hoặc phương trình (\`giải phương trình 2x^2 - 7x + 3 = 0\`).\n• **Hóa học 118 nguyên tố:** Hỏi bất kỳ nguyên tố nào (\`Fe\`, \`Uranium\`, \`Z=79\`) hoặc tính phân tử khối (\`tính phân tử khối H2SO4\`).\n• **Lập trình:** Yêu cầu *"viết code game đoán số"* hoặc *"viết code máy tính"* để sinh code và chạy thử ngay.\n• **Phân tích tệp:** Bấm **Gửi tệp** để đọc và tóm tắt nội dung tệp văn bản/CSV/JSON.`;
+    }
+
+    window.aiChatUpdateMode = function () {
+      const badge = document.getElementById('ai-chat-mode-badge');
+      if (badge) {
+        badge.textContent = aiChatApiKey ? 'BOT ULTRA + CLOUD API' : 'BOT ULTRA OFFLINE · SẴN SÀNG';
+        badge.className = 'hidden sm:inline-flex rounded-full border border-emerald-400/35 bg-emerald-500/15 text-emerald-200 px-2.5 py-1 text-[9px] font-bold';
+      }
+      const cfg = document.getElementById('ai-chat-config-status');
+      if (cfg) cfg.textContent = aiChatApiKey
+        ? 'Đã kết nối thêm API đám mây. Khi mất mạng sẽ tự động chuyển về PTOS AI Ultra Bot.'
+        : 'PTOS AI Ultra Bot đang hoạt động hoàn toàn ngoại tuyến (không cần API key hay Wi-Fi).';
+      aiChatUpdateVoiceUI();
+    };
+    window.aiChatLocalReply = aiChatUltraBotReply;
+
+    const origAiRenderMessages = window.aiChatRenderMessages;
+    window.aiChatRenderMessages = function () {
+      origAiRenderMessages();
+      const host = document.getElementById('ai-chat-messages');
+      if (!host) return;
+      const lastWrap = host.querySelector('.ai-chat-message.assistant:last-child .ai-chat-message-actions');
+      if (lastWrap) {
+        if (ptosLastGeneratedCode) {
+          const runBtn = document.createElement('button');
+          runBtn.type = 'button';
+          runBtn.className = 'ai-chat-message-action !border-emerald-400/50 !text-emerald-200 !bg-emerald-500/15 font-bold';
+          runBtn.innerHTML = '<i class="fa-solid fa-play mr-1"></i>Mở &amp; Chạy trong Code Lab';
+          const captured = encodeURIComponent(ptosLastGeneratedCode);
+          runBtn.onclick = () => ptosSendCodeToLab(captured);
+          lastWrap.appendChild(runBtn);
+        }
+        if (ptosLastSuggestedApp) {
+          const appObj = ptosLastSuggestedApp;
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'ai-chat-message-action !border-cyan-400/50 !text-cyan-200 !bg-cyan-500/15 font-bold';
+          openBtn.innerHTML = `<i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Mở ${appObj.name}`;
+          openBtn.onclick = () => { toggleApp('app-ai'); toggleApp(appObj.id); };
+          lastWrap.appendChild(openBtn);
+        }
+      }
+    };
+
+    // ==================== OFFLINE WEATHER & WORLD MAP ====================
+    (function setupOfflineApps() {
+      const OFFLINE_CITIES = [
+        { id: 1, name: 'Đồng Xoài', admin1: 'Bình Phước', country: 'Việt Nam', latitude: 11.535, longitude: 106.883, baseTemp: 28.5, hum: 74, wind: 11 },
+        { id: 2, name: 'Thành phố Hồ Chí Minh', admin1: 'Hồ Chí Minh', country: 'Việt Nam', latitude: 10.776, longitude: 106.700, baseTemp: 30.0, hum: 72, wind: 13 },
+        { id: 3, name: 'Hà Nội', admin1: 'Hà Nội', country: 'Việt Nam', latitude: 21.028, longitude: 105.854, baseTemp: 23.5, hum: 76, wind: 12 },
+        { id: 4, name: 'Đà Nẵng', admin1: 'Đà Nẵng', country: 'Việt Nam', latitude: 16.054, longitude: 108.202, baseTemp: 26.5, hum: 78, wind: 15 },
+        { id: 5, name: 'Cần Thơ', admin1: 'Cần Thơ', country: 'Việt Nam', latitude: 10.045, longitude: 105.746, baseTemp: 29.0, hum: 77, wind: 12 },
+        { id: 6, name: 'Đà Lạt', admin1: 'Lâm Đồng', country: 'Việt Nam', latitude: 11.940, longitude: 108.458, baseTemp: 19.0, hum: 82, wind: 10 },
+        { id: 7, name: 'Nha Trang', admin1: 'Khánh Hòa', country: 'Việt Nam', latitude: 12.238, longitude: 109.196, baseTemp: 27.5, hum: 75, wind: 16 },
+        { id: 8, name: 'Hải Phòng', admin1: 'Hải Phòng', country: 'Việt Nam', latitude: 20.844, longitude: 106.688, baseTemp: 23.0, hum: 79, wind: 15 },
+        { id: 9, name: 'Biên Hòa', admin1: 'Đồng Nai', country: 'Việt Nam', latitude: 10.957, longitude: 106.842, baseTemp: 29.5, hum: 73, wind: 11 },
+        { id: 10, name: 'Tokyo', admin1: 'Kanto', country: 'Nhật Bản', latitude: 35.676, longitude: 139.650, baseTemp: 15.0, hum: 62, wind: 14 },
+        { id: 11, name: 'Seoul', admin1: 'Seoul', country: 'Hàn Quốc', latitude: 37.566, longitude: 126.978, baseTemp: 12.0, hum: 60, wind: 13 },
+        { id: 12, name: 'Singapore', admin1: 'Singapore', country: 'Singapore', latitude: 1.352, longitude: 103.819, baseTemp: 30.5, hum: 80, wind: 14 },
+        { id: 13, name: 'London', admin1: 'England', country: 'Vương quốc Anh', latitude: 51.507, longitude: -0.127, baseTemp: 11.5, hum: 77, wind: 18 },
+        { id: 14, name: 'New York', admin1: 'New York', country: 'Hoa Kỳ', latitude: 40.712, longitude: -74.006, baseTemp: 13.0, hum: 64, wind: 16 }
+      ];
+
+      function buildOfflineWeather(lat, lon) {
+        const nearest = OFFLINE_CITIES.reduce((best, c) => {
+          const d = Math.hypot(c.latitude - lat, c.longitude - lon);
+          return d < best.d ? { d, c } : best;
+        }, { d: Infinity, c: OFFLINE_CITIES[0] }).c;
+        const toUnit = (c) => ptosWeatherUnit === 'fahrenheit' ? (c * 9 / 5 + 32) : c;
+        const now = new Date(), hr = now.getHours();
+        const curC = nearest.baseTemp + Math.sin((hr - 8) / 24 * Math.PI * 2) * 3.5;
+        const hourlyTime = [], hourlyTemp = [], hourlyProb = [], hourlyCode = [], hourlyUv = [];
+        for (let i = 0; i < 48; i++) {
+          const dt = new Date(now.getTime() + i * 3600000), h = dt.getHours();
+          hourlyTime.push(dt.toISOString().slice(0, 13) + ':00');
+          hourlyTemp.push(Number(toUnit(nearest.baseTemp + Math.sin((h - 8) / 24 * Math.PI * 2) * 3.8).toFixed(1)));
+          hourlyProb.push(h >= 14 && h <= 18 ? 35 : 10);
+          hourlyCode.push(h >= 14 && h <= 17 ? 2 : 1);
+          hourlyUv.push(h >= 10 && h <= 15 ? 7.5 : 0.5);
+        }
+        const dailyTime = [], dMax = [], dMin = [], dCode = [], dProb = [], dUv = [], dWind = [], dRise = [], dSet = [], dRain = [], dRainH = [];
+        for (let d = 0; d < 16; d++) {
+          const dt = new Date(now.getTime() + d * 86400000), iso = dt.toISOString().slice(0, 10), drift = Math.sin(d * 0.7) * 1.8;
+          dailyTime.push(iso);
+          dMax.push(Number(toUnit(nearest.baseTemp + 4 + drift).toFixed(1)));
+          dMin.push(Number(toUnit(nearest.baseTemp - 3.5 + drift).toFixed(1)));
+          dCode.push(d % 4 === 2 ? 61 : (d % 2 === 0 ? 1 : 2));
+          dProb.push(d % 4 === 2 ? 65 : 20);
+          dUv.push(8.2);
+          dWind.push(nearest.wind + (d % 4));
+          dRise.push(iso + 'T05:52'); dSet.push(iso + 'T17:58');
+          dRain.push(d % 4 === 2 ? 6.4 : 0.2); dRainH.push(d % 4 === 2 ? 2 : 0);
+        }
+        return {
+          data: {
+            timezone: 'Asia/Ho_Chi_Minh (Offline)',
+            current: { time: now.toISOString().slice(0, 16), temperature_2m: Number(toUnit(curC).toFixed(1)), apparent_temperature: Number(toUnit(curC + 1.5).toFixed(1)), relative_humidity_2m: nearest.hum, wind_speed_10m: nearest.wind, wind_gusts_10m: nearest.wind + 6, wind_direction_10m: 135, pressure_msl: 1011, cloud_cover: 32, precipitation: 0, rain: 0, snowfall: 0, is_day: hr >= 6 && hr < 18 ? 1 : 0, weather_code: 1 },
+            hourly: { time: hourlyTime, temperature_2m: hourlyTemp, precipitation_probability: hourlyProb, weather_code: hourlyCode, uv_index: hourlyUv },
+            daily: { time: dailyTime, temperature_2m_max: dMax, temperature_2m_min: dMin, weather_code: dCode, precipitation_probability_max: dProb, uv_index_max: dUv, wind_speed_10m_max: dWind, sunrise: dRise, sunset: dSet, precipitation_sum: dRain, precipitation_hours: dRainH }
+          },
+          air: { current: { us_aqi: 42, european_aqi: 28, pm2_5: 11.4, pm10: 21.8, ozone: 38.0, nitrogen_dioxide: 9.2, sulphur_dioxide: 3.1, carbon_monoxide: 240 } }
+        };
+      }
+
+      const origLoadWeather = window.loadWeatherCoordinates;
+      const origLookupWeather = window.lookupWeather;
+      window.loadWeatherCoordinates = async function (lat, lon, label, placeId) {
+        if (!ptosConnState.offlineModeActive && navigator.onLine && typeof origLoadWeather === 'function') {
+          try { return await origLoadWeather(lat, lon, label, placeId); } catch (_) {}
+        }
+        const status = document.getElementById('weather-status');
+        const off = buildOfflineWeather(lat, lon);
+        ptosWeatherLastLocation = { latitude: lat, longitude: lon, label };
+        renderWeatherDashboard(off.data, off.air, label + ' (Offline)');
+        if (status) status.textContent = `Chế độ Không Internet · Dữ liệu thời tiết cục bộ cho ${label}.`;
+      };
+      window.lookupWeather = async function () {
+        if (!ptosConnState.offlineModeActive && navigator.onLine && typeof origLookupWeather === 'function') {
+          return origLookupWeather();
+        }
+        const input = document.getElementById('weather-city');
+        const status = document.getElementById('weather-status');
+        const q = weatherFoldName(input?.value || 'Đồng Xoài');
+        const matches = OFFLINE_CITIES.filter(c => weatherFoldName(c.name).includes(q) || weatherFoldName(c.admin1).includes(q) || weatherFoldName(c.country).includes(q));
+        const list = matches.length ? matches : OFFLINE_CITIES;
+        renderWeatherPlaceResults(list, list[0].id);
+        const chosen = list[0];
+        const label = [chosen.name, chosen.admin1, chosen.country].filter(Boolean).join(', ');
+        await window.loadWeatherCoordinates(chosen.latitude, chosen.longitude, label, chosen.id);
+        if (status) status.textContent = `Không cần Wi-Fi: Đã nạp thời tiết cho ${label}.`;
+      };
+
+      const PHRASES = {
+        'xin chào|vi|en': 'Hello', 'xin chào|vi|zh-CN': '你好 (Nǐ hǎo)', 'xin chào|vi|ja': 'こんにちは (Konnichiwa)', 'xin chào|vi|ko': '안녕하세요 (Annyeonghaseyo)', 'xin chào|vi|fr': 'Bonjour',
+        'xin chào! rất vui được gặp bạn.|vi|en': 'Hello! Nice to meet you.',
+        'cảm ơn bạn rất nhiều.|vi|en': 'Thank you very much.',
+        'cảm ơn|vi|en': 'Thank you', 'cảm ơn|vi|zh-CN': '谢谢 (Xièxie)', 'cảm ơn|vi|ja': 'ありがとう (Arigatō)', 'cảm ơn|vi|ko': '감사합니다 (Gamsahamnida)',
+        'bạn có thể giúp tôi được không?|vi|en': 'Can you help me?',
+        'tôi không hiểu. bạn có thể nói chậm hơn không?|vi|en': 'I do not understand. Could you speak more slowly?',
+        'hello|en|vi': 'Xin chào', 'thank you|en|vi': 'Cảm ơn bạn', 'good morning|en|vi': 'Chào buổi sáng', 'good night|en|vi': 'Chúc ngủ ngon'
+      };
+      const VI_EN = {
+        'tôi': 'I', 'bạn': 'you', 'chúng tôi': 'we', 'họ': 'they', 'xin chào': 'hello', 'chào': 'hi', 'cảm ơn': 'thank you', 'tạm biệt': 'goodbye',
+        'vui': 'happy', 'buồn': 'sad', 'tốt': 'good', 'xấu': 'bad', 'đẹp': 'beautiful', 'nhanh': 'fast', 'chậm': 'slow',
+        'học': 'study', 'làm việc': 'work', 'chơi': 'play', 'ăn': 'eat', 'uống': 'drink', 'ngủ': 'sleep', 'đi': 'go',
+        'nước': 'water', 'lửa': 'fire', 'đất': 'earth', 'không khí': 'air', 'nguyên tố': 'element', 'hóa học': 'chemistry',
+        'toán học': 'mathematics', 'máy tính': 'computer', 'ứng dụng': 'application', 'trò chơi': 'game', 'màn hình': 'screen',
+        'hôm nay': 'today', 'ngày mai': 'tomorrow', 'hôm qua': 'yesterday', 'yêu': 'love', 'thích': 'like', 'có': 'have', 'không': 'not'
+      };
+      const EN_VI = Object.fromEntries(Object.entries(VI_EN).map(([k, v]) => [v.toLowerCase(), k]));
+
+      window.ptosDetectLanguage = function (text) {
+        const value = String(text || '');
+        if (/[\u3040-\u30ff]/u.test(value)) return 'ja';
+        if (/[\uac00-\ud7af]/u.test(value)) return 'ko';
+        if (/[\u4e00-\u9fff]/u.test(value)) return 'zh-CN';
+        return /[ăâđêôơưĂÂĐÊÔƠƯáàảãạắằẳẵặ]/i.test(value) ? 'vi' : 'en';
+      };
+
+      window.offlineTranslateFallback = function (text, from, to) {
+        const clean = text.trim();
+        const key = `${clean.toLowerCase()}|${from}|${to}`;
+        if (PHRASES[key]) return PHRASES[key];
+        const dict = (from === 'vi' && to === 'en') ? VI_EN : ((from === 'en' && to === 'vi') ? EN_VI : null);
+        if (!dict) return `[Dịch ngoại tuyến ${from} → ${to}] ${clean}`;
+        return clean.split(/(\s+|[.,!?;:()"])/).map(tok => {
+          const m = dict[tok.toLowerCase()];
+          if (!m) return tok;
+          return tok[0] === tok[0].toUpperCase() ? m[0].toUpperCase() + m.slice(1) : m;
+        }).join('');
+      };
+
+      // Natural Earth 1:110m vector data is embedded in PTOS so both maps work offline.
+      const PTOS_WORLD_VECTOR_DATA = [["FJI","Fiji","Oceania","M949.7,293.7 949.2,295.3 945.5,296.9 945.6,295.6 949.7,293.7ZM942.4,298.1 944.2,298.0 944.7,298.9 943.7,300.7 940.8,300.7 941.1,299.2 942.4,298.1ZM50.8,293.5 51.0,295.1 50.8,295.3 50.3,293.7 50.8,293.5Z"],["TZA","Tanzania","Africa","M586.3,242.2 595.9,249.6 596.1,251.6 599.6,255.0 598.4,259.2 598.5,261.1 600.1,262.4 599.2,268.0 601.0,273.5 601.8,274.2 599.7,276.2 592.0,279.0 587.1,278.3 586.6,273.7 585.3,271.2 577.9,267.5 576.6,263.2 575.2,261.3 574.6,254.4 575.6,254.2 578.2,250.5 577.5,247.2 578.3,246.8 578.4,244.8 577.4,242.9 586.3,242.2Z"],["ESH","W. Sahara","Africa","M479.2,146.1 479.0,151.8 471.0,151.6 470.8,160.0 468.5,160.3 467.9,161.9 468.2,166.7 458.5,166.7 457.9,167.8 458.1,166.4 463.7,166.1 465.1,163.5 466.1,158.9 469.6,155.4 470.9,151.3 471.6,151.1 472.5,148.5 478.8,147.8 479.2,146.1Z"],["CAN","Canada","North America","M240.0,82.2 237.1,78.4 234.2,77.3 235.0,75.0 236.7,73.4 235.0,72.3 236.5,70.3 235.8,68.4 237.0,67.1 239.2,65.9 240.7,64.4 238.8,62.8 240.2,58.4 239.6,55.2 233.5,57.2 233.3,54.7 230.4,54.0 255.7,35.0 261.4,36.5 266.9,35.2 269.1,35.4 276.2,34.2 276.4,34.9 278.3,34.5 279.7,33.7 281.5,35.4 285.4,34.2 283.9,35.6 287.7,34.8 289.7,34.9 294.7,36.3 298.6,36.5 299.8,37.4 296.3,38.3 299.0,38.7 305.9,38.1 306.6,39.3 309.5,38.3 308.6,37.5 310.4,36.9 314.3,36.6 315.9,38.1 318.0,37.9 320.3,38.8 325.9,38.5 326.8,37.4 328.7,37.0 330.8,37.7 329.1,39.4 331.6,37.9 333.0,38.0 335.6,36.2 333.5,34.4 335.6,32.5 338.8,31.3 341.8,32.3 342.2,34.2 339.8,35.0 342.7,35.4 341.0,37.2 344.7,35.8 345.7,37.0 343.9,38.3 344.5,39.6 350.2,36.7 352.1,34.7 356.7,35.1 358.3,36.0 357.7,36.9 355.6,37.9 356.0,38.9 355.0,39.8 350.4,41.1 347.7,41.4 346.3,40.8 340.5,44.4 337.3,45.8 334.5,45.9 332.3,46.8 331.1,48.2 328.7,48.4 320.9,52.7 318.7,54.5 316.5,57.1 319.1,57.5 317.9,61.5 321.0,61.0 323.9,62.1 329.5,65.9 334.7,66.3 333.1,68.4 332.2,71.0 332.1,73.9 333.8,76.3 335.9,75.5 338.4,72.8 339.6,68.8 338.9,67.5 342.8,66.3 346.1,64.6 348.2,62.9 349.0,61.2 348.9,59.2 347.6,57.5 351.5,55.0 353.7,49.5 355.3,49.0 359.9,49.8 361.8,49.3 364.6,51.3 364.7,52.1 367.9,52.3 365.7,57.1 367.3,57.5 368.0,58.8 371.5,57.5 376.5,53.9 378.7,61.8 377.2,63.3 380.4,66.1 384.3,67.6 384.2,69.7 385.7,70.0 386.1,71.0 385.1,73.9 381.4,75.8 377.6,76.7 374.2,78.9 360.8,78.9 358.2,80.9 355.0,82.1 346.9,88.2 348.9,87.8 353.9,84.1 359.3,81.9 362.5,81.6 363.9,82.9 361.1,84.8 360.6,89.8 362.9,91.2 366.6,90.8 369.9,87.7 369.3,89.7 370.4,90.7 367.1,92.6 359.1,95.4 355.9,97.5 354.3,97.3 355.1,94.8 359.7,92.5 353.7,92.9 352.8,91.3 354.3,87.5 351.6,86.5 349.2,88.6 346.3,92.0 344.0,93.3 336.6,93.3 330.8,97.2 326.6,97.2 325.4,97.7 325.2,99.4 316.0,102.9 314.8,102.0 319.0,97.4 320.3,92.3 318.7,91.0 319.2,90.5 318.4,89.1 317.3,89.3 317.4,88.0 311.9,84.1 309.6,84.9 304.7,84.6 299.8,83.1 299.9,81.2 299.2,81.2 298.6,82.2 240.0,82.2ZM342.9,49.3 345.0,48.3 347.5,48.3 344.1,49.9 342.8,49.8 342.9,49.3ZM366.1,29.9 365.0,29.1 365.6,28.6 370.1,28.7 372.3,29.5 372.1,29.9 366.1,29.9ZM349.2,50.1 350.4,49.4 351.3,49.9 349.7,51.0 349.0,50.9 349.2,50.1ZM346.3,26.8 344.8,27.3 341.0,26.8 342.5,26.2 345.3,25.9 346.3,26.8ZM349.5,23.5 345.8,23.5 345.8,23.1 349.0,23.2 349.5,23.5ZM343.7,22.0 348.0,22.5 347.1,22.9 344.4,23.1 343.4,22.9 343.7,22.0ZM354.4,27.6 348.1,27.0 348.8,25.5 347.8,25.0 343.2,24.4 344.4,23.9 352.1,24.4 353.1,24.8 352.2,25.3 354.5,25.9 367.7,25.8 369.0,26.3 368.9,26.8 364.7,27.5 354.4,27.6ZM322.6,22.8 324.6,23.0 323.6,23.3 320.2,23.6 318.3,23.3 322.6,22.8ZM323.2,22.0 325.8,22.3 320.9,22.5 323.2,22.0ZM385.2,75.3 380.5,80.1 382.2,79.1 383.4,79.7 382.4,80.7 387.0,81.6 385.7,83.5 387.3,83.1 387.3,86.2 385.6,88.7 383.3,88.2 384.5,86.0 384.0,85.6 380.8,88.0 379.5,87.9 381.5,86.6 379.6,86.0 373.2,86.0 373.1,85.2 374.8,84.3 374.1,83.5 376.5,81.9 380.3,77.6 384.2,75.2 385.2,75.3ZM346.7,43.2 350.4,45.0 349.8,46.0 351.3,45.9 352.1,46.6 350.0,47.2 347.5,46.7 347.1,45.8 341.0,48.0 341.3,46.7 338.6,46.9 341.1,45.9 344.7,42.4 345.9,42.6 345.5,43.5 346.7,43.2ZM363.5,31.1 369.3,30.0 374.1,31.6 373.8,32.3 377.2,31.9 378.2,33.0 381.8,33.6 382.8,34.3 383.3,36.0 379.5,36.8 385.3,38.4 386.8,40.1 389.5,40.3 388.1,41.6 383.5,43.9 380.2,41.2 377.7,41.4 376.8,42.5 380.2,45.2 380.2,47.3 378.6,48.8 373.0,46.5 375.7,49.6 375.5,50.4 371.0,49.5 367.7,48.3 366.2,47.2 367.2,46.6 363.2,44.6 362.8,45.2 357.3,45.5 356.2,44.8 358.5,43.3 365.9,43.0 365.8,42.3 367.1,41.3 370.8,39.4 370.7,38.0 365.6,36.5 367.1,36.0 366.1,34.9 363.8,34.2 362.5,34.7 359.1,35.0 347.5,33.8 346.6,33.2 349.1,32.5 346.7,32.5 347.8,30.8 350.4,29.4 352.8,28.8 357.4,28.4 355.3,29.4 355.7,30.4 358.4,29.1 363.2,28.5 364.6,30.1 363.5,31.1ZM343.6,28.0 346.9,28.0 349.7,28.4 345.9,29.7 343.6,30.0 340.6,31.2 338.7,31.1 339.1,29.7 339.9,29.0 343.6,28.0ZM300.5,25.2 309.0,23.5 313.9,23.4 312.4,24.3 310.5,24.7 302.3,25.5 300.5,25.2ZM230.1,68.7 232.9,68.8 229.6,71.7 229.5,73.8 228.7,73.8 228.5,70.6 230.1,68.7ZM333.4,21.5 340.1,22.1 340.7,23.1 332.6,22.5 334.5,22.2 333.0,21.9 333.4,21.5ZM237.5,83.6 236.2,83.9 233.6,82.7 232.8,80.0 231.1,79.6 232.1,77.5 236.5,78.8 237.5,83.6ZM299.4,27.5 305.5,27.9 307.5,28.9 299.4,30.4 295.8,31.5 294.9,32.2 289.4,33.0 289.4,32.3 286.7,31.4 293.9,28.6 293.5,27.7 299.4,27.5ZM324.4,25.6 327.8,25.4 327.3,26.1 325.5,26.7 319.7,26.9 314.7,27.5 312.2,27.6 312.6,27.1 316.8,26.5 307.2,26.4 311.2,25.1 313.2,24.8 317.2,25.2 319.1,26.0 321.8,26.1 321.1,24.8 323.1,24.4 324.6,24.5 324.4,25.6ZM321.8,29.5 322.9,30.1 321.4,32.8 325.6,34.5 324.6,35.2 321.6,35.4 322.0,36.1 320.7,36.7 315.3,36.0 301.2,37.1 301.2,36.3 297.6,36.0 297.2,34.6 306.5,33.9 297.5,33.6 297.3,33.0 302.1,32.3 297.1,31.9 302.0,30.1 307.7,29.2 309.1,29.5 307.3,30.2 311.6,29.7 313.0,30.5 315.9,29.7 316.8,30.2 316.3,31.8 317.9,31.1 318.7,29.5 321.8,29.5ZM331.3,30.1 330.6,29.1 333.4,28.4 338.2,28.5 338.1,28.9 335.8,29.7 337.6,30.3 335.8,31.7 332.3,32.4 330.8,32.2 327.5,30.4 328.1,29.9 331.3,30.1ZM321.8,28.9 324.9,28.7 325.8,29.0 323.1,30.0 321.8,28.9ZM340.9,24.5 341.5,25.1 340.8,25.7 338.9,26.7 336.0,26.9 334.5,26.7 335.5,25.9 332.7,26.0 333.8,25.0 340.9,24.5ZM349.8,20.3 352.9,20.0 352.5,19.8 356.1,19.7 357.6,20.2 362.4,20.5 362.9,21.2 364.5,21.5 358.2,22.6 352.1,22.6 350.9,22.1 351.4,21.7 353.0,21.5 350.1,21.5 348.2,20.7 349.8,20.3ZM358.0,19.2 365.5,18.9 368.1,18.6 371.4,18.9 373.0,18.5 378.0,18.3 388.0,18.2 398.7,18.3 404.6,18.6 404.3,18.8 394.8,19.5 398.2,19.5 391.4,20.3 388.0,21.0 378.5,21.5 380.6,21.7 379.3,21.8 380.1,22.4 371.8,23.9 371.7,24.2 374.5,24.1 374.3,24.4 369.2,25.2 365.3,24.8 355.1,24.8 355.6,24.2 358.8,23.9 358.9,23.1 363.8,23.5 362.3,22.8 360.0,22.5 361.7,22.1 364.8,21.9 365.6,21.5 363.8,21.1 363.7,20.6 369.1,20.8 371.9,20.4 362.9,20.4 360.5,20.1 358.0,19.5 358.0,19.2ZM366.5,39.1 362.8,39.8 363.1,38.9 364.7,37.8 366.5,37.6 367.5,38.1 366.5,39.1ZM330.6,34.3 333.2,36.1 331.5,36.7 329.7,36.2 328.0,36.4 326.5,35.6 330.6,34.3ZM364.4,79.9 367.7,80.3 369.3,82.0 365.8,81.2 364.4,79.9ZM362.4,87.6 362.7,89.0 366.1,89.3 363.8,90.6 361.5,89.4 361.3,88.5 362.4,87.6Z"],["USA","United States of America","North America","M240.0,82.2 298.6,82.2 299.2,81.2 299.9,81.2 299.8,83.1 304.7,84.6 309.6,84.9 311.9,84.1 317.4,88.0 317.3,89.3 318.4,89.1 319.2,90.5 318.7,91.0 320.3,92.3 319.0,97.4 314.9,101.7 315.4,102.9 325.2,99.4 325.4,97.7 326.6,97.2 330.8,97.2 336.6,93.3 344.0,93.3 346.3,92.0 349.2,88.6 351.6,86.5 354.3,87.5 352.8,91.3 353.7,93.9 345.6,97.1 343.2,99.4 342.6,101.0 342.8,102.5 343.7,102.6 343.8,101.5 344.2,102.2 343.8,103.0 334.7,105.1 338.1,104.5 338.6,105.1 333.9,105.6 332.9,106.4 333.6,106.5 332.3,108.7 329.9,111.0 329.0,109.3 329.0,112.6 325.8,116.2 327.0,114.0 326.2,112.8 326.8,110.3 325.9,111.6 325.7,113.5 324.4,113.1 325.6,114.0 324.8,116.9 325.4,117.1 324.6,121.2 322.4,123.5 319.7,124.4 314.9,127.6 307.6,134.0 306.4,138.5 306.8,148.6 304.7,154.0 302.8,154.0 302.0,151.8 300.9,145.3 301.9,143.2 300.6,138.8 299.8,138.3 297.0,139.7 294.6,137.3 286.8,138.1 286.9,140.8 286.3,141.2 282.8,141.3 281.5,139.6 279.3,140.0 277.8,139.3 274.0,140.2 266.5,145.5 264.8,149.2 264.6,151.8 263.6,151.9 260.5,150.2 260.5,146.4 258.9,140.5 257.7,139.3 255.7,139.3 253.3,141.9 251.7,140.9 250.8,139.9 250.6,136.5 248.4,133.0 244.4,133.0 243.8,134.3 237.3,134.3 229.8,130.6 230.3,130.0 224.4,130.6 224.7,129.0 223.3,125.9 219.2,124.1 219.7,122.4 219.1,119.4 219.8,114.4 219.0,110.9 220.1,108.5 219.9,106.9 223.3,101.9 224.0,99.7 230.7,91.8 233.0,88.1 234.3,84.5 235.0,83.9 237.4,84.9 236.6,87.4 237.7,86.7 240.0,82.2ZM115.0,170.2 116.7,172.7 113.9,174.7 113.8,172.1 115.0,170.2ZM115.2,168.6 114.0,169.2 113.7,168.0 114.0,167.7 115.2,168.6ZM112.7,167.1 113.6,167.6 112.4,167.5 112.7,167.1ZM111.4,165.4 111.8,166.7 111.6,166.9 110.6,166.7 110.6,165.9 111.4,165.4ZM108.7,163.8 108.1,164.9 107.5,164.3 108.2,163.7 108.7,163.8ZM179.5,54.2 183.2,54.0 182.1,54.9 180.5,55.3 179.5,54.2ZM200.2,59.4 201.3,60.3 195.1,62.4 194.9,61.7 195.9,60.6 200.2,59.4ZM255.7,35.0 230.4,54.0 233.3,54.7 233.5,57.2 239.6,55.2 240.2,58.4 238.8,62.8 240.7,64.4 239.2,65.9 237.0,67.1 235.7,65.4 237.3,63.3 236.8,61.3 238.1,59.1 233.3,58.8 230.5,55.8 226.8,54.5 223.9,54.7 220.3,52.7 217.6,53.2 216.0,54.7 206.6,56.6 208.0,55.3 211.7,53.1 214.6,52.4 214.8,51.8 202.7,56.2 202.7,57.3 198.8,59.0 192.6,60.7 190.8,61.8 186.2,63.0 184.2,64.2 171.1,67.4 166.9,67.7 177.2,64.4 180.0,64.1 186.7,61.7 190.2,60.4 192.8,58.6 195.6,57.2 192.4,57.9 192.3,57.5 190.2,58.3 190.4,57.2 188.8,58.0 189.6,56.8 185.3,57.8 188.4,55.5 188.3,54.7 185.2,55.2 184.5,53.6 186.3,52.3 186.2,51.3 188.7,50.1 194.3,47.8 196.8,48.0 199.8,46.9 200.9,47.1 203.3,46.5 204.3,45.5 203.9,45.1 206.4,44.4 201.4,45.3 200.6,44.8 197.7,45.1 195.8,44.6 195.9,42.6 205.3,40.8 206.8,40.8 205.0,41.8 208.9,41.7 208.3,38.0 206.8,37.4 209.4,36.5 212.6,36.4 216.2,35.6 218.1,34.8 221.3,33.9 227.8,33.0 229.2,33.1 233.3,32.2 235.3,32.6 235.3,33.3 239.3,33.1 238.6,33.5 240.8,33.8 249.6,34.5 252.3,34.3 255.7,35.0ZM183.1,46.4 185.1,46.6 187.1,47.5 184.5,48.1 183.7,47.3 181.9,47.4 181.7,47.2 183.1,46.4Z"],["KAZ","Kazakhstan","Asia","M684.6,81.7 684.0,83.5 682.3,83.7 683.7,86.5 683.1,87.7 678.4,86.8 679.2,91.8 674.6,93.5 678.7,98.5 677.5,99.3 678.4,100.9 675.3,99.4 667.5,99.4 663.9,98.2 662.8,98.8 663.2,100.5 659.1,99.5 657.8,99.9 657.8,101.2 654.5,103.7 654.2,105.8 653.4,105.9 652.3,104.5 649.4,104.4 648.2,102.0 647.1,101.9 646.3,99.0 642.9,96.9 636.7,97.6 633.8,95.0 627.1,91.7 622.0,93.3 625.2,104.0 624.1,104.1 621.9,101.8 620.2,101.0 617.1,102.6 617.0,100.6 616.3,99.6 613.5,98.6 610.1,94.4 612.3,94.7 611.8,92.6 615.5,92.6 614.2,88.1 610.0,87.6 606.0,89.4 604.8,88.9 604.6,87.5 602.7,85.7 601.2,85.7 598.8,83.9 599.5,81.8 598.7,81.3 599.5,78.3 602.1,79.9 601.8,77.9 605.1,75.1 608.3,75.0 616.4,77.9 618.2,76.8 621.5,76.7 624.7,78.1 625.0,77.3 628.0,77.4 628.0,76.2 623.9,74.4 625.4,73.1 624.7,72.4 626.4,71.7 624.1,70.0 624.7,69.1 631.9,68.2 638.4,65.7 642.3,66.2 644.3,68.8 646.1,68.2 649.2,69.0 649.7,70.4 651.6,70.3 655.4,67.9 655.1,68.7 658.7,70.7 666.9,77.2 667.3,75.9 670.9,77.4 673.6,76.7 680.1,80.4 682.6,80.0 684.6,81.7Z"],["UZB","Uzbekistan","Asia","M625.2,104.0 622.0,93.3 627.1,91.7 633.8,95.0 636.7,97.6 642.9,96.9 646.3,99.0 647.1,101.9 648.2,102.0 649.4,104.4 652.3,104.5 653.4,105.9 654.2,105.8 654.5,103.7 657.8,101.2 658.6,101.4 657.4,103.3 659.4,104.4 660.7,103.7 663.9,105.3 661.8,107.4 659.1,107.2 658.5,105.0 655.7,105.7 655.1,109.2 653.2,109.1 653.0,110.4 654.9,111.1 656.1,113.3 655.7,116.4 652.5,115.7 652.0,113.9 645.8,111.1 640.7,107.6 638.7,104.6 635.4,104.2 634.3,103.6 633.4,101.3 629.9,99.7 627.0,102.4 627.8,103.9 625.2,104.0Z"],["PNG","Papua New Guinea","Oceania","M858.8,247.9 867.7,252.2 870.6,255.7 870.8,257.7 874.9,259.8 875.3,261.6 872.9,262.0 873.2,264.3 875.2,266.5 876.4,270.1 877.8,270.0 877.5,271.5 879.4,272.1 878.5,272.7 881.0,274.2 880.5,275.1 873.8,273.6 871.0,269.6 870.1,266.6 866.9,265.1 863.0,267.2 863.0,269.7 860.8,270.9 856.9,270.2 858.8,247.9ZM888.2,251.5 889.3,254.4 888.4,255.3 887.6,252.0 883.4,248.4 884.1,247.5 888.2,251.5ZM886.1,257.7 880.0,260.6 876.7,258.7 877.0,257.6 880.6,257.8 881.5,256.1 881.6,257.9 883.1,257.7 885.4,255.3 885.3,253.2 886.8,253.2 887.1,255.6 886.1,257.7ZM892.6,256.6 896.0,261.4 895.5,262.3 894.8,262.7 893.8,261.4 892.6,256.6Z"],["IDN","Indonesia","Asia","M858.8,247.9 856.9,270.2 855.0,267.4 852.5,266.7 851.8,267.7 848.5,267.8 850.0,265.0 851.7,264.0 850.4,257.4 845.7,254.5 843.6,254.3 840.0,251.1 839.1,252.8 838.1,253.1 837.7,250.3 835.8,248.6 840.4,247.5 840.3,246.6 836.5,246.5 835.6,244.5 833.3,243.9 832.3,242.2 837.0,240.2 841.1,241.6 842.0,248.5 844.6,250.5 846.8,246.9 849.8,244.8 852.1,244.8 858.8,247.9ZM816.3,269.4 816.4,271.1 814.4,273.6 811.9,274.0 813.7,270.7 816.3,269.4ZM840.5,262.6 840.5,260.0 841.7,257.6 842.0,260.3 840.5,262.6ZM799.7,224.8 798.4,227.9 800.4,231.1 800.0,232.7 802.9,235.9 799.9,236.3 799.1,238.6 799.2,241.7 796.7,244.1 795.4,252.7 795.0,251.5 792.1,253.0 791.2,250.9 788.1,249.7 785.1,250.9 784.2,249.2 780.4,249.0 780.2,244.4 778.9,243.5 777.7,240.5 777.4,237.5 777.6,234.4 779.1,232.1 779.6,234.4 781.3,236.3 784.6,235.9 787.3,233.8 789.7,234.8 791.8,234.1 794.6,224.2 799.7,224.8ZM826.0,248.7 831.9,249.6 832.7,252.2 830.7,250.8 825.3,250.6 826.0,248.7ZM822.7,252.0 820.9,251.3 820.5,249.9 823.1,249.7 823.7,250.8 822.7,252.0ZM825.6,231.5 825.8,233.4 827.3,233.7 827.6,235.1 827.5,238.1 826.2,237.7 825.8,239.8 826.8,241.6 826.1,242.0 824.3,235.5 825.6,231.5ZM812.9,236.0 815.9,235.8 818.3,233.3 818.8,234.1 816.8,237.5 814.9,238.2 812.4,237.5 806.0,238.1 805.6,240.7 807.8,243.8 809.2,242.2 814.0,241.1 813.8,242.7 812.7,242.2 811.5,244.2 809.3,245.5 811.5,249.9 811.0,251.1 813.1,255.0 812.9,257.3 811.5,258.3 810.6,257.1 812.0,254.3 809.4,255.6 808.8,254.6 809.2,253.3 807.5,251.3 807.8,248.0 806.1,249.0 805.9,257.9 804.3,258.4 803.3,257.4 804.2,254.2 804.0,250.9 802.9,250.9 802.2,248.6 805.1,238.4 807.7,234.5 812.9,236.0ZM805.0,274.0 800.9,271.7 803.3,271.0 805.3,273.1 805.0,274.0ZM807.3,268.2 809.0,267.9 811.4,266.7 810.8,268.6 806.9,269.5 803.6,269.1 803.7,267.9 805.8,267.2 807.3,268.2ZM799.5,267.6 801.1,267.3 801.6,268.8 795.4,269.9 796.5,267.9 797.9,267.9 798.7,266.7 799.5,267.6ZM775.4,261.0 775.6,262.2 780.5,262.5 781.1,261.1 785.7,262.8 786.4,265.0 790.2,265.6 793.1,267.6 790.0,268.9 787.4,267.5 774.5,265.6 770.0,264.1 769.6,262.7 767.3,262.4 769.3,259.2 772.4,259.4 775.4,261.0ZM765.7,242.7 766.9,247.0 768.8,247.3 770.0,249.5 768.7,259.0 765.9,259.1 760.8,253.4 754.9,241.2 752.7,238.3 751.0,232.7 742.4,221.9 742.1,220.2 747.7,221.0 756.1,231.8 758.7,231.8 760.9,234.2 762.4,237.0 764.4,238.6 763.3,241.4 765.7,242.7Z"],["ARG","Argentina","South America","M359.0,405.3 362.3,408.4 365.7,409.9 368.8,410.5 368.5,411.8 366.6,411.9 365.2,411.0 361.8,411.0 359.0,405.3ZM362.9,340.0 363.7,353.2 367.3,355.9 367.5,358.0 369.2,359.3 369.5,360.8 368.2,364.7 365.3,366.3 358.3,366.6 360.4,372.1 359.3,373.1 357.2,373.6 354.7,372.5 354.1,373.3 355.3,376.2 357.1,377.0 358.0,376.1 359.2,377.6 356.3,380.3 357.0,384.7 354.9,384.7 353.8,386.2 353.9,388.3 356.9,390.3 359.1,390.9 359.4,393.3 357.5,394.9 357.4,398.0 355.7,400.3 357.6,403.0 359.7,404.6 351.5,403.7 349.9,402.1 349.0,400.2 347.7,400.3 346.5,399.4 345.0,396.5 346.1,395.4 346.0,393.6 345.1,392.2 344.5,386.2 343.6,384.5 344.4,384.0 343.7,382.9 342.5,382.4 342.7,381.2 341.3,380.1 339.6,376.7 340.2,376.1 338.6,372.6 337.8,366.9 338.8,365.8 336.3,360.1 337.4,358.1 336.6,355.5 337.1,352.5 336.3,349.6 333.1,343.7 333.8,340.4 332.8,337.3 333.0,334.4 335.2,329.4 334.2,328.2 333.4,321.7 335.7,320.1 335.5,315.9 337.1,312.9 340.4,313.7 342.3,316.1 342.8,313.4 345.6,313.6 351.5,319.6 359.6,323.8 360.2,325.2 358.7,330.1 364.0,331.5 365.9,331.0 367.6,328.5 367.6,325.7 368.7,325.0 370.2,326.9 370.5,329.5 367.4,332.6 362.9,340.0Z"],["CHL","Chile","South America","M359.0,405.3 361.8,411.0 365.2,411.0 363.7,412.8 357.2,411.4 351.2,408.7 346.9,405.8 355.8,409.0 356.0,406.1 357.4,405.0 359.0,405.3ZM326.8,298.8 329.0,303.4 330.5,304.8 330.2,308.1 333.8,316.3 335.5,315.9 336.0,316.7 335.7,320.1 333.4,321.7 334.2,328.2 335.2,329.4 333.0,334.4 332.8,337.3 333.8,340.4 333.1,343.7 336.3,349.6 337.1,352.5 336.6,355.5 337.4,358.1 336.3,360.1 338.8,365.8 337.8,366.9 338.6,372.6 340.2,376.1 339.6,376.7 341.3,380.1 342.7,381.2 342.5,382.4 343.7,382.9 344.4,384.0 343.6,384.5 344.5,386.2 345.1,392.2 346.0,393.6 346.1,395.4 345.0,396.5 346.5,399.4 347.7,400.3 349.0,400.2 349.9,402.1 351.5,403.7 358.7,404.4 356.9,404.4 354.8,406.0 355.7,408.4 354.8,408.4 345.6,404.3 344.1,402.7 343.9,401.1 342.0,399.4 339.5,394.8 339.2,392.2 340.6,390.0 336.9,389.2 337.9,386.8 336.7,382.1 339.6,383.1 338.4,377.1 336.7,376.3 337.3,379.9 335.8,379.5 333.7,369.9 334.0,367.9 331.1,361.6 332.0,361.5 331.8,347.0 330.1,342.3 330.1,339.7 328.9,335.7 329.4,331.8 327.5,311.4 325.2,301.3 326.8,298.8Z"],["COD","Dem. Rep. Congo","Africa","M573.9,248.7 575.2,261.3 576.6,263.2 577.9,267.5 572.8,268.1 572.0,270.3 572.5,271.8 571.5,279.3 573.9,281.2 574.6,280.6 574.6,284.2 572.7,284.2 570.9,280.9 569.0,280.4 568.5,278.6 566.9,279.7 564.9,279.2 564.1,277.7 561.3,277.5 561.2,276.4 555.9,276.9 556.1,272.8 555.3,271.5 555.1,263.9 552.0,264.0 552.3,262.7 551.0,262.7 549.3,263.5 548.2,266.3 544.3,266.6 541.5,259.1 531.3,259.9 530.9,258.8 532.1,256.1 533.7,255.7 534.6,254.4 536.0,254.4 537.1,256.0 540.7,251.1 540.6,248.3 541.8,244.9 544.9,240.4 547.1,224.6 549.5,221.7 553.2,224.1 557.0,225.1 558.1,222.8 559.2,223.2 562.0,221.4 563.9,222.1 565.2,220.9 569.6,221.0 571.1,223.8 572.3,224.3 575.5,223.2 578.4,226.9 578.3,230.9 579.3,231.4 576.1,236.9 573.9,248.7Z"],["SOM","Somalia","Africa","M605.8,244.7 604.4,241.9 604.3,229.4 607.1,224.4 608.7,224.4 611.0,222.0 614.3,221.8 623.8,206.6 623.4,200.0 628.8,197.9 628.9,202.6 627.9,207.5 623.5,220.7 618.5,229.2 609.8,238.0 605.8,244.7Z"],["KEN","Kenya","Africa","M599.6,255.0 596.1,251.6 595.9,249.6 586.3,242.2 586.3,238.6 589.2,232.4 586.5,224.4 589.7,220.1 591.0,220.7 591.0,222.6 591.9,223.7 593.7,223.7 597.0,226.6 600.6,227.2 603.7,224.4 604.7,225.5 606.4,225.5 604.3,229.4 604.4,241.9 605.8,244.7 602.5,247.8 600.7,253.9 599.6,255.0Z"],["SDN","Sudan","Africa","M562.2,210.8 560.3,209.3 559.4,208.3 559.5,204.4 558.0,202.3 556.1,195.8 555.2,196.0 556.0,193.3 555.7,191.9 556.5,190.9 555.9,190.1 557.6,185.5 559.7,185.8 559.0,171.1 561.8,171.1 561.4,164.5 590.6,164.5 593.0,175.7 595.5,177.8 594.4,179.7 591.9,181.2 591.1,192.7 587.7,201.7 586.5,202.6 586.0,209.2 585.2,203.6 583.8,202.3 583.6,197.4 582.5,197.1 582.3,197.9 580.8,198.0 581.8,201.1 579.3,205.4 578.0,205.7 575.8,203.8 573.3,206.8 568.6,206.0 567.7,206.6 565.1,203.4 563.3,203.8 562.1,208.4 560.5,209.5 562.2,210.8Z"],["TCD","Chad","Africa","M559.0,172.5 559.7,185.8 557.6,185.5 555.9,190.1 556.5,190.9 555.7,191.9 556.0,193.3 555.2,196.0 556.1,195.8 557.7,200.9 554.9,202.8 553.1,206.5 550.8,208.1 547.6,208.2 547.9,209.4 545.5,211.9 538.7,213.5 539.1,212.6 537.9,208.9 535.3,206.3 535.8,204.7 539.1,204.8 537.7,201.7 536.7,193.5 535.1,193.4 535.0,191.2 534.0,190.0 534.9,185.5 538.0,182.4 539.3,169.8 537.2,166.8 536.4,161.6 538.8,159.8 559.0,172.5Z"],["HTI","Haiti","North America","M322.6,172.0 322.1,175.1 321.4,175.7 321.7,177.6 317.5,177.0 316.2,177.7 315.1,176.6 315.4,175.5 319.5,176.3 320.5,175.5 319.6,174.1 319.8,172.8 318.3,172.3 319.0,171.4 322.6,172.0Z"],["DOM","Dominican Rep.","North America","M322.3,179.1 321.4,175.7 322.1,175.1 323.0,171.5 326.9,172.3 327.2,173.4 328.5,173.4 328.3,174.4 330.4,175.7 329.3,177.1 326.3,176.3 324.8,177.1 324.5,176.3 322.3,179.1Z"],["RUS","Russia","Europe","M805.2,32.7 806.1,32.0 808.3,33.1 806.5,33.2 805.2,32.7ZM606.0,89.4 605.5,91.0 603.5,91.5 602.1,94.4 604.8,97.1 605.1,99.1 608.4,102.5 607.1,104.4 601.9,101.7 600.9,100.5 597.5,100.3 593.7,98.4 588.1,97.8 579.9,92.6 581.4,92.2 582.7,89.8 581.2,88.7 584.1,87.6 583.9,87.0 582.1,87.4 581.9,86.2 584.9,85.2 585.0,84.3 584.1,82.8 584.4,80.6 579.9,79.8 578.3,78.5 576.8,78.9 573.9,78.0 572.8,76.3 571.1,76.2 571.2,74.9 569.5,73.4 565.6,74.0 564.1,71.5 566.7,70.8 564.5,69.7 562.0,67.1 561.8,65.3 558.7,65.0 556.1,63.7 554.7,61.1 553.6,60.6 554.3,59.8 553.3,57.6 554.3,56.3 553.9,55.9 555.8,54.6 553.6,53.6 558.3,49.5 558.7,48.4 555.6,46.9 555.9,45.6 553.9,44.0 554.6,42.3 551.9,40.1 553.1,38.7 550.0,37.4 549.9,36.2 555.6,34.7 558.8,35.7 563.7,36.2 571.2,38.2 572.9,39.1 573.5,40.4 571.9,41.4 569.2,41.9 560.7,40.5 559.4,40.7 562.8,42.1 564.1,45.1 568.3,46.3 568.1,45.3 566.7,44.4 567.6,43.6 572.5,44.9 573.9,44.4 572.1,42.9 575.5,41.0 579.2,41.8 579.6,40.5 577.7,39.3 578.0,38.2 576.2,37.1 581.4,37.6 582.9,38.7 580.8,38.9 581.3,40.0 583.0,40.6 585.5,40.2 585.4,39.0 593.9,36.5 595.3,36.6 594.2,37.7 596.5,37.9 597.4,37.3 600.7,37.2 602.8,36.5 605.5,37.6 606.7,36.4 604.2,35.4 604.8,34.8 610.2,35.3 620.8,37.9 621.3,37.0 618.5,35.6 616.3,35.5 616.3,34.6 614.0,32.8 616.0,31.3 616.1,29.9 617.1,29.6 621.8,30.0 622.9,30.8 622.3,32.2 623.8,32.7 625.2,33.9 626.7,36.2 629.4,37.4 629.6,38.6 628.1,41.3 630.3,41.6 630.5,40.9 632.1,40.4 631.9,39.4 632.8,38.6 631.0,37.5 630.9,36.3 628.8,36.2 627.7,35.2 627.7,33.4 624.4,32.1 626.5,31.0 625.2,29.9 626.0,29.9 627.6,30.7 628.3,32.3 630.3,32.6 628.6,31.4 630.9,30.8 634.3,30.7 638.2,31.6 635.6,30.3 633.9,28.7 644.0,28.2 641.9,27.5 642.9,26.6 651.4,25.7 651.5,25.3 655.6,25.2 657.3,25.5 660.2,24.8 663.2,24.8 663.0,24.3 663.9,23.8 667.1,23.3 670.3,23.7 668.5,24.0 672.4,24.2 673.6,24.8 674.7,24.5 679.4,24.5 685.8,25.6 686.3,26.3 681.0,27.9 686.3,28.5 687.4,28.2 689.5,29.1 692.0,28.5 697.7,28.8 699.1,29.5 706.4,29.7 704.9,28.5 711.4,28.8 715.2,29.6 717.4,30.6 717.4,31.2 721.3,32.5 724.9,33.2 724.1,31.5 727.9,32.2 730.2,31.8 734.2,32.3 734.8,31.8 737.9,32.0 734.4,30.5 735.6,29.9 752.4,30.9 755.4,31.8 761.9,33.1 772.2,33.0 774.8,33.7 776.7,35.0 779.7,35.5 791.2,35.2 797.1,36.8 798.2,36.3 794.8,35.1 794.2,34.4 804.0,34.7 814.4,36.3 828.0,44.0 827.2,44.9 824.6,44.7 833.8,48.1 835.4,49.0 835.8,49.6 831.6,49.1 827.6,51.0 826.3,53.9 827.1,55.0 822.1,53.4 819.6,55.2 817.6,54.3 817.1,55.3 814.1,55.0 815.5,56.5 816.1,58.8 817.4,59.7 820.4,60.3 824.5,63.8 822.8,63.9 824.4,65.9 826.5,67.0 824.5,68.3 827.1,71.2 824.7,71.8 827.0,74.4 826.5,76.9 811.6,65.7 808.5,62.3 808.5,60.9 807.2,59.7 809.6,59.2 809.4,53.9 810.3,52.1 807.4,49.0 805.4,49.2 806.9,51.0 805.4,53.5 800.1,50.7 796.3,51.5 796.5,55.3 799.9,56.7 793.6,57.5 791.7,55.8 788.3,55.5 787.3,56.6 780.9,56.2 775.3,56.9 772.5,67.3 776.0,67.6 778.5,69.2 781.0,69.8 781.1,68.5 783.5,68.7 789.2,71.5 791.4,73.7 792.3,76.3 797.8,83.7 797.9,87.7 798.7,89.6 797.6,97.9 795.8,99.6 794.5,99.6 792.1,98.2 790.6,100.3 790.9,101.3 789.2,99.3 790.3,99.2 788.3,95.8 786.0,93.4 787.1,92.4 790.1,92.9 787.0,83.7 783.2,85.5 779.9,85.5 777.0,83.0 773.0,81.0 768.6,80.2 758.4,72.2 752.0,70.5 747.2,71.0 746.6,72.3 748.2,72.9 749.4,74.4 749.3,78.0 750.2,79.2 748.5,80.9 745.2,79.8 742.9,80.1 739.7,78.9 738.0,80.8 734.0,81.9 729.1,81.5 724.0,78.8 721.6,78.5 717.6,79.3 713.8,78.2 712.1,76.2 704.1,74.1 703.7,76.9 705.6,78.4 704.7,80.3 699.1,79.5 696.9,78.3 692.4,77.4 687.3,81.0 684.6,81.7 682.6,80.0 680.1,80.4 673.6,76.7 670.9,77.4 667.3,75.9 666.9,77.2 658.7,70.7 655.1,68.7 655.4,67.9 651.6,70.3 649.7,70.4 649.2,69.0 646.1,68.2 644.3,68.8 642.3,66.2 638.4,65.7 631.9,68.2 624.7,69.1 624.1,70.0 626.4,71.7 624.7,72.4 625.4,73.1 623.9,74.4 628.0,76.2 628.0,77.4 625.0,77.3 624.7,78.1 621.5,76.7 618.2,76.8 616.4,77.9 608.3,75.0 605.1,75.1 601.8,77.9 602.1,79.9 599.5,78.3 598.7,81.3 599.5,81.8 598.8,83.9 601.2,85.7 602.7,85.7 604.6,87.5 604.8,88.9 606.0,89.4ZM646.2,19.9 649.4,19.7 657.7,21.1 658.4,22.0 655.1,22.1 647.3,21.4 645.2,20.7 642.9,20.5 646.2,19.9ZM662.5,21.6 667.2,22.2 667.3,22.6 658.9,23.0 660.0,21.6 662.5,21.6ZM723.7,25.5 729.8,25.3 736.9,26.0 737.3,27.0 729.0,27.3 724.3,26.4 723.7,25.5ZM739.1,26.1 747.2,26.6 746.3,27.2 739.4,26.5 739.1,26.1ZM733.3,29.1 734.0,28.5 735.8,28.4 739.1,28.9 739.9,29.3 733.3,29.1ZM570.1,20.3 575.5,20.1 575.9,20.4 578.1,20.0 580.5,20.2 574.8,20.8 572.9,20.6 573.6,20.3 570.1,20.3ZM546.0,68.3 542.3,68.4 539.8,68.1 540.1,67.0 542.7,66.2 545.8,67.0 546.0,68.3ZM588.9,28.5 592.1,27.3 591.2,26.6 599.2,25.1 609.9,24.2 611.4,24.7 610.6,25.1 600.8,26.4 596.6,27.7 593.4,30.6 594.6,31.9 598.6,33.3 592.0,33.2 591.1,32.5 587.8,32.0 587.0,31.2 588.6,30.8 588.0,30.0 590.6,28.7 588.9,28.5ZM788.6,68.2 794.0,72.4 796.4,74.9 806.3,82.3 802.4,81.4 804.5,85.3 809.0,88.2 810.5,90.1 807.5,88.4 807.9,90.6 800.7,82.6 796.3,77.0 792.6,74.4 789.4,70.9 790.1,69.7 788.1,68.6 788.6,68.2ZM188.7,39.6 186.4,40.8 186.8,41.3 188.8,39.9 193.2,40.2 193.6,42.0 190.4,42.8 187.1,43.0 183.8,45.0 182.4,45.5 179.1,44.1 180.2,43.2 176.4,43.1 176.6,42.4 178.3,41.7 175.3,42.2 174.5,43.1 172.0,44.0 185.6,36.3 188.7,39.6ZM197.3,32.4 191.7,33.1 193.9,32.0 197.3,32.4ZM572.4,90.6 572.9,89.9 575.3,90.6 577.3,92.2 579.4,92.0 579.2,93.0 574.3,95.1 572.9,94.5 573.2,93.2 570.6,92.4 572.8,90.9 572.4,90.6Z"],["BHS","Bahamas","North America","M309.3,148.9 312.1,148.7 312.0,149.5 309.2,150.0 309.3,148.9ZM312.4,148.0 313.9,149.5 313.0,151.8 313.1,149.7 312.4,148.0ZM310.1,154.0 310.8,154.1 310.6,158.7 310.0,158.9 309.1,156.0 310.1,154.0Z"],["FLK","Falkland Is.","South America","M373.4,403.3 375.3,401.7 377.3,402.3 378.2,401.3 380.3,402.5 380.0,403.4 377.5,404.2 376.2,403.3 375.0,404.4 373.4,403.3Z"],["NOR","Norway","Europe","M523.9,21.2 524.4,20.8 526.7,20.8 534.1,21.9 530.2,22.3 529.5,23.2 528.2,23.4 527.6,24.4 525.7,24.4 522.1,23.7 523.5,23.3 521.0,22.9 517.8,22.0 516.5,21.2 520.7,20.8 521.6,21.2 523.9,21.2ZM554.0,35.3 549.9,36.2 550.3,34.9 547.8,34.2 545.3,34.8 544.8,36.1 543.4,36.9 539.1,36.6 536.9,35.6 534.9,36.2 534.9,37.4 531.6,37.1 531.3,38.1 529.6,38.1 524.8,44.4 525.5,45.1 525.0,45.9 523.1,45.8 522.2,47.8 522.6,50.7 523.9,51.8 523.6,54.4 521.4,57.3 520.0,55.9 516.3,58.6 513.8,59.2 511.0,58.0 509.4,50.3 511.0,48.9 515.8,47.1 519.3,45.0 526.1,38.5 533.2,34.8 536.8,34.1 539.7,34.2 541.9,32.8 548.1,32.5 553.8,33.7 551.7,34.2 554.0,35.3ZM543.0,20.8 540.9,21.3 536.3,21.4 531.6,21.3 531.3,21.0 529.0,21.0 527.2,20.6 532.0,20.3 534.3,20.5 535.8,20.2 543.0,20.8ZM539.5,23.1 536.1,23.6 533.2,23.3 534.2,23.0 533.2,22.7 536.4,22.4 537.1,22.9 539.5,23.1Z"],["GRL","Greenland","North America","M427.8,18.6 433.2,18.2 438.6,18.2 440.7,18.0 458.4,18.0 467.9,18.6 464.9,18.8 450.6,18.9 461.5,19.3 464.5,19.0 465.7,19.3 463.9,19.8 475.6,19.2 480.2,19.3 481.0,19.7 473.6,20.5 468.5,20.7 472.2,20.7 468.7,22.1 468.5,23.4 470.2,24.2 465.0,24.6 467.8,25.3 467.9,26.4 466.1,26.5 468.0,27.7 464.3,27.8 466.1,28.4 465.4,28.9 460.7,29.2 462.5,30.2 462.3,30.9 459.2,30.3 458.2,30.7 462.3,32.1 462.7,33.4 459.5,33.7 456.5,32.1 456.8,33.2 454.6,34.1 461.4,34.3 451.3,37.2 444.0,37.9 441.9,38.6 438.8,40.6 434.5,42.0 427.8,43.0 425.8,44.3 425.2,45.7 423.8,47.1 420.1,48.8 420.2,50.5 416.9,54.5 414.1,54.6 412.0,52.8 408.2,52.8 406.9,51.5 406.6,49.4 404.6,46.8 404.3,45.4 404.9,43.6 403.4,41.7 404.8,40.3 403.9,39.6 406.9,37.4 409.9,36.8 412.0,34.6 406.9,35.8 405.1,35.2 405.7,34.0 406.9,33.1 411.7,33.5 408.2,31.9 406.4,32.2 405.2,31.8 408.0,30.3 405.6,27.1 403.9,26.6 404.3,26.0 400.5,25.3 388.7,25.3 385.0,24.1 392.8,23.7 383.0,22.9 383.6,22.5 396.3,21.5 397.2,21.1 393.2,20.7 394.9,20.4 403.2,19.7 402.8,19.3 411.5,19.0 416.2,18.9 417.8,19.2 422.1,18.8 430.9,19.4 427.4,18.9 427.8,18.6Z"],["ATF","Fr. S. Antarctic Lands","Seven seas (open ocean)","M646.4,394.7 649.2,395.9 649.1,396.4 647.9,397.6 644.6,397.8 646.4,394.7Z"],["TLS","Timor-Leste","Asia","M816.3,269.4 819.0,267.8 822.5,267.7 816.4,271.1 816.3,269.4Z"],["ZAF","South Africa","Africa","M539.2,334.8 540.4,333.2 541.6,335.5 544.2,336.3 547.7,334.4 548.4,322.5 550.3,326.1 550.4,329.2 552.2,328.9 556.6,324.1 558.7,325.4 562.3,324.8 563.1,322.3 564.5,322.0 566.3,318.6 572.3,313.7 576.6,314.3 577.8,321.2 577.2,326.0 575.3,325.6 574.1,328.9 575.4,330.7 576.8,330.3 577.4,328.9 579.3,328.9 577.1,335.4 566.3,348.1 560.6,350.9 560.2,351.7 552.8,351.5 546.7,354.4 545.6,354.4 542.9,352.3 542.2,347.6 543.0,347.0 543.1,344.6 539.2,334.8ZM570.1,337.0 568.4,335.0 567.2,335.7 564.3,339.0 565.9,341.4 566.8,341.1 568.7,339.6 570.1,337.0Z"],["LSO","Lesotho","Africa","M568.4,335.0 570.1,337.0 568.7,339.6 566.8,341.1 565.9,341.4 564.3,339.0 567.2,335.7 568.4,335.0Z"],["MEX","Mexico","North America","M224.4,130.6 230.3,130.0 229.8,130.6 237.3,134.3 243.8,134.3 244.4,133.0 248.4,133.0 250.6,136.5 250.8,139.9 251.7,140.9 253.3,141.9 255.7,139.3 257.7,139.3 258.9,140.5 260.5,146.4 260.5,150.2 264.6,151.8 261.8,157.0 259.9,163.0 260.2,169.0 262.1,175.0 264.6,175.9 265.3,177.3 273.3,174.8 275.1,173.5 277.5,167.8 282.1,166.2 285.8,166.0 285.9,168.3 283.2,172.3 283.5,172.8 281.8,176.9 280.3,176.1 279.0,178.1 273.6,178.4 273.3,180.2 272.2,180.3 274.2,183.1 274.0,184.2 270.8,184.2 269.2,187.0 268.8,189.4 265.4,184.7 263.5,183.8 258.5,185.6 248.8,180.5 246.6,178.0 242.9,176.8 239.2,171.3 239.0,169.7 239.9,169.3 240.9,166.4 240.2,161.9 236.6,154.1 235.0,152.8 235.8,150.0 233.9,147.7 234.1,145.4 232.9,145.1 231.5,141.9 232.0,134.9 229.0,132.9 228.1,134.2 227.1,138.1 230.4,149.3 230.3,156.9 231.4,157.0 232.4,160.0 230.8,161.8 229.3,157.9 227.0,155.5 228.0,151.4 224.0,147.7 223.3,145.8 224.5,145.8 226.4,143.1 224.4,140.0 224.4,130.6Z"],["URY","Uruguay","South America","M362.9,340.0 364.4,339.7 373.1,345.8 374.9,347.9 374.2,349.4 375.2,351.2 374.6,353.1 372.4,354.8 369.3,354.6 366.9,353.2 365.3,353.3 363.5,351.6 362.9,340.0Z"],["BRA","Brazil","South America","M375.2,351.2 374.2,349.4 374.9,347.9 373.1,345.8 364.4,339.7 362.9,340.0 367.4,332.6 370.5,329.5 370.2,326.9 368.7,325.0 367.6,325.7 367.5,320.1 364.8,319.9 363.1,314.6 361.3,313.7 360.4,314.4 357.7,313.7 357.2,309.3 356.3,307.4 357.0,306.7 356.5,304.8 357.1,300.7 356.3,298.7 354.8,297.7 354.6,294.5 349.8,294.3 348.4,290.4 349.1,290.4 348.1,286.0 345.0,285.0 341.0,282.1 338.1,281.5 335.1,278.5 334.8,272.4 331.5,272.9 327.7,276.6 322.0,276.6 321.7,271.4 319.8,273.4 317.6,273.3 316.5,271.5 314.8,271.3 315.2,269.9 312.4,264.7 313.0,262.7 314.4,261.7 314.1,259.8 314.8,257.0 320.0,253.5 322.3,253.7 323.3,242.8 321.7,239.6 321.8,237.1 323.7,236.9 323.8,235.6 322.3,235.2 322.3,233.1 327.3,233.2 328.1,232.0 329.3,235.1 329.8,234.7 331.2,236.5 333.1,236.3 338.7,231.4 338.6,230.7 336.5,230.4 336.3,225.9 335.2,225.1 339.5,226.0 345.0,223.4 346.0,222.1 345.7,221.1 347.6,221.8 347.2,223.3 348.6,225.4 347.4,229.5 348.2,232.8 349.7,234.4 351.0,234.6 354.1,232.3 357.5,232.7 357.6,230.4 365.3,231.7 368.7,224.7 369.5,224.5 371.4,232.4 372.8,233.0 372.9,235.4 370.9,238.2 371.7,239.2 376.2,239.8 376.3,243.2 378.2,241.0 385.7,244.3 387.0,246.3 386.6,248.2 389.5,247.1 394.5,248.9 398.3,248.8 405.4,255.5 409.5,256.6 410.5,257.7 411.9,264.1 411.1,269.7 402.8,283.5 402.2,286.0 402.8,292.3 402.3,299.7 401.7,301.0 401.6,305.5 399.5,309.8 399.4,313.2 397.5,314.7 397.2,316.6 390.8,317.9 384.1,322.9 382.5,326.1 383.2,330.3 382.9,335.1 375.2,351.2Z"],["BOL","Bolivia","South America","M324.5,276.4 327.7,276.6 331.5,272.9 334.8,272.4 335.1,278.5 338.1,281.5 341.0,282.1 345.0,285.0 348.1,286.0 349.1,290.4 348.4,290.4 349.8,294.3 354.6,294.5 354.8,297.7 356.3,298.7 357.1,300.7 356.5,304.8 357.0,306.7 356.3,307.4 356.1,306.4 353.6,304.7 347.1,305.6 346.1,314.3 342.8,313.4 342.3,316.1 340.4,313.7 337.1,312.9 335.5,315.9 333.8,316.3 330.2,308.1 330.5,304.8 329.0,303.4 326.8,298.8 327.9,295.1 326.5,292.3 326.9,291.2 326.3,289.9 327.1,288.3 327.2,281.9 324.5,276.4Z"],["PER","Peru","South America","M322.3,253.7 320.0,253.5 314.8,257.0 314.1,259.8 314.4,261.7 313.0,262.7 312.4,264.7 315.2,269.9 314.8,271.3 316.5,271.5 317.6,273.3 319.8,273.4 321.7,271.4 322.0,276.6 324.5,276.4 327.2,281.9 327.1,288.3 326.3,289.9 326.9,291.2 326.5,292.3 327.9,295.1 326.4,300.5 325.2,301.3 322.4,299.4 322.0,298.0 309.5,288.9 308.1,286.1 308.4,285.2 297.7,263.6 293.7,260.0 294.5,258.5 293.1,255.2 293.8,252.8 295.7,250.6 295.5,254.1 297.6,254.2 298.7,256.0 300.1,254.5 302.0,249.3 305.0,247.9 307.7,244.3 308.5,242.1 308.1,239.5 308.8,239.2 312.5,243.3 314.0,246.9 319.8,246.7 321.8,248.3 320.2,251.8 322.3,253.7Z"],["COL","Colombia","South America","M329.8,234.7 329.3,235.1 328.1,232.0 327.3,233.2 322.3,233.1 322.3,235.2 323.8,235.6 323.7,236.9 321.8,237.1 321.7,239.6 323.3,242.8 322.3,253.7 320.2,251.8 321.8,248.3 319.8,246.7 314.0,246.9 312.5,243.3 308.8,239.2 308.1,239.5 305.8,237.5 302.9,237.6 298.9,233.2 299.9,232.9 300.4,229.9 301.7,229.7 303.9,225.8 302.9,224.9 303.5,223.0 303.1,219.8 303.6,218.9 302.5,214.2 302.9,212.6 303.7,212.8 304.3,211.8 303.8,209.8 305.4,209.4 308.6,206.6 309.4,202.6 311.0,201.1 314.8,200.6 319.4,196.5 320.2,196.7 320.8,197.6 320.2,198.7 318.6,199.3 315.9,203.2 314.5,207.6 315.8,207.9 316.5,210.2 316.3,213.5 317.5,215.0 322.2,215.1 323.8,218.1 329.0,218.1 327.6,223.5 328.8,227.6 327.5,229.3 329.0,231.2 329.8,234.7Z"],["PAN","Panama","North America","M304.1,209.3 304.3,211.8 303.7,212.8 302.9,212.6 302.5,214.2 301.3,211.4 302.0,210.5 299.8,208.2 296.4,210.5 296.1,211.3 297.2,213.1 294.9,214.2 294.6,212.2 293.4,212.6 292.9,211.2 290.2,210.6 290.1,211.3 289.8,210.8 290.6,208.4 290.2,206.5 291.2,206.2 291.9,208.2 293.8,208.9 298.8,206.1 300.2,206.3 302.5,207.3 304.1,209.3Z"],["CRI","Costa Rica","North America","M291.2,206.2 290.2,206.5 290.6,208.4 289.8,210.8 288.5,210.0 288.4,208.0 285.3,204.5 284.8,206.3 283.5,205.0 283.8,202.2 283.1,201.7 284.2,200.6 288.2,202.3 288.9,201.6 291.2,206.2Z"],["NIC","Nicaragua","North America","M288.9,201.6 288.2,202.3 286.4,201.1 283.7,201.1 279.5,194.9 282.0,193.7 282.2,192.0 283.9,191.1 284.6,191.7 287.2,188.5 288.3,189.1 291.8,187.8 288.5,200.1 288.9,201.6Z"],["HND","Honduras","North America","M291.8,187.8 288.3,189.1 287.2,188.5 284.6,191.7 283.9,191.1 282.2,192.0 282.0,193.7 280.4,194.6 279.4,193.3 279.5,191.6 277.8,191.7 276.0,189.8 276.8,187.6 280.3,184.9 287.7,184.5 291.8,187.8Z"],["SLV","El Salvador","North America","M276.0,189.8 277.8,191.7 279.7,191.9 279.0,194.1 273.8,192.1 276.0,189.8Z"],["GTM","Guatemala","North America","M268.8,189.4 269.2,187.0 270.8,184.2 274.0,184.2 274.2,183.1 272.2,180.3 273.3,180.2 273.6,178.4 278.3,178.4 277.0,184.8 279.4,185.4 276.8,187.6 276.0,189.8 273.8,192.1 271.0,191.4 268.8,189.4Z"],["BLZ","Belize","North America","M278.3,178.4 280.3,176.1 281.2,176.6 279.5,182.7 277.7,184.8 277.0,184.8 278.3,178.4Z"],["VEN","Venezuela","South America","M344.1,218.5 346.0,222.1 345.0,223.4 339.5,226.0 335.2,225.1 336.3,225.9 336.5,230.4 338.6,230.7 338.7,231.4 333.1,236.3 331.2,236.5 329.8,234.7 329.0,231.2 327.5,229.3 328.8,227.6 327.6,223.5 329.0,218.1 323.8,218.1 322.2,215.1 317.5,215.0 316.3,213.5 316.5,210.2 315.8,207.9 314.5,207.6 315.9,203.2 318.6,199.3 320.2,198.7 320.1,199.5 318.6,199.9 319.1,203.2 317.8,205.2 318.6,207.9 319.7,207.7 320.4,205.2 319.7,204.0 319.8,201.5 323.1,200.1 322.9,198.5 323.8,197.4 324.5,199.8 326.3,199.8 327.8,202.9 332.8,202.5 334.1,204.1 336.0,204.5 337.6,202.6 343.8,202.3 341.6,203.3 342.3,204.9 344.3,205.2 346.1,206.9 346.4,209.6 348.6,210.3 346.5,212.3 346.2,213.6 347.0,214.8 344.8,216.0 344.1,218.5Z"],["GUY","Guyana","South America","M356.1,232.4 354.1,232.3 351.0,234.6 348.2,232.8 347.4,229.5 348.6,225.4 347.2,223.3 347.6,221.8 345.7,221.1 344.1,218.5 344.8,216.0 347.0,214.8 346.2,213.6 346.5,212.3 348.6,210.3 351.7,213.8 351.7,215.6 352.6,215.6 354.9,218.5 354.4,221.6 352.8,222.5 352.4,225.0 353.5,227.5 354.3,227.5 356.1,232.4Z"],["SUR","Suriname","South America","M361.2,231.0 357.6,230.4 357.5,232.7 356.1,232.4 354.3,227.5 353.5,227.5 352.4,225.0 352.8,222.5 354.4,221.6 354.9,218.5 357.9,219.2 360.3,218.3 363.0,219.2 361.5,222.2 362.6,226.5 361.2,231.0Z"],["FRA","France","Europe","M368.7,224.7 365.3,231.7 361.2,231.0 362.6,226.5 361.5,222.2 363.0,219.2 365.7,220.4 368.7,224.7ZM510.1,79.6 517.1,82.2 516.0,86.0 514.4,86.2 514.5,86.9 513.0,88.5 513.0,89.7 514.0,89.3 514.8,90.5 515.4,92.4 514.7,93.2 515.4,95.4 516.6,95.8 516.4,97.0 514.4,98.7 510.1,97.9 506.9,98.8 506.6,100.6 504.1,100.9 501.6,99.6 500.8,100.2 496.7,98.9 495.8,97.8 497.0,96.1 497.4,90.5 493.7,86.1 490.4,85.1 490.3,83.1 493.0,82.5 496.6,83.2 495.9,80.1 497.9,81.3 502.8,79.2 503.4,77.0 505.2,76.5 505.5,77.4 506.5,77.5 509.0,79.8 510.1,79.6ZM519.0,101.2 520.8,99.0 521.3,101.5 520.6,103.7 519.6,103.1 519.0,101.2Z"],["ECU","Ecuador","South America","M308.1,239.5 308.5,242.1 307.7,244.3 305.0,247.9 302.0,249.3 300.1,254.5 298.7,256.0 297.6,254.2 295.5,254.1 295.7,250.6 297.0,248.1 296.4,246.6 295.5,248.2 293.9,246.7 294.4,245.7 294.0,242.6 294.9,242.1 296.3,237.7 296.1,236.3 299.3,234.2 302.3,236.1 302.9,237.6 305.8,237.5 308.1,239.5Z"],["PRI","Puerto Rico","North America","M333.4,176.0 337.0,177.0 336.3,177.8 332.9,177.9 333.4,176.0Z"],["JAM","Jamaica","North America","M305.4,177.0 309.0,176.4 310.5,178.1 307.9,178.8 305.4,177.0Z"],["CUB","Cuba","North America","M298.7,160.6 302.7,160.8 305.5,163.2 307.8,162.8 311.5,167.1 313.7,167.7 313.3,168.7 316.8,170.2 314.6,171.4 307.7,171.6 309.7,169.7 307.3,168.6 306.3,165.8 298.4,163.2 299.5,162.4 297.1,162.2 293.4,164.8 291.2,164.8 294.7,161.9 298.7,160.6Z"],["ZWE","Zimbabwe","Africa","M576.6,314.3 572.3,313.7 569.0,311.7 568.4,308.5 564.8,304.5 562.9,299.3 567.2,300.0 572.3,293.6 575.7,291.8 575.8,293.1 577.9,293.0 581.9,295.9 580.7,307.8 576.6,314.3Z"],["BWA","Botswana","Africa","M572.3,313.7 566.3,318.6 564.5,322.0 563.1,322.3 562.3,324.8 558.7,325.4 556.6,324.1 552.2,328.9 550.4,329.2 550.3,326.1 548.4,322.5 548.9,312.9 551.3,312.8 552.0,301.0 557.7,299.7 558.6,301.1 562.9,299.3 564.8,304.5 568.4,308.5 569.0,311.7 572.3,313.7Z"],["NAM","Namibia","Africa","M548.9,312.9 547.7,334.4 544.2,336.3 541.6,335.5 540.4,333.2 539.2,334.8 536.7,330.0 535.0,313.8 532.9,309.7 531.3,303.6 529.3,300.4 529.2,297.8 533.6,296.7 535.0,298.2 545.5,297.9 547.2,299.5 553.2,299.9 559.9,297.8 562.4,298.8 558.6,301.1 557.7,299.7 552.0,301.0 551.3,312.8 548.9,312.9Z"],["SEN","Senegal","Africa","M458.0,192.6 455.8,188.7 457.0,188.1 459.8,182.9 463.6,182.4 466.4,184.3 469.5,189.1 471.0,196.5 460.9,195.8 458.0,196.7 457.7,194.1 465.2,192.9 464.7,191.9 463.1,192.4 462.1,191.6 458.0,192.6Z"],["MLI","Mali","Africa","M471.1,197.7 469.5,189.1 470.4,188.5 470.8,186.5 473.3,187.4 476.1,186.2 486.1,186.1 486.7,183.8 484.3,154.8 488.0,154.7 504.5,169.1 505.1,170.6 507.8,172.1 507.8,174.2 510.6,173.9 510.6,181.6 509.3,183.8 509.1,185.9 503.5,186.7 502.5,187.9 497.3,187.9 495.0,189.3 492.2,192.7 489.9,193.0 488.9,196.1 486.8,198.9 486.3,203.5 484.7,204.4 484.3,203.0 482.7,204.3 479.7,204.0 479.1,202.1 478.2,202.0 478.9,200.0 477.0,196.9 474.4,198.5 472.2,197.2 471.1,197.7Z"],["MRT","Mauritania","Africa","M457.9,167.8 458.5,166.7 468.2,166.7 467.9,161.9 468.5,160.3 470.8,160.0 471.0,151.6 479.0,151.8 479.1,146.9 488.0,154.7 484.3,154.8 486.7,183.8 486.1,186.1 476.1,186.2 473.3,187.4 470.8,186.5 470.4,188.5 469.5,189.1 466.4,184.3 463.6,182.4 459.8,182.9 458.9,184.0 459.9,177.4 459.8,170.8 457.9,167.8Z"],["BEN","Benin","Africa","M506.8,217.5 504.7,217.9 504.1,215.6 504.2,207.7 503.6,205.3 502.0,203.2 503.6,199.5 507.2,197.2 509.1,199.1 509.6,202.3 509.4,204.5 506.9,209.8 506.8,217.5Z"],["NER","Niger","Africa","M536.4,161.6 537.2,166.8 539.3,169.8 538.0,182.4 534.9,185.5 534.0,190.0 535.0,191.2 535.1,193.4 536.7,193.5 535.7,196.3 532.9,192.6 530.9,194.4 527.6,193.3 522.7,195.2 519.6,193.4 517.1,194.2 513.7,191.6 510.3,192.8 509.1,199.1 507.2,197.2 505.4,198.2 505.5,195.8 502.6,195.1 502.5,193.4 501.1,191.2 500.9,188.1 502.5,187.9 503.5,186.7 509.1,185.9 509.3,183.8 510.6,181.6 510.6,173.9 514.1,172.4 529.3,159.6 533.3,161.1 534.7,162.9 536.4,161.6Z"],["NGA","Nigeria","Africa","M506.8,217.5 506.9,209.8 509.4,204.5 509.3,196.1 511.0,192.0 513.7,191.6 517.1,194.2 519.6,193.4 522.7,195.2 527.6,193.3 530.9,194.4 532.9,192.6 536.7,197.7 536.3,199.4 534.3,202.0 529.8,215.0 528.1,216.2 525.7,214.8 523.4,216.9 521.6,222.6 515.0,224.3 511.0,217.5 506.8,217.5Z"],["CMR","Cameroon","Africa","M536.5,195.0 537.5,197.2 537.7,201.7 539.1,204.8 535.8,204.7 535.3,206.3 537.9,208.9 539.1,212.6 536.9,217.6 536.8,222.7 540.4,228.6 540.6,233.0 536.5,231.3 524.6,231.1 524.9,228.4 521.6,223.5 522.2,220.2 523.4,216.9 525.7,214.8 528.1,216.2 529.8,215.0 534.3,202.0 536.3,199.4 536.7,197.7 535.7,196.3 536.5,195.0Z"],["TGO","Togo","Africa","M502.3,201.4 502.0,203.2 503.6,205.3 504.2,207.7 504.1,215.6 504.7,217.9 502.7,218.6 501.4,215.3 501.8,210.5 501.2,209.3 500.9,204.1 499.9,202.3 500.1,201.3 502.3,201.4Z"],["GHA","Ghana","Africa","M500.1,201.3 501.8,210.5 501.4,215.3 502.7,218.6 495.0,222.8 492.7,221.8 491.8,217.5 493.5,210.8 492.6,201.5 500.1,201.3Z"],["CIV","C\u00f4te d'Ivoire","Africa","M479.7,204.0 482.7,204.3 484.3,203.0 484.7,204.4 486.3,203.5 489.0,206.1 491.1,205.1 492.9,206.0 493.5,210.8 491.8,217.5 492.7,221.8 488.2,221.2 480.4,224.0 480.8,219.4 478.2,216.8 479.0,210.5 480.2,209.6 479.0,205.5 479.7,204.0Z"],["GIN","Guinea","Africa","M465.5,196.0 471.0,196.5 471.1,197.7 472.2,197.2 474.4,198.5 477.0,196.9 478.9,200.0 478.2,202.0 479.1,202.1 479.7,204.0 479.0,205.5 480.2,209.6 479.0,210.5 479.0,212.6 477.9,212.6 477.4,213.9 476.6,213.9 475.3,209.7 473.4,210.4 473.1,207.2 471.9,204.6 468.6,205.3 466.5,208.5 461.8,201.2 463.0,199.6 465.4,198.6 465.5,196.0Z"],["GNB","Guinea-Bissau","Africa","M458.0,196.7 465.5,196.0 465.4,198.6 463.0,199.6 461.8,201.2 459.4,199.6 458.0,196.7Z"],["LBR","Liberia","Africa","M478.6,212.6 478.2,216.8 480.8,219.4 480.4,224.0 477.1,222.4 471.0,215.7 474.1,210.2 475.3,209.7 476.6,213.9 478.6,212.6Z"],["SLE","Sierra Leone","Africa","M466.5,208.5 468.6,205.3 471.9,204.6 473.1,207.2 473.4,210.4 474.1,210.2 471.0,215.7 467.2,212.3 466.5,208.5Z"],["BFA","Burkina Faso","Africa","M486.3,203.5 486.8,198.9 488.9,196.1 489.2,193.8 492.2,192.7 495.0,189.3 497.3,187.9 500.9,188.1 501.1,191.2 502.5,193.4 502.6,195.1 505.5,195.8 504.9,199.2 502.3,201.4 492.6,201.5 492.9,206.0 491.1,205.1 489.0,206.1 486.3,203.5Z"],["CAF","Central African Rep.","Africa","M569.6,221.0 565.2,220.9 563.0,222.2 562.0,221.4 559.2,223.2 558.1,222.8 557.0,225.1 553.2,224.1 549.5,221.7 547.1,224.6 546.9,226.9 543.6,226.2 540.8,231.2 540.4,228.6 536.8,222.7 536.7,220.3 536.9,217.6 538.7,213.5 545.5,211.9 547.9,209.4 547.6,208.2 550.8,208.1 553.1,206.5 554.9,202.8 557.7,200.9 559.5,204.4 559.4,208.3 563.7,212.2 563.7,213.3 566.5,216.5 567.2,218.6 569.6,221.0Z"],["COG","Congo","Africa","M546.9,226.9 545.6,233.0 544.9,240.4 541.8,244.9 540.6,248.3 540.7,251.1 537.1,256.0 536.0,254.4 534.6,254.4 533.7,255.7 532.1,254.2 530.3,256.2 528.2,252.6 530.2,250.7 529.2,248.4 531.8,247.2 532.0,245.6 533.4,247.3 535.6,247.4 536.7,243.5 536.4,240.9 535.2,238.8 536.3,234.9 533.8,234.5 533.3,231.2 536.5,231.3 540.6,233.0 542.1,228.0 543.6,226.2 546.9,226.9Z"],["GAB","Gabon","Africa","M528.7,231.2 533.0,231.0 533.8,234.5 536.3,234.9 535.2,238.8 536.4,240.9 536.7,243.5 535.6,247.4 533.4,247.3 532.0,245.6 531.8,247.2 529.2,248.4 530.2,250.7 528.2,252.6 522.4,242.8 524.2,235.5 528.7,235.3 528.7,231.2Z"],["GNQ","Eq. Guinea","Africa","M524.6,231.1 528.7,231.2 528.7,235.3 524.2,235.5 523.7,235.0 524.6,231.1Z"],["ZMB","Zambia","Africa","M577.9,267.5 584.0,272.1 584.6,275.0 583.5,278.6 583.8,281.4 582.1,285.8 583.4,286.6 575.6,289.4 575.7,291.8 572.3,293.6 567.2,300.0 562.9,299.3 561.5,298.0 557.8,298.6 554.7,293.7 555.2,283.0 560.4,283.0 560.3,276.3 561.2,276.4 561.3,277.5 564.1,277.7 564.9,279.2 566.9,279.7 568.5,278.6 569.0,280.4 570.9,280.9 572.7,284.2 574.6,284.2 574.6,280.6 573.9,281.2 571.5,279.3 572.5,271.8 572.0,270.3 573.5,267.7 577.9,267.5Z"],["MWI","Malawi","Africa","M582.9,270.5 585.3,271.2 586.6,273.7 586.8,285.3 588.5,286.3 589.4,288.8 589.4,293.1 588.3,293.8 587.4,296.2 585.9,294.1 586.4,288.8 582.1,285.8 583.8,281.4 583.5,278.6 584.6,275.0 584.0,272.1 582.9,270.5Z"],["MOZ","Mozambique","Africa","M587.1,278.3 594.5,278.5 599.7,276.2 601.8,274.2 602.2,289.1 600.1,293.8 598.4,295.9 593.1,298.8 586.1,306.1 585.7,308.5 587.3,313.7 586.5,320.4 580.2,324.4 579.0,325.6 579.7,327.2 579.3,328.9 577.4,328.9 577.1,324.8 577.8,321.2 576.6,314.3 580.7,307.8 581.9,295.9 577.9,293.0 575.8,293.1 575.6,289.4 583.4,286.6 586.4,288.8 585.9,294.1 587.4,296.2 588.3,293.8 589.4,293.1 589.4,288.8 588.5,286.3 586.8,285.3 586.3,280.9 587.1,278.3Z"],["SWZ","eSwatini","Africa","M577.4,328.9 576.8,330.3 575.4,330.7 574.1,328.9 575.3,325.6 577.2,326.0 577.4,328.9Z"],["AGO","Angola","Africa","M533.0,255.3 532.1,256.1 530.9,258.8 530.3,256.2 532.1,254.2 533.0,255.3ZM531.3,259.9 541.5,259.1 544.3,266.6 548.2,266.3 549.3,263.5 551.0,262.7 552.3,262.7 552.0,264.0 555.1,263.9 555.3,271.5 556.1,272.8 555.9,276.9 559.2,276.1 560.3,276.3 560.6,277.4 560.4,283.0 555.2,283.0 554.7,293.7 557.8,298.6 553.2,299.9 547.2,299.5 545.5,297.9 535.0,298.2 533.6,296.7 529.2,297.8 529.0,295.7 530.5,288.2 532.0,283.8 534.3,280.1 534.7,277.6 532.6,270.3 533.5,268.3 531.3,259.9Z"],["BDI","Burundi","Africa","M577.5,247.2 578.2,250.5 575.6,254.2 574.6,254.4 573.9,248.7 575.4,249.0 576.2,247.0 577.5,247.2Z"],["ISR","Israel","Asia","M584.0,128.3 583.7,131.0 582.8,130.6 582.6,132.7 583.2,133.0 582.7,134.3 583.7,133.9 583.9,135.1 583.3,140.2 581.1,134.7 582.4,128.9 584.0,128.3Z"],["LBN","Lebanon","Asia","M584.0,128.3 582.4,128.8 583.8,124.0 584.9,124.2 585.4,125.4 584.0,128.3Z"],["MDG","Madagascar","Africa","M623.9,280.1 625.7,285.2 626.0,292.5 625.4,293.5 624.8,291.5 624.2,292.5 624.1,296.4 623.3,297.2 622.9,300.0 614.5,323.1 610.1,325.2 607.1,323.2 606.2,316.0 606.9,311.2 608.1,310.7 610.1,304.9 609.5,298.2 611.0,294.2 615.8,292.7 619.6,288.7 620.5,287.0 620.2,285.6 621.3,286.0 623.9,280.1Z"],["PSE","Palestine","Asia","M583.7,133.9 582.7,134.3 583.2,133.0 582.6,132.7 582.8,130.6 583.7,131.0 583.7,133.9Z"],["GMB","Gambia","Africa","M458.0,192.6 462.1,191.6 463.1,192.4 464.7,191.9 465.2,192.9 457.7,194.1 458.0,192.6Z"],["TUN","Tunisia","Africa","M522.5,137.6 521.4,131.9 517.8,128.1 517.6,125.7 518.9,124.0 519.4,117.0 521.8,115.7 523.4,116.1 523.4,117.6 525.3,116.5 524.4,118.6 524.5,120.0 525.3,120.8 525.1,123.4 523.7,125.0 524.2,126.7 525.4,126.7 526.9,128.7 526.9,131.1 523.5,134.2 523.7,136.9 522.5,137.6Z"],["DZA","Algeria","Africa","M479.1,146.9 479.2,142.3 483.2,139.9 487.5,138.6 488.5,137.0 491.2,135.7 491.4,133.4 496.9,131.4 497.4,130.2 495.0,122.4 497.2,120.7 503.4,118.0 512.2,117.7 514.4,116.5 519.4,117.0 518.9,124.0 517.6,125.7 517.8,128.1 521.4,131.9 523.4,140.4 523.5,149.7 522.6,151.1 525.1,156.7 526.2,156.1 529.3,159.6 514.1,172.4 507.8,174.2 507.8,172.1 505.1,170.6 504.5,169.1 479.1,146.9Z"],["JOR","Jordan","Asia","M583.3,140.2 584.0,130.0 586.8,131.3 590.9,127.9 592.4,131.7 587.5,133.8 590.3,137.0 586.2,141.1 583.3,140.2Z"],["ARE","United Arab Emirates","Asia","M625.7,157.1 626.4,157.9 631.7,157.5 635.8,151.2 636.4,152.3 637.1,154.9 635.9,154.9 636.5,157.5 635.5,158.1 634.9,162.8 627.3,161.2 625.7,157.1Z"],["QAT","Qatar","Asia","M623.6,155.5 623.1,153.1 624.2,151.0 625.4,154.0 625.1,155.9 623.6,155.5Z"],["KWT","Kuwait","Asia","M614.3,138.6 616.0,143.2 614.4,143.3 613.5,141.7 611.3,141.4 612.6,138.4 614.3,138.6Z"],["IRQ","Iraq","Asia","M592.4,131.7 590.9,127.9 595.6,124.7 595.8,121.0 595.2,118.8 598.1,115.6 601.8,116.8 602.8,116.3 604.9,119.9 606.6,120.8 607.2,122.6 606.2,123.7 606.1,126.1 608.2,129.1 611.4,130.8 613.0,133.2 613.0,135.5 613.8,135.5 614.1,137.1 615.7,138.8 612.6,138.4 611.3,141.4 606.9,141.2 599.2,134.8 592.4,131.7Z"],["OMN","Oman","Asia","M635.3,162.2 635.5,158.1 636.5,157.5 635.9,154.9 637.1,154.9 640.1,158.3 643.5,159.3 646.8,163.5 644.4,169.7 642.9,170.3 643.1,174.6 640.5,175.8 640.0,178.2 638.4,178.1 636.6,181.3 635.2,181.0 632.5,182.3 628.9,174.4 636.0,171.1 636.8,164.5 635.3,162.2ZM636.4,152.3 635.8,151.2 636.3,150.1 636.6,150.4 636.4,152.3Z"],["VUT","Vanuatu","Oceania","M917.9,293.1 918.9,295.0 918.0,295.5 917.9,293.1ZM918.2,292.6 917.0,291.4 917.6,288.8 918.6,289.9 918.2,292.6Z"],["KHM","Cambodia","Asia","M758.4,197.3 757.2,193.2 758.3,190.4 761.5,189.8 766.2,191.6 766.9,189.3 769.4,190.5 770.3,192.8 770.6,196.8 766.8,199.4 768.1,201.5 765.5,201.7 763.5,203.1 761.3,202.6 758.4,197.3Z"],["THA","Thailand","Asia","M763.9,190.3 758.3,190.4 757.2,193.2 758.4,197.3 755.9,195.8 753.7,195.8 753.7,193.2 751.5,193.2 751.8,196.9 750.6,204.9 751.0,207.3 752.7,207.4 754.7,213.5 759.3,217.6 758.6,219.0 756.9,219.5 756.6,217.7 754.4,216.2 754.0,216.8 749.5,210.3 749.3,212.3 748.6,210.4 749.1,205.0 750.9,198.3 748.8,191.8 745.8,187.4 746.6,186.8 747.0,183.9 741.8,176.3 742.7,175.7 743.1,172.1 744.8,171.9 747.2,169.7 748.5,170.7 749.1,172.7 750.8,172.9 751.6,179.4 753.8,177.4 756.1,177.9 756.4,176.7 758.3,177.0 760.7,179.7 761.5,183.0 764.1,185.9 764.5,188.7 763.9,190.3Z"],["LAO","Laos","Asia","M769.4,190.5 766.9,189.3 766.2,191.6 763.9,190.3 764.5,188.7 764.1,185.9 761.5,183.0 760.7,179.7 758.3,177.0 756.4,176.7 756.1,177.9 753.8,177.4 751.6,179.4 750.8,172.9 749.1,172.7 748.5,170.7 747.2,169.7 749.0,166.3 749.4,167.1 750.8,167.2 749.5,163.4 750.6,163.0 754.5,168.6 757.6,168.6 759.2,171.5 757.4,173.5 760.8,175.5 768.2,184.8 769.3,187.1 769.4,190.5Z"],["MMR","Myanmar","Asia","M749.0,166.3 744.8,171.9 743.1,172.1 742.7,175.7 741.8,176.3 747.0,183.9 746.6,186.8 745.8,187.4 748.8,191.8 750.9,198.3 749.1,205.0 748.6,202.5 749.1,199.9 748.0,197.8 747.7,194.2 746.4,192.4 743.8,184.1 742.2,181.3 738.5,185.4 735.3,184.3 735.5,180.2 734.4,177.0 731.7,173.2 731.7,172.0 730.2,171.6 727.9,168.9 727.2,166.2 728.1,166.7 727.7,164.3 728.7,163.6 727.7,157.7 729.7,158.4 730.5,151.4 729.9,149.5 732.3,147.3 734.2,147.9 733.4,145.9 734.1,145.3 733.5,144.1 734.9,143.9 737.6,146.5 739.0,151.7 737.5,154.4 738.2,158.3 740.7,157.7 742.0,160.7 743.8,161.4 743.7,164.1 747.1,165.9 748.6,165.0 749.0,166.3Z"],["VNM","Vietnam","Asia","M763.5,203.1 765.5,201.7 768.1,201.5 766.8,199.4 770.6,196.8 769.3,187.1 768.2,184.8 760.8,175.5 757.4,173.5 759.2,171.5 757.6,168.6 754.5,168.6 750.6,163.0 756.0,161.8 757.6,160.0 761.5,161.9 761.6,163.8 763.1,165.1 765.8,166.0 763.3,168.8 762.0,171.9 761.9,174.2 767.8,182.1 772.5,186.9 774.7,193.1 775.3,199.1 766.3,209.5 765.1,207.3 765.6,205.0 763.5,203.1Z"],["PRK","North Korea","Asia","M787.7,99.1 790.9,101.3 789.9,101.1 789.6,103.1 791.0,105.2 788.2,108.5 788.8,110.1 792.1,111.9 792.2,112.7 789.8,113.0 789.7,114.4 787.2,114.0 786.7,114.8 784.7,113.5 784.9,111.8 784.0,109.6 780.5,108.0 781.2,106.1 782.7,104.5 782.9,102.5 784.6,103.4 786.6,103.5 785.3,101.9 787.9,100.7 787.7,99.1Z"],["KOR","South Korea","Asia","M788.6,114.5 792.1,111.9 797.8,117.5 799.7,121.0 799.7,122.7 794.8,124.8 792.9,120.8 790.2,117.6 791.6,117.1 788.6,114.5Z"],["MNG","Mongolia","Asia","M685.3,81.4 692.4,77.4 696.9,78.3 699.1,79.5 704.7,80.3 705.6,78.4 703.7,76.9 704.1,74.1 712.1,76.2 713.8,78.2 717.6,79.3 721.6,78.5 724.0,78.8 729.1,81.5 734.0,81.9 738.0,80.8 739.7,78.9 742.9,80.1 745.2,79.8 746.1,84.6 747.5,85.7 750.8,85.8 751.8,84.8 757.4,87.6 757.9,88.6 753.1,88.6 751.7,91.3 747.9,93.9 743.9,93.0 743.9,94.9 746.2,96.9 744.5,99.4 736.2,101.5 734.4,103.1 733.0,102.2 730.3,102.2 723.6,100.0 713.6,99.8 709.1,95.5 704.0,93.4 698.0,92.5 696.6,91.3 695.8,88.0 693.1,85.8 689.5,84.8 686.9,83.3 685.3,81.4Z"],["IND","India","Asia","M733.5,144.1 734.1,145.3 733.4,145.9 734.2,147.9 732.3,147.3 729.9,149.5 730.5,151.4 729.7,158.4 727.7,157.7 728.7,163.6 727.7,164.3 725.1,159.1 724.5,159.1 724.6,161.2 722.8,159.5 723.1,157.7 724.2,157.5 724.6,154.7 718.4,153.8 717.6,151.5 714.1,150.0 713.8,152.2 716.0,153.9 714.5,156.3 716.3,157.2 716.3,159.1 718.7,164.3 718.6,165.5 714.0,166.1 714.7,168.6 713.7,170.6 710.6,172.8 704.9,181.0 705.1,182.6 700.7,184.8 700.3,187.4 701.9,194.6 701.2,197.8 701.7,203.5 700.4,203.7 699.5,206.3 700.4,207.4 698.1,208.4 696.5,211.7 693.9,208.5 691.0,200.3 688.3,195.4 686.6,189.1 683.7,184.5 678.8,166.6 675.6,168.6 673.8,168.2 669.9,164.2 670.9,163.0 669.9,161.7 666.5,158.9 667.8,156.7 673.1,156.8 672.1,154.0 670.4,152.3 669.6,149.8 667.7,148.4 669.6,145.0 672.5,145.2 676.4,135.5 675.8,133.2 677.3,131.4 675.0,129.9 671.9,125.0 672.7,123.7 676.4,124.5 678.9,124.0 680.3,121.4 684.0,125.0 684.5,127.5 685.9,129.1 686.3,130.7 684.5,130.3 686.2,133.8 693.0,138.0 691.9,139.4 691.7,142.4 700.7,147.0 704.1,147.4 705.9,149.1 712.9,150.1 711.8,145.4 713.1,144.7 714.2,147.9 716.7,149.1 722.2,148.7 721.8,146.7 720.5,145.7 722.3,145.3 725.9,140.9 728.2,141.7 729.5,140.3 731.2,142.3 730.8,143.6 733.5,144.1Z"],["BGD","Bangladesh","Asia","M725.1,159.1 728.1,166.7 727.2,166.2 727.9,168.9 724.0,162.0 721.7,161.8 722.3,163.2 721.9,165.0 718.7,164.3 716.3,159.1 716.3,157.2 714.5,156.3 716.0,153.9 713.8,152.2 714.1,150.0 717.6,151.5 718.4,153.8 724.6,154.7 724.2,157.5 723.1,157.7 722.8,159.5 724.6,161.2 724.5,159.1 725.1,159.1Z"],["BTN","Bhutan","Asia","M716.0,144.0 721.8,146.7 722.2,148.7 716.7,149.1 714.2,147.9 714.9,144.8 716.0,144.0Z"],["NPL","Nepal","Asia","M711.8,145.4 712.9,150.1 710.9,150.1 705.9,149.1 704.1,147.4 700.7,147.0 691.7,142.4 691.9,139.4 693.8,137.2 706.0,144.3 711.8,145.4Z"],["PAK","Pakistan","Asia","M680.3,121.4 678.9,124.0 676.4,124.5 672.7,123.7 671.9,125.0 675.0,129.9 677.3,131.4 675.8,133.2 676.4,135.5 672.5,145.2 669.6,145.0 667.7,148.4 669.6,149.8 670.4,152.3 672.1,154.0 673.1,156.8 667.8,156.7 666.5,158.9 664.6,158.1 661.1,153.3 649.5,154.4 649.7,150.6 652.9,149.0 652.4,147.5 651.1,147.0 650.5,144.1 648.0,142.7 645.1,139.1 649.4,140.7 655.3,140.2 658.1,138.9 657.5,136.2 658.4,134.4 660.2,134.4 660.2,133.6 662.9,133.4 663.6,132.6 663.0,130.7 663.5,128.8 664.8,128.0 663.3,126.0 665.5,126.1 665.4,123.7 666.2,122.5 664.6,119.6 665.5,118.3 672.5,116.4 674.7,117.8 676.1,120.2 680.3,121.4Z"],["AFG","Afghanistan","Asia","M650.5,114.8 656.5,116.7 657.9,115.8 658.8,116.4 659.1,115.0 660.5,115.0 661.3,112.3 662.7,113.0 664.1,116.6 665.3,117.6 667.8,115.3 671.8,115.5 672.5,116.4 665.5,118.3 664.6,119.6 666.2,122.5 665.4,123.7 665.5,126.1 663.3,126.0 664.8,128.0 663.5,128.8 663.0,130.7 663.6,132.6 662.9,133.4 660.2,133.6 660.2,134.4 658.4,134.4 657.5,136.2 658.1,138.9 655.3,140.2 649.4,140.7 645.1,139.1 646.6,136.2 646.0,134.2 644.1,133.7 642.1,129.2 642.7,127.5 641.6,127.0 641.7,120.9 644.4,122.1 646.0,121.7 646.1,120.3 648.9,118.9 648.6,116.5 650.4,115.9 650.5,114.8Z"],["TJK","Tajikistan","Asia","M655.7,116.4 656.1,113.3 654.9,111.1 653.0,110.4 653.2,109.1 655.1,109.2 655.7,105.7 658.5,105.0 658.5,106.3 659.1,107.2 660.0,107.1 659.5,108.0 656.9,107.5 657.2,109.2 659.6,109.0 662.7,110.0 666.8,109.5 668.3,112.3 670.6,112.6 671.8,115.5 667.8,115.3 665.3,117.6 664.1,116.6 662.7,113.0 661.3,112.3 660.5,115.0 659.1,115.0 658.8,116.4 657.9,115.8 655.7,116.4Z"],["KGZ","Kyrgyzstan","Asia","M657.8,101.2 657.8,99.9 659.1,99.5 663.2,100.5 662.8,98.8 663.9,98.2 667.5,99.4 675.3,99.4 678.4,100.9 675.1,104.3 672.4,104.7 672.2,106.5 668.3,106.7 666.7,108.1 667.2,108.8 666.8,109.5 662.7,110.0 659.6,109.0 657.2,109.2 656.9,107.5 659.5,108.0 660.0,107.1 661.8,107.4 663.9,105.3 660.7,103.7 659.4,104.4 657.4,103.3 658.6,101.4 657.8,101.2Z"],["TKM","Turkmenistan","Asia","M617.1,102.6 620.2,101.0 621.9,101.8 624.1,104.1 627.8,103.9 627.0,102.4 629.9,99.7 633.4,101.3 634.3,103.6 635.4,104.2 638.7,104.6 640.7,107.6 645.8,111.1 652.0,113.9 652.5,115.7 650.5,114.8 650.4,115.9 648.6,116.5 648.9,118.9 646.1,120.3 646.0,121.7 644.4,122.1 641.7,120.9 640.8,118.4 639.1,118.2 635.8,115.6 630.9,113.7 626.8,113.9 625.6,115.6 623.7,116.2 622.4,110.9 620.3,109.9 620.4,107.9 618.9,107.7 618.7,105.2 621.0,105.9 622.8,105.0 619.6,101.6 618.0,102.3 618.3,104.5 617.1,102.6Z"],["IRN","Iran","Asia","M615.7,138.8 614.1,137.1 613.8,135.5 613.0,135.5 613.0,133.2 611.4,130.8 608.2,129.1 606.1,126.1 606.2,123.7 607.2,122.6 606.6,120.8 604.9,119.9 601.0,113.9 601.3,112.9 599.9,109.5 601.3,108.7 603.3,111.2 604.9,111.6 608.7,109.0 609.6,109.9 609.1,111.4 611.4,112.8 612.6,115.0 615.0,115.7 616.9,117.2 620.3,117.7 623.7,116.9 626.8,113.9 629.2,113.4 635.8,115.6 639.1,118.2 640.8,118.4 641.7,120.9 641.6,127.0 642.7,127.5 642.1,129.2 644.1,133.7 646.0,134.2 646.6,136.2 645.1,139.1 648.0,142.7 650.5,144.1 651.1,147.0 652.4,147.5 652.9,149.0 649.7,150.6 649.5,154.4 639.1,152.2 637.4,148.3 636.2,147.7 632.3,149.9 629.1,148.8 626.3,146.3 623.8,145.4 619.3,138.1 618.1,138.6 616.4,137.6 615.7,138.8Z"],["SYR","Syria","Asia","M584.0,130.0 584.3,126.6 585.4,125.4 584.9,124.2 583.8,124.0 583.2,121.7 584.6,119.1 584.5,117.4 585.3,118.0 587.7,117.1 590.9,117.7 597.2,116.1 595.2,118.8 595.8,121.0 595.6,124.7 586.8,131.3 584.0,130.0Z"],["ARM","Armenia","Asia","M605.7,111.5 604.9,111.6 603.5,109.4 598.4,107.1 597.7,104.6 600.7,104.1 602.3,105.4 602.0,106.1 603.4,107.2 603.0,108.1 605.2,109.4 605.7,111.5Z"],["SWE","Sweden","Europe","M521.4,57.3 523.6,54.4 523.9,51.8 522.6,50.7 522.2,47.8 523.1,45.8 525.0,45.9 525.5,45.1 524.8,44.4 529.6,38.1 531.3,38.1 531.6,37.1 534.9,37.4 534.9,36.2 536.0,36.1 541.6,38.2 542.3,41.2 543.1,41.9 540.1,42.5 538.6,43.9 539.2,45.1 533.3,48.6 532.4,51.7 536.0,54.5 534.6,57.1 532.7,57.7 532.5,61.6 531.6,63.9 529.2,63.7 528.3,65.6 525.9,65.7 521.4,57.3Z"],["BLR","Belarus","Europe","M556.1,63.7 558.7,65.0 561.8,65.3 562.0,67.1 564.5,69.7 566.7,70.8 564.1,71.5 565.6,74.0 563.9,74.2 563.5,76.1 552.4,74.5 548.8,75.4 547.7,73.0 548.9,72.5 547.7,69.4 551.7,68.4 551.9,67.0 553.4,66.2 553.0,65.1 556.1,63.7Z"],["UKR","Ukraine","Europe","M563.9,74.2 569.5,73.4 571.2,74.9 571.1,76.2 572.8,76.3 573.9,78.0 576.8,78.9 578.3,78.5 579.9,79.8 584.4,80.6 584.1,82.8 585.0,84.3 584.9,85.2 582.8,85.4 581.9,86.2 582.1,87.4 575.6,89.7 576.0,91.2 572.9,89.9 572.4,90.6 568.6,89.6 568.3,88.5 566.3,88.9 564.5,92.5 562.4,92.5 561.4,91.9 562.3,89.3 564.8,89.3 562.2,86.3 562.2,85.4 561.1,84.6 558.5,83.7 553.2,85.7 549.3,84.7 548.5,85.3 547.0,83.8 547.7,82.0 548.2,82.2 547.5,81.0 549.1,78.7 550.1,78.4 550.2,77.7 548.8,75.4 552.4,74.5 563.5,76.1 563.9,74.2Z"],["POL","Poland","Europe","M547.7,69.4 548.9,72.5 547.7,73.0 550.2,77.7 547.5,81.0 548.2,82.2 545.6,81.0 541.9,81.7 540.7,80.7 539.9,81.1 538.6,79.6 537.0,79.4 536.8,78.6 535.3,78.3 535.0,79.0 533.9,78.4 533.9,77.7 531.2,76.6 528.8,71.7 529.3,71.1 528.7,69.8 535.5,67.0 537.6,67.4 537.8,68.0 546.0,68.3 547.7,69.4Z"],["AUT","Austria","Europe","M536.0,83.3 536.1,85.7 534.9,85.7 535.4,86.3 534.5,88.6 531.6,89.3 526.7,88.4 526.1,87.4 523.8,88.4 520.4,87.4 520.5,86.3 521.2,86.1 522.3,86.9 522.6,86.2 526.0,85.8 527.7,86.4 527.4,84.2 528.8,82.6 530.5,83.4 532.3,82.1 535.0,82.8 536.0,83.3Z"],["HUN","Hungary","Europe","M547.0,83.8 548.5,85.3 547.3,85.9 545.4,89.6 540.0,91.2 538.2,90.6 534.9,88.1 535.4,86.3 534.9,85.7 536.1,85.7 536.2,84.6 538.2,85.6 544.2,83.3 547.0,83.8Z"],["MDA","Moldova","Europe","M556.7,84.4 558.5,83.7 561.1,84.6 562.2,85.4 562.2,86.3 564.8,89.3 562.3,89.3 561.4,91.9 560.6,88.2 556.7,84.4Z"],["ROU","Romania","Europe","M561.4,91.9 564.5,92.5 564.6,93.2 563.0,93.6 562.9,97.0 559.8,95.7 556.3,97.1 550.5,96.7 549.2,95.0 549.7,94.5 548.5,94.8 547.1,94.0 546.8,92.8 543.8,90.1 545.4,89.6 547.3,85.9 549.3,84.7 553.2,85.7 556.7,84.4 560.6,88.2 561.4,91.9Z"],["LTU","Lithuania","Europe","M553.0,65.1 553.4,66.2 551.9,67.0 551.7,68.4 547.7,69.4 546.0,68.3 545.8,67.0 542.7,66.2 542.0,64.1 544.1,63.3 549.4,63.3 553.0,65.1Z"],["LVA","Latvia","Europe","M552.0,60.6 554.7,61.1 556.1,63.7 553.0,65.1 549.4,63.3 544.1,63.3 542.0,64.1 541.7,62.3 542.4,60.7 544.2,59.9 546.0,61.7 547.6,61.7 547.6,59.8 549.2,59.4 552.0,60.6Z"],["EST","Estonia","Europe","M549.8,55.6 554.3,56.3 553.3,57.6 554.3,59.8 553.6,60.6 552.0,60.6 549.2,59.4 547.6,59.8 547.6,58.4 546.9,58.7 545.5,57.9 545.1,56.6 549.8,55.6Z"],["DEU","Germany","Europe","M528.7,69.8 529.3,71.1 528.8,71.7 531.2,76.6 529.8,76.6 525.6,78.8 526.4,80.8 528.8,82.6 527.4,84.2 527.7,86.4 526.0,85.8 522.6,86.2 522.3,86.9 518.2,85.4 516.0,86.0 517.1,82.2 514.1,81.7 513.0,81.0 512.7,79.2 512.4,74.7 513.6,74.7 514.1,73.7 514.5,69.9 516.1,69.8 516.6,70.3 517.9,69.1 517.2,66.7 520.0,66.7 520.1,67.6 522.2,68.2 522.2,69.1 525.3,68.0 528.7,69.8Z"],["BGR","Bulgaria","Europe","M549.7,95.5 550.5,96.7 556.3,97.1 559.8,95.7 562.9,97.0 561.4,100.3 562.4,101.9 560.4,101.5 558.2,102.4 558.4,103.9 556.4,104.2 554.7,103.1 551.3,103.9 551.0,101.9 549.7,101.0 550.8,98.4 549.6,97.2 549.2,96.1 549.7,95.5Z"],["GRC","Greece","Europe","M561.0,122.0 560.8,122.9 557.5,123.2 554.5,122.1 554.8,120.8 556.2,121.8 561.0,122.0ZM547.2,105.3 554.7,103.1 556.4,104.2 558.4,103.9 558.2,102.4 559.4,103.2 558.5,105.4 555.9,105.0 553.3,105.8 555.0,107.4 552.7,107.9 551.3,106.4 551.0,107.0 553.0,110.2 552.2,110.9 554.8,113.1 555.0,114.8 552.8,114.0 553.7,115.6 552.2,115.9 553.4,118.6 551.8,118.6 549.8,117.3 548.1,112.9 545.6,108.9 547.2,105.3Z"],["TUR","Turkey","Asia","M602.8,116.3 601.8,116.8 598.1,115.6 590.9,117.7 587.7,117.1 585.3,118.0 584.5,117.4 584.6,119.1 583.6,120.4 582.5,119.0 583.2,117.9 579.8,117.4 578.5,119.2 575.1,119.5 573.0,117.9 570.5,117.8 570.1,119.1 568.6,119.4 566.1,117.8 563.6,117.8 561.9,114.8 560.0,113.2 560.9,110.8 559.2,109.4 561.4,106.6 564.8,106.4 565.5,104.2 569.8,104.6 574.6,101.9 578.3,101.8 586.0,105.0 590.5,104.8 592.8,103.3 595.2,103.1 597.7,104.6 598.4,107.1 601.3,108.7 599.9,109.5 601.3,112.9 601.0,113.9 602.8,116.3ZM558.2,102.4 560.4,101.5 562.4,101.9 562.8,103.0 564.9,104.0 564.6,104.7 561.9,104.9 559.4,107.4 558.5,105.4 559.4,103.2 558.2,102.4Z"],["ALB","Albania","Europe","M547.2,105.3 545.6,108.9 543.7,107.1 543.6,102.7 542.9,101.4 543.8,99.9 545.6,101.3 546.2,104.6 547.2,105.3Z"],["HRV","Croatia","Europe","M535.7,89.1 538.2,90.6 540.8,90.8 542.2,92.6 541.5,93.7 537.0,92.7 535.6,93.3 534.8,92.7 534.4,93.8 539.1,98.9 541.2,100.0 541.0,100.5 535.3,97.6 533.3,95.5 533.7,95.3 532.5,93.1 531.1,92.7 530.5,93.9 529.8,92.9 529.8,91.9 533.3,92.0 534.1,89.8 535.7,89.1Z"],["CHE","Switzerland","Europe","M520.5,86.3 520.4,87.4 522.5,88.0 522.4,89.1 519.8,89.3 519.4,90.4 518.0,90.0 515.8,91.1 514.0,89.3 513.0,89.7 513.0,88.5 514.5,86.9 514.4,86.2 517.8,86.0 518.2,85.4 520.5,86.3Z"],["LUX","Luxembourg","Europe","M512.7,79.2 513.0,81.0 512.0,80.8 512.1,79.3 512.7,79.2Z"],["BEL","Belgium","Europe","M512.8,77.4 512.0,80.8 510.1,79.6 509.0,79.8 506.5,77.5 505.5,77.4 505.2,76.5 510.3,75.6 512.8,77.4Z"],["NLD","Netherlands","Europe","M514.1,70.5 514.5,71.3 514.1,73.7 513.6,74.7 512.4,74.7 512.8,77.4 510.3,75.6 506.9,76.0 507.9,75.3 509.6,71.5 514.1,70.5Z"],["PRT","Portugal","Europe","M479.9,102.3 481.6,101.1 482.1,102.5 485.1,102.3 485.7,103.7 484.6,104.5 484.0,108.7 483.0,108.9 483.9,110.7 483.2,112.7 484.0,113.6 482.7,115.5 482.9,116.5 481.9,117.3 479.5,117.2 479.8,113.0 478.3,111.6 480.3,105.6 479.9,102.3Z"],["ESP","Spain","Europe","M482.9,116.5 482.7,115.5 484.0,113.6 483.2,112.7 483.9,110.7 483.0,108.9 484.0,108.7 484.6,104.5 485.7,103.7 485.1,102.3 482.1,102.5 481.6,101.1 479.9,102.3 480.1,100.2 479.2,99.0 482.4,96.9 495.8,97.8 496.7,98.9 500.8,100.2 501.6,99.6 504.1,100.9 506.6,100.6 506.8,102.2 504.7,104.2 501.8,104.8 499.4,109.9 500.3,111.6 498.9,112.9 498.4,114.9 496.7,115.5 495.1,117.8 489.9,117.8 487.6,120.0 486.4,119.8 485.0,117.0 482.9,116.5Z"],["IRL","Ireland","Europe","M487.4,69.5 487.7,71.3 486.0,73.6 482.3,75.1 479.4,74.7 481.2,72.0 480.3,69.4 484.8,66.3 485.1,67.6 484.6,69.0 487.4,69.5Z"],["NCL","New Caledonia","Oceania","M906.4,307.2 910.4,314.0 909.1,314.8 907.0,312.4 905.4,307.2 906.4,307.2Z"],["SLB","Solomon Is.","Oceania","M907.6,273.9 909.9,276.0 908.2,276.0 907.6,273.9ZM908.9,271.8 908.4,272.4 906.8,267.4 907.6,267.4 908.9,271.8ZM906.6,272.7 904.1,272.5 904.1,270.6 905.6,271.1 906.6,272.7ZM904.5,266.4 905.0,268.2 901.2,264.4 901.6,264.0 904.5,266.4ZM897.3,261.6 899.5,264.1 898.0,263.5 897.3,261.6Z"],["NZL","New Zealand","Oceania","M902.0,367.6 893.9,373.9 891.2,375.1 890.9,373.9 894.2,371.5 894.9,369.8 893.4,368.7 894.4,367.6 896.8,366.5 900.5,362.3 901.5,359.7 902.0,353.5 903.1,353.3 903.1,355.0 904.4,355.8 902.3,361.7 903.9,359.7 904.4,360.5 902.9,362.8 905.4,364.0 907.6,362.9 908.5,363.2 903.7,367.6 902.0,367.6ZM874.0,380.5 879.9,377.5 886.0,372.9 888.7,371.6 887.6,374.0 890.2,372.8 889.8,374.1 888.7,375.3 881.2,380.0 880.7,381.3 876.1,382.5 869.8,387.2 865.1,389.2 860.5,388.0 861.1,387.0 864.2,384.9 869.5,382.1 874.0,380.5Z"],["AUS","Australia","Oceania","M827.9,373.5 832.8,372.7 830.3,376.2 828.8,377.2 826.8,379.5 826.6,378.7 823.6,380.7 821.9,380.5 824.1,373.5 825.2,372.2 827.9,373.5ZM797.3,346.3 791.6,348.7 789.0,351.6 780.0,351.8 774.1,355.2 770.9,355.1 768.3,352.5 769.2,350.7 771.3,349.6 772.9,346.3 773.8,339.4 774.6,337.6 774.4,326.9 775.0,328.3 775.1,325.3 776.3,327.5 776.8,325.8 776.3,321.3 778.7,316.9 779.0,315.0 780.7,312.6 780.2,315.1 781.8,312.9 787.9,309.1 789.7,309.3 794.9,306.7 799.1,305.8 803.7,300.8 804.7,297.7 807.1,294.8 807.5,297.7 808.7,297.0 808.1,295.5 809.3,293.8 810.2,294.6 811.1,292.0 813.7,289.0 815.1,288.4 815.3,287.5 816.3,287.9 816.5,287.1 819.0,286.1 821.5,289.7 824.6,290.0 824.5,288.1 827.5,284.6 827.3,283.7 828.7,281.8 830.5,280.6 833.9,280.3 834.2,278.6 832.5,277.5 833.9,277.0 836.6,279.2 840.7,280.8 843.9,279.5 844.8,281.2 842.6,284.3 841.7,284.4 841.7,285.8 839.4,289.1 839.3,290.1 846.7,297.0 846.8,298.1 848.9,299.2 850.8,298.1 852.7,294.8 854.8,290.3 856.7,281.3 859.8,275.4 861.0,282.8 860.8,288.6 862.7,287.3 864.1,290.0 863.3,294.4 863.7,296.5 863.0,303.4 867.6,308.1 867.0,308.9 867.7,311.0 867.3,314.6 868.6,313.8 869.0,315.3 869.8,314.8 868.9,318.2 871.2,324.1 870.8,326.7 868.9,330.6 868.7,333.3 861.3,344.5 858.7,347.4 856.0,348.9 847.9,357.1 843.8,362.4 841.7,363.4 839.1,363.6 832.1,367.2 830.1,365.4 831.5,363.8 826.4,366.6 821.2,364.2 820.9,362.3 822.2,358.5 821.8,357.2 819.8,356.9 821.4,355.4 822.1,353.1 819.8,355.2 817.4,355.8 822.6,350.8 823.6,348.5 818.3,352.2 816.1,354.7 815.0,353.4 815.9,351.7 815.0,348.3 815.8,347.6 810.6,344.1 806.2,344.4 799.4,346.5 797.3,346.3Z"],["LKA","Sri Lanka","Asia","M707.4,213.2 707.2,216.8 704.0,218.5 702.7,215.8 701.9,210.9 702.6,205.4 704.5,207.2 707.4,213.2Z"],["CHN","China","Asia","M772.0,177.1 769.8,176.1 769.0,173.2 769.9,171.7 773.8,170.8 774.7,172.1 773.8,175.5 772.0,177.1ZM678.4,100.9 677.5,99.3 678.7,98.5 674.6,93.5 679.2,91.8 678.4,86.8 683.1,87.7 683.7,86.5 682.3,83.7 684.0,83.5 685.3,81.4 686.9,83.3 689.5,84.8 693.1,85.8 695.8,88.0 696.6,91.3 698.0,92.5 704.0,93.4 709.1,95.5 713.6,99.8 723.6,100.0 730.3,102.2 733.0,102.2 734.4,103.1 736.2,101.5 742.5,100.4 744.5,99.4 746.2,96.9 743.9,94.9 743.9,93.0 747.9,93.9 751.7,91.3 753.1,88.6 757.9,88.6 757.4,87.6 751.8,84.8 750.8,85.8 747.5,85.7 746.1,84.6 745.2,79.8 748.5,80.9 750.2,79.2 749.3,78.0 749.4,74.4 748.2,72.9 746.6,72.3 747.2,71.0 749.4,70.6 752.0,70.5 758.4,72.2 768.6,80.2 773.0,81.0 777.0,83.0 779.9,85.5 783.2,85.5 787.0,83.7 790.1,92.9 787.1,92.4 786.0,93.4 788.3,95.8 790.3,99.2 789.2,99.3 790.2,100.8 787.7,99.1 787.9,100.7 785.3,101.9 786.6,103.5 784.6,103.4 782.9,102.5 780.5,108.0 775.0,111.1 775.4,109.7 774.3,108.6 774.9,106.6 772.8,105.0 770.1,108.1 769.8,110.0 767.7,110.2 767.3,111.6 769.6,113.6 771.7,114.1 772.5,115.5 774.8,116.3 776.2,114.2 780.4,115.4 781.6,117.0 778.8,117.9 777.1,121.1 776.9,123.2 780.2,124.9 782.6,128.0 788.0,133.2 789.0,135.6 787.9,136.4 789.2,138.1 791.0,139.1 792.0,144.2 790.8,144.5 789.0,156.1 784.0,161.9 781.3,162.3 780.2,163.7 779.1,162.7 778.2,164.3 772.7,166.5 772.8,170.0 771.4,170.2 770.2,167.8 770.4,166.5 763.1,165.1 761.6,163.8 761.5,161.9 757.6,160.0 756.0,161.8 751.7,162.1 749.5,163.4 750.8,167.2 749.4,167.1 748.6,165.0 747.1,165.9 743.7,164.1 743.8,161.4 742.0,160.7 740.7,157.7 738.2,158.3 737.5,154.4 739.0,151.7 737.6,146.5 734.9,143.9 730.8,143.6 731.2,142.3 729.5,140.3 728.2,141.7 725.9,140.9 722.3,145.3 720.5,145.7 716.0,144.0 714.0,147.2 713.1,144.7 711.8,145.4 706.0,144.3 701.6,142.3 700.4,140.7 695.9,138.2 693.8,137.2 693.0,138.0 686.2,133.8 684.5,130.3 686.3,130.7 685.9,129.1 684.5,127.5 684.0,125.0 680.3,121.4 676.1,120.2 674.7,117.8 671.8,115.5 670.6,112.6 668.3,112.3 666.8,109.5 667.2,108.8 666.7,108.1 668.3,106.7 672.2,106.5 672.4,104.7 675.1,104.3 678.4,100.9Z"],["TWN","Taiwan","Asia","M796.5,154.7 796.9,161.9 796.7,164.6 793.5,159.4 795.0,153.7 796.5,154.7Z"],["ITA","Italy","Europe","M522.5,88.0 523.8,88.4 526.1,87.4 526.7,88.4 529.8,89.1 530.3,91.6 528.5,91.2 526.8,92.2 526.8,94.4 527.6,95.9 529.8,97.3 531.1,99.7 533.7,102.1 535.5,102.0 536.1,102.7 535.5,103.3 541.4,106.8 541.3,108.4 540.0,107.0 538.0,106.5 537.2,108.4 538.9,109.5 538.7,111.1 537.8,111.3 536.8,113.8 535.8,114.1 536.6,110.9 534.8,107.7 524.9,100.9 523.3,99.2 522.4,96.4 519.5,95.1 516.4,97.0 516.6,95.8 515.4,95.4 514.7,93.2 515.4,92.4 514.8,90.5 515.8,91.1 518.0,90.0 519.4,90.4 519.8,89.3 522.4,89.1 522.5,88.0ZM528.7,113.4 535.4,113.1 534.8,118.0 528.5,115.0 528.7,113.4ZM519.5,105.2 520.6,104.2 522.1,106.3 521.9,110.3 520.9,110.1 520.0,111.1 519.1,110.3 518.3,105.0 519.5,105.2Z"],["DNK","Denmark","Europe","M520.0,66.7 517.2,66.7 516.3,65.3 516.0,62.8 516.9,61.5 518.6,61.3 520.7,60.0 520.3,62.0 521.7,63.0 519.3,65.5 520.0,66.7ZM524.6,63.9 525.4,65.1 524.4,67.1 522.1,65.7 521.8,64.7 524.6,63.9Z"],["GBR","United Kingdom","Europe","M487.4,69.5 484.6,69.0 485.1,67.6 484.8,66.3 486.5,66.2 488.6,67.7 487.4,69.5ZM493.7,70.7 494.0,69.2 492.7,67.6 490.2,67.2 489.8,66.5 490.6,65.4 489.9,64.7 488.8,65.9 488.8,63.5 487.8,62.2 488.7,59.8 490.3,57.9 494.2,57.9 492.0,60.4 496.2,60.1 495.6,62.0 493.8,64.2 495.8,64.4 497.7,67.6 499.1,68.0 501.0,71.9 503.5,72.4 503.2,74.0 502.2,74.8 503.0,76.1 501.1,77.5 494.8,78.2 493.8,77.7 492.4,78.9 490.5,78.6 489.0,79.7 487.9,79.1 491.0,76.3 492.9,75.8 489.7,75.3 489.1,74.3 491.3,73.5 490.2,72.1 490.7,70.4 493.7,70.7Z"],["ISL","Iceland","Europe","M474.0,41.0 473.4,42.3 475.2,43.7 472.7,45.2 465.5,47.0 458.1,46.1 460.1,45.1 456.3,44.1 459.6,43.8 459.7,43.2 456.0,42.7 457.5,41.4 460.3,41.1 462.8,42.5 465.7,41.4 467.9,41.9 471.0,40.9 474.0,41.0Z"],["AZE","Azerbaijan","Asia","M603.5,102.3 607.1,104.4 608.4,102.5 611.6,106.1 613.5,107.0 611.7,107.3 611.7,110.6 611.0,111.3 611.4,112.8 609.1,111.4 609.6,109.9 608.7,109.0 605.7,111.5 605.2,109.4 603.0,108.1 603.4,107.2 600.7,104.1 601.1,103.7 604.2,104.7 603.0,102.7 603.5,102.3ZM604.9,111.6 603.3,111.2 601.3,108.7 603.5,109.4 604.9,111.6Z"],["GEO","Georgia","Asia","M588.1,97.8 593.7,98.4 597.5,100.3 600.9,100.5 603.5,102.3 603.0,102.7 604.4,104.3 601.1,103.7 597.7,104.6 595.2,103.1 592.8,103.3 592.9,102.0 591.9,100.1 588.1,97.8Z"],["PHL","Philippines","Asia","M805.4,197.3 802.3,193.0 804.5,193.1 805.6,194.3 805.4,197.3ZM809.4,205.7 810.3,201.8 811.7,201.6 811.6,203.8 813.0,200.6 813.2,203.8 811.3,208.1 809.4,205.7ZM819.3,207.2 820.9,214.3 820.4,217.5 819.1,214.0 818.1,215.7 819.1,218.2 818.5,219.8 815.4,217.8 814.4,215.4 815.1,213.7 813.3,212.1 812.6,213.6 811.4,213.4 809.7,215.3 809.2,214.3 809.9,211.4 812.7,209.2 813.7,210.7 815.5,209.8 815.8,208.3 817.6,208.2 817.1,205.6 819.3,207.2ZM802.2,202.9 796.8,210.3 800.6,203.5 801.4,200.1 802.2,202.9ZM803.5,176.2 803.9,178.4 805.3,180.8 805.3,183.6 804.0,184.7 804.2,187.4 805.3,190.1 807.7,190.1 811.2,191.9 812.3,196.1 808.8,192.7 808.4,193.9 806.4,191.9 804.2,192.4 802.8,191.7 803.3,189.4 802.4,188.6 802.3,189.9 800.0,186.5 799.3,183.2 800.5,184.3 799.7,176.1 803.0,177.0 803.5,176.2ZM808.1,203.3 807.1,198.3 810.4,199.4 810.6,200.8 808.1,203.3ZM815.2,196.1 817.4,201.2 815.3,200.3 816.5,203.5 815.4,204.3 814.9,201.9 814.1,201.7 813.4,199.7 814.9,199.9 814.7,198.7 812.7,196.1 815.2,196.1Z"],["MYS","Malaysia","Asia","M754.6,220.8 754.4,216.2 756.6,217.7 756.9,219.5 758.6,219.0 759.3,217.6 761.5,220.0 762.7,222.3 763.4,229.4 764.3,230.3 765.3,234.5 763.5,234.8 758.0,229.5 754.6,220.8ZM799.7,224.8 794.6,224.2 791.8,234.1 789.7,234.8 787.3,233.8 784.6,235.9 781.3,236.3 779.6,234.4 779.1,232.1 781.0,233.3 783.0,232.6 783.4,229.7 787.5,228.3 790.3,223.4 791.6,225.2 792.0,224.1 793.3,224.2 793.3,220.3 796.1,215.2 797.2,215.2 798.6,217.0 798.8,218.4 802.8,220.4 802.7,221.8 801.0,221.9 801.5,223.6 799.7,224.8Z"],["BRN","Brunei","Asia","M793.3,220.3 793.3,224.2 792.0,224.1 791.6,225.2 790.3,223.4 793.3,220.3Z"],["SVN","Slovenia","Europe","M529.8,89.1 531.6,89.3 534.9,88.1 535.7,89.1 534.1,89.8 533.3,92.0 529.8,91.9 530.3,91.6 529.8,89.1Z"],["FIN","Finland","Europe","M550.3,34.9 550.0,37.4 553.1,38.7 551.9,40.1 554.6,42.3 553.9,44.0 555.9,45.6 555.6,46.9 558.7,48.4 558.3,49.5 553.6,53.6 543.9,55.1 542.6,53.8 540.6,53.1 540.6,50.9 539.3,48.9 540.0,47.7 546.2,43.7 545.8,42.9 543.1,41.9 542.3,41.2 541.6,38.2 536.0,36.1 536.9,35.6 539.1,36.6 543.4,36.9 544.8,36.1 545.3,34.8 547.8,34.2 550.3,34.9Z"],["SVK","Slovakia","Europe","M547.7,82.0 546.6,84.1 544.2,83.3 538.2,85.6 536.2,84.6 535.9,83.7 536.3,82.7 537.9,82.5 539.1,80.9 540.7,80.7 541.9,81.7 545.6,81.0 547.7,82.0Z"],["CZE","Czechia","Europe","M529.8,76.6 533.9,77.7 533.9,78.4 535.0,79.0 535.3,78.3 536.8,78.6 537.0,79.4 538.6,79.6 539.8,80.9 536.0,83.3 532.3,82.1 530.5,83.4 526.4,80.8 525.6,78.8 529.8,76.6Z"],["ERI","Eritrea","Africa","M591.3,189.8 591.9,181.2 594.4,179.7 595.5,177.8 598.1,184.7 608.4,195.6 606.6,196.1 602.6,190.8 600.3,189.4 598.0,188.7 596.6,189.5 594.9,188.0 594.3,190.5 591.3,189.8Z"],["JPN","Japan","Asia","M821.8,110.2 821.6,113.3 823.6,116.4 824.2,118.8 825.5,120.3 825.6,122.5 823.4,124.0 819.4,124.1 818.0,127.7 815.8,126.5 814.5,124.2 810.8,124.9 808.8,126.3 806.1,126.4 809.6,128.7 810.6,134.0 809.7,135.3 808.0,134.1 807.2,131.3 805.3,130.3 803.3,128.2 805.0,127.2 807.3,121.6 811.5,120.7 814.3,121.3 813.6,115.9 815.9,117.3 818.0,113.1 817.1,109.5 814.5,106.1 814.2,104.3 816.2,103.7 820.2,107.8 821.8,110.2ZM817.9,96.3 818.5,95.1 821.5,98.3 818.8,99.1 819.0,101.9 814.0,100.0 815.1,103.1 812.6,103.2 810.3,100.3 809.8,98.1 812.0,97.9 808.5,91.8 813.4,94.7 817.9,96.3ZM810.0,127.7 810.3,125.8 811.8,126.2 812.1,124.9 814.2,125.6 815.0,126.6 814.7,128.5 813.2,127.5 812.4,128.2 812.7,130.0 810.7,129.2 810.0,127.7Z"],["PRY","Paraguay","South America","M356.1,306.4 357.2,309.3 357.7,313.7 360.4,314.4 361.3,313.7 363.1,314.6 364.8,319.9 367.5,320.1 367.6,328.5 365.9,331.0 364.0,331.5 358.7,330.1 360.2,325.2 359.6,323.8 351.5,319.6 346.1,314.3 347.1,305.6 353.6,304.7 356.1,306.4Z"],["YEM","Yemen","Asia","M628.9,174.4 632.5,182.3 630.8,183.2 630.5,185.8 624.2,188.8 622.2,191.2 614.7,193.6 613.2,195.6 609.4,195.8 606.6,187.1 607.1,186.9 606.8,183.3 607.8,182.2 608.0,179.2 609.1,180.0 616.4,180.2 617.2,181.3 618.3,180.7 619.7,177.2 621.9,175.7 628.9,174.4Z"],["SAU","Saudi Arabia","Asia","M583.5,140.6 586.2,141.1 587.5,139.0 589.3,138.6 590.3,137.0 587.5,133.8 592.4,131.7 599.2,134.8 606.9,141.2 613.5,141.7 614.4,143.3 616.0,143.2 617.4,146.0 621.1,149.2 621.9,152.7 623.6,155.5 625.1,155.9 627.3,161.2 634.9,162.8 635.3,162.2 636.8,164.5 636.0,171.1 628.9,174.4 621.9,175.7 619.7,177.2 618.3,180.7 617.2,181.3 616.4,180.2 609.1,180.0 608.0,179.2 607.8,182.2 606.8,183.3 601.4,172.8 598.3,170.0 596.4,166.8 595.8,162.6 594.0,158.9 591.4,157.0 589.6,152.7 584.4,144.8 583.2,144.8 583.5,140.6Z"],["ATA","Antarctica","Antarctica","M422.3,455.0 425.4,454.8 430.2,455.5 431.2,456.1 431.9,457.1 421.3,458.0 417.6,458.0 415.3,457.7 415.3,457.3 419.7,456.7 422.3,455.0ZM396.1,457.3 403.1,457.4 404.5,456.7 406.4,457.1 406.2,458.0 399.4,457.9 396.1,457.3ZM374.0,445.5 377.0,445.4 376.9,444.6 375.4,442.5 375.8,441.7 377.2,441.4 381.9,444.3 383.7,445.8 383.8,447.0 380.4,447.5 378.1,447.5 378.5,446.9 375.0,447.3 373.3,446.8 372.6,446.2 374.0,445.5ZM326.7,446.6 327.4,446.3 336.2,446.6 338.1,447.5 330.4,447.5 328.3,447.2 326.7,446.6ZM296.0,449.3 295.7,448.8 300.5,449.3 302.2,449.0 300.9,449.9 296.0,449.3ZM287.9,449.0 288.6,448.7 294.1,449.6 290.7,449.4 287.9,449.0ZM239.9,455.6 240.1,455.2 243.4,455.4 247.6,456.1 248.9,456.6 246.1,456.7 239.9,455.6ZM774.8,460.6 771.5,462.0 228.5,462.0 225.2,460.6 225.9,460.3 229.1,460.5 230.8,460.3 233.6,460.5 235.3,460.2 239.5,460.1 244.9,460.5 259.4,460.9 263.5,460.8 274.1,461.0 281.9,460.8 281.7,460.5 270.5,460.4 268.8,460.1 264.4,460.0 264.2,459.2 263.3,458.8 255.6,458.1 262.8,458.0 265.6,458.3 270.6,457.4 269.3,457.0 263.9,456.4 254.2,456.1 247.7,455.0 244.6,453.6 247.8,454.1 252.5,453.9 254.7,454.4 257.1,454.3 263.5,453.1 261.2,452.2 260.9,451.7 262.6,451.5 264.3,451.9 276.5,450.2 300.3,450.5 305.3,449.8 307.8,450.1 310.6,449.4 315.2,450.8 316.3,450.4 323.8,451.4 327.8,451.1 335.3,451.6 335.5,451.0 332.5,450.0 330.2,449.9 328.6,449.4 325.7,447.7 333.8,448.1 337.3,449.1 339.7,449.2 345.5,448.5 349.6,448.8 349.9,447.6 351.9,448.3 356.1,448.4 358.0,449.0 364.7,449.6 365.7,448.5 367.9,449.1 370.1,448.9 373.6,449.7 375.7,449.6 384.6,448.3 386.6,447.5 385.8,446.1 381.2,442.9 381.2,440.1 379.6,438.6 384.0,433.8 392.8,430.4 394.1,430.9 391.7,432.7 388.8,432.6 386.8,433.6 386.4,435.0 388.2,436.4 385.7,437.0 383.9,439.0 384.1,439.7 386.5,441.1 389.9,442.0 394.0,444.6 398.5,448.5 398.9,449.3 397.7,450.4 395.7,450.6 394.6,451.5 386.8,452.8 385.9,453.3 375.2,453.4 376.2,453.9 378.8,454.1 382.3,454.9 380.8,455.2 378.0,455.1 376.0,455.4 376.6,456.2 381.8,457.3 407.7,459.1 410.5,459.7 422.8,458.6 433.7,458.9 434.5,458.5 436.6,458.3 440.5,458.3 455.3,457.4 453.2,456.7 453.1,456.3 443.8,456.5 443.2,456.1 443.0,455.3 453.3,453.4 463.5,452.7 471.3,451.4 474.1,450.5 474.5,449.9 472.7,449.6 474.2,448.5 479.3,447.4 482.4,445.5 487.4,446.2 487.4,445.6 488.3,445.0 490.1,445.1 490.6,445.8 492.6,445.9 498.9,445.5 499.6,446.1 510.8,444.2 513.4,443.2 514.6,443.7 516.5,443.4 518.5,444.8 523.2,443.3 525.4,443.4 526.0,444.1 527.5,443.4 533.3,443.2 537.0,443.5 538.7,444.6 546.6,444.2 555.5,442.8 559.5,440.7 563.0,442.1 564.8,441.9 566.9,443.0 573.6,440.9 582.4,439.1 584.0,439.3 587.3,438.1 590.6,437.7 591.3,437.0 593.1,436.5 598.5,435.6 601.6,435.9 602.8,436.5 602.5,437.3 604.5,438.5 608.5,439.7 610.1,439.8 613.8,438.7 621.7,439.7 621.4,442.0 620.6,442.8 616.8,443.9 616.5,444.6 618.5,444.6 615.1,446.5 617.9,447.1 620.0,446.9 625.3,444.6 627.8,443.2 634.9,442.5 639.1,440.4 647.3,438.3 654.5,438.2 656.2,437.7 658.3,436.4 658.5,437.8 659.7,438.2 667.8,438.1 670.1,438.7 677.4,438.4 686.2,435.1 689.5,437.8 697.3,437.4 701.2,436.2 705.1,435.7 706.9,437.4 708.9,437.3 713.1,438.4 721.0,436.9 730.3,437.5 742.4,436.4 745.3,434.6 745.7,435.2 744.3,437.5 745.3,437.8 759.7,437.8 760.1,438.4 758.8,439.1 759.1,439.6 761.6,440.5 766.6,441.4 768.6,441.4 770.7,440.8 772.7,442.3 776.2,442.7 777.4,444.4 786.5,444.8 790.6,446.2 789.2,446.9 781.6,449.3 774.3,450.3 768.4,451.8 765.3,452.8 763.2,453.9 762.6,455.2 765.3,455.3 765.0,455.8 755.8,456.2 749.3,457.9 753.0,459.1 759.6,459.8 759.7,460.1 763.8,460.2 764.8,460.4 769.3,460.3 774.8,460.6Z"],["","N. Cyprus","Asia","M576.0,122.5 576.4,121.7 580.0,120.9 578.6,122.2 578.9,122.7 576.0,122.5Z"],["CYP","Cyprus","Asia","M574.9,122.6 577.5,122.4 579.0,123.0 576.8,124.2 575.6,123.8 574.9,122.6Z"],["MAR","Morocco","Africa","M495.0,122.4 497.4,130.2 496.9,131.4 491.4,133.4 491.2,135.7 488.5,137.0 487.5,138.6 483.2,139.9 479.2,142.3 478.8,147.8 472.5,148.5 469.6,155.4 466.1,158.9 465.1,163.5 463.7,166.1 458.1,166.4 461.0,158.8 463.3,156.2 465.1,150.6 466.7,149.4 469.7,144.8 471.9,144.5 477.2,138.8 476.8,134.8 478.1,130.5 479.7,128.4 483.9,125.7 486.3,120.6 488.0,120.6 489.4,121.9 495.0,122.4Z"],["EGY","Egypt","Africa","M590.6,164.5 561.4,164.5 559.7,141.0 558.8,138.4 559.3,136.5 558.8,135.1 559.5,133.6 562.6,133.6 568.6,135.8 571.2,133.9 573.2,133.7 575.0,134.0 575.8,135.6 576.2,134.6 580.1,135.5 581.1,134.7 583.3,140.2 582.1,145.5 581.6,146.1 579.5,143.6 577.0,139.3 582.6,150.9 587.1,158.2 587.0,160.9 590.6,164.5Z"],["LBY","Libya","Africa","M559.7,141.0 561.8,171.1 559.0,171.1 559.0,172.5 538.8,159.8 534.7,162.9 533.3,161.1 529.3,159.6 526.2,156.1 525.1,156.7 522.6,151.1 523.5,149.7 523.6,141.9 522.5,137.6 523.7,136.9 523.5,134.2 526.9,131.1 526.9,128.7 535.9,131.4 537.2,134.2 545.4,137.7 547.5,135.4 546.8,133.0 549.0,130.0 553.8,130.3 554.8,131.7 558.8,132.6 559.5,133.6 558.8,135.1 559.3,136.5 558.8,138.4 559.7,141.0Z"],["ETH","Ethiopia","Africa","M621.1,211.6 614.3,221.8 611.0,222.0 606.4,225.5 604.7,225.5 603.7,224.4 600.6,227.2 597.0,226.6 593.7,223.7 591.9,223.7 591.0,222.6 591.0,220.7 589.7,220.1 588.1,216.4 585.1,212.5 583.5,212.3 584.3,210.4 585.7,210.3 586.5,202.6 587.7,201.7 588.8,197.7 590.3,196.0 591.3,189.8 594.3,190.5 594.9,188.0 596.6,189.5 598.0,188.7 600.3,189.4 604.5,193.0 606.6,196.1 605.0,199.2 605.4,201.2 608.0,201.6 607.5,202.8 610.5,207.5 619.0,211.6 621.1,211.6Z"],["DJI","Djibouti","Africa","M606.6,196.1 608.4,195.6 609.1,196.6 609.1,198.0 607.7,198.9 608.8,199.8 608.0,201.6 605.4,201.2 605.0,199.2 606.6,196.1Z"],["","Somaliland","Africa","M623.4,200.0 623.8,206.6 621.1,211.6 619.0,211.6 610.5,207.5 607.5,202.8 608.8,199.8 611.4,203.2 623.4,200.0Z"],["UGA","Uganda","Africa","M586.3,242.2 578.3,242.4 575.3,243.6 576.1,236.9 579.3,231.4 578.3,230.9 578.4,226.9 579.5,226.0 581.1,226.8 584.9,226.0 586.5,224.4 587.7,226.8 589.2,232.4 586.3,238.6 586.3,242.2Z"],["RWA","Rwanda","Africa","M577.4,242.9 578.4,244.8 578.3,246.8 576.2,247.0 575.4,249.0 573.9,248.7 574.6,244.5 577.4,242.9Z"],["BIH","Bosnia and Herz.","Europe","M541.2,100.0 536.2,96.0 534.4,93.8 534.8,92.7 535.6,93.3 537.0,92.7 542.3,93.7 541.9,95.0 543.1,96.0 542.9,97.4 541.3,98.5 541.2,100.0Z"],["MKD","Macedonia","Europe","M549.7,101.0 551.0,101.9 551.3,103.9 547.2,105.3 546.2,104.6 545.7,103.3 546.2,101.8 549.7,101.0Z"],["SRB","Serbia","Europe","M540.8,90.8 543.8,90.1 546.8,92.8 547.1,94.0 548.5,94.8 549.7,94.5 549.2,96.1 550.8,98.4 550.1,100.6 548.0,101.2 548.3,99.9 546.0,98.2 544.9,99.6 542.4,97.5 543.1,96.0 541.9,95.0 542.3,93.7 541.5,93.7 542.2,92.6 540.8,90.8Z"],["MNE","Montenegro","Europe","M544.5,100.2 543.8,99.9 542.9,101.4 543.2,102.3 541.0,100.5 541.3,98.5 542.4,97.5 545.0,99.3 544.5,100.2Z"],["","Kosovo","Europe","M545.9,102.4 544.5,100.2 545.6,98.4 548.3,99.9 548.0,101.2 545.9,102.4Z"],["TTO","Trinidad and Tobago","North America","M344.3,202.2 346.3,201.8 346.0,204.4 343.5,204.4 344.3,202.2Z"],["SSD","S. Sudan","Africa","M578.4,226.9 575.5,223.2 571.1,223.8 569.1,219.9 567.2,218.6 566.5,216.5 563.7,213.3 563.7,212.2 560.5,209.5 562.1,208.4 563.3,203.8 565.1,203.4 567.7,206.6 568.6,206.0 573.3,206.8 575.8,203.8 578.0,205.7 579.3,205.4 581.8,201.1 580.8,198.0 583.6,197.4 583.8,202.3 585.2,203.6 586.0,209.2 585.7,210.3 584.3,210.4 583.5,212.3 585.1,212.5 586.4,214.2 589.7,220.1 584.9,226.0 581.1,226.8 579.5,226.0 578.4,226.9Z"]];
+      const PTOS_EQEARTH = {a1:1.340264,a2:-0.081106,a3:0.000893,a4:0.003796,m:0.866025403784439,scale:169.30854247542155,ox:500.00000000,oy:238.95923134};
+      function ptosWorldProject(lon, lat) {
+        const p=PTOS_EQEARTH, lam=Number(lon)*Math.PI/180, phi=Math.max(-89.999,Math.min(89.999,Number(lat)))*Math.PI/180;
+        const theta=Math.asin(p.m*Math.sin(phi)),t2=theta*theta,t6=t2*t2*t2;
+        const x=lam*Math.cos(theta)/(p.m*(p.a1+3*p.a2*t2+t6*(7*p.a3+9*p.a4*t2)));
+        const y=theta*(p.a1+p.a2*t2+t6*(p.a3+p.a4*t2));
+        return [x*p.scale+p.ox,p.oy-y*p.scale];
+      }
+      function ptosMapGraticules() {
+        const lines=[];
+        for(let lat=-60;lat<=60;lat+=30){let pts=[];for(let lon=-180;lon<=180;lon+=3){const p=ptosWorldProject(lon,lat);pts.push((pts.length?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1));}lines.push(pts.join(' '));}
+        for(let lon=-150;lon<=180;lon+=30){let pts=[];for(let lat=-80;lat<=80;lat+=3){const p=ptosWorldProject(lon,lat);pts.push((pts.length?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1));}lines.push(pts.join(' '));}
+        return lines;
+      }
+      function ptosWorldCountryClick(code,variant,name) {
+        const c=typeof worldCountry==='function'?worldCountry(code):null;
+        if(c){if(variant==='atlas')worldMapSelect(code);else worldSimSelectMapCountry(code);}
+        else if(typeof showToast==='function')showToast(`${name||'Quốc gia này'}: bản đồ có đường biên giới, nhưng PTOS chưa có hồ sơ mô phỏng cho quốc gia này.`);
+      }
+      window.ptosWorldCountryClick=ptosWorldCountryClick;
+      window.worldRenderGeoMap = function (hostId, variant) {
+        const host=document.getElementById(hostId);if(!host)return;
+        const w=Math.max(320,host.clientWidth||1000),h=Math.max(240,host.clientHeight||480);
+        const selectedCode=variant==='atlas'?(document.getElementById('worldmap-country-select')?.value||'VNM'):(document.getElementById('worldsim-focus-country')?.value||'VNM');
+        const countries=(typeof worldSimState!=='undefined'&&worldSimState?.countries)?worldSimState.countries:WORLD_COUNTRY_BASE;
+        const byCode=new Map(countries.map(c=>[c.code,c]));
+        const palette={'Africa':'#2a7b73','Asia':'#315f9f','Europe':'#6950a2','North America':'#276c8c','South America':'#967044','Oceania':'#287c8a','Seven seas (open ocean)':'#38516f'};
+        const countryPaths=PTOS_WORLD_VECTOR_DATA.map((f)=>{
+          const [code,name,continent,d]=f,c=byCode.get(code),isSelected=code===selectedCode,isConflictA=variant==='sim'&&code===document.getElementById('worldsim-attacker')?.value,isConflictB=variant==='sim'&&code===document.getElementById('worldsim-defender')?.value;
+          const fill=isSelected?'url(#ptos-map-selected)':(c?(palette[continent]||'#3c6483'):'#172b42');
+          const safeName=String(name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+          return `<path class="ptos-map-country ${c?'is-supported':''} ${isSelected?'is-selected':''} ${isConflictA?'is-conflict-a':''} ${isConflictB?'is-conflict-b':''}" data-iso="${code}" data-name="${safeName}" d="${d}" fill="${fill}" tabindex="${c?0:-1}" role="${c?'button':'img'}" aria-label="${safeName}${c?' · mở hồ sơ PTOS':''}"><title>${safeName}${c?' · '+c.name+' · hồ sơ PTOS':''}</title></path>`;
+        }).join('');
+        const graticules=ptosMapGraticules().map(d=>`<path d="${d}" class="ptos-map-graticule"/>`).join('');
+        const markerMarkup=countries.map(c=>{
+          const [x,y]=ptosWorldProject(c.lon,c.lat),sel=c.code===selectedCode;
+          const label=sel?`<g class="ptos-map-label"><path d="M${x+8},${y-7} l12,-17 h105"/><rect x="${x+19}" y="${y-38}" width="112" height="25" rx="7"/><text x="${x+28}" y="${y-22}">${String(c.name).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text></g>`:'';
+          return `<g class="ptos-map-marker ${sel?'is-selected':''}" data-marker="${c.code}" aria-hidden="true"><circle class="ptos-marker-wave" cx="${x}" cy="${y}" r="${sel?13:7}"/><circle class="ptos-marker-dot" cx="${x}" cy="${y}" r="${sel?4.8:2.8}"/>${label}</g>`;
+        }).join('');
+        const legend=variant==='sim'?'<span><i class="ptos-map-legend-dot sim-a"></i>Quốc gia A</span><span><i class="ptos-map-legend-dot sim-b"></i>Quốc gia B</span>':'<span><i class="ptos-map-legend-dot profile"></i>Hồ sơ PTOS</span>';
+        host.innerHTML=`
+          <svg class="world-geo-svg ptos-vector-map" viewBox="0 0 1000 480" role="img" aria-label="Bản đồ thế giới vector Equal Earth, đường biên giới các quốc gia" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="ptos-map-ocean" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102844"/><stop offset=".52" stop-color="#081a30"/><stop offset="1" stop-color="#071323"/></linearGradient>
+              <linearGradient id="ptos-map-land" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5be0e7"/><stop offset="1" stop-color="#216a86"/></linearGradient>
+              <linearGradient id="ptos-map-selected" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe39a"/><stop offset=".55" stop-color="#e8a63d"/><stop offset="1" stop-color="#b96c2e"/></linearGradient>
+              <pattern id="ptos-map-sea-grid" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" fill="none" stroke="#68a9c8" stroke-opacity=".055" stroke-width="1"/></pattern>
+              <filter id="ptos-map-glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <filter id="ptos-map-marker-glow" x="-120%" y="-120%" width="340%" height="340%"><feGaussianBlur stdDeviation="3.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <rect width="1000" height="480" fill="url(#ptos-map-ocean)"/>
+            <rect width="1000" height="480" fill="url(#ptos-map-sea-grid)"/>
+            <g class="world-geo-transform">
+              <g class="ptos-map-graticules">${graticules}</g>
+              <g class="ptos-map-countries">${countryPaths}</g>
+              <g class="ptos-map-markers">${markerMarkup}</g>
+            </g>
+            <g class="ptos-map-compass" transform="translate(948 58)"><circle r="24"/><path d="M0 -17 L6 5 L0 1 L-6 5Z"/><text y="-29">N</text></g>
+            <g class="ptos-map-scale" transform="translate(28 444)"><path d="M0 0H78 M0 -4V4 M78 -4V4"/><text x="39" y="-9" text-anchor="middle">≈ 5.000 km</text></g>
+          </svg>
+          <div class="ptos-map-topline"><span class="ptos-map-kicker">PTOS / CARTOGRAPHY ENGINE</span><b>${variant==='sim'?'WORLD SIMULATION':'WORLD ATLAS'}</b><span class="ptos-map-count">${PTOS_WORLD_VECTOR_DATA.length} VÙNG ĐỊA LÝ · ${countries.length} HỒ SƠ PTOS</span></div>
+          <div class="world-geo-tools ptos-map-tools"><button type="button" title="Phóng to" onclick="worldGeoZoom('${hostId}',1.25)">+</button><button type="button" title="Thu nhỏ" onclick="worldGeoZoom('${hostId}',0.8)">−</button><button type="button" title="Đặt lại" onclick="worldGeoZoomReset('${hostId}')">◎</button></div>
+          <div class="ptos-map-legend">${legend}<span><i class="ptos-map-legend-dot selected"></i>Đang chọn</span><span><i class="ptos-map-legend-dot other"></i>Quốc gia khác</span></div>
+          <div class="world-map-foot">NATURAL EARTH 1:110M · EQUAL EARTH · BẢN ĐỒ VECTOR NGOẠI TUYẾN</div>`;
+        const svg=host.querySelector('svg.world-geo-svg');
+        const layer=svg?.querySelector('.world-geo-transform');
+        const z=(typeof worldGeoZoomLevels!=='undefined'&&worldGeoZoomLevels[hostId])||1;
+        if(layer)layer.setAttribute('transform',`translate(500 240) scale(${z}) translate(-500 -240)`);
+        host.querySelectorAll('.ptos-map-country.is-supported').forEach(path=>{
+          const click=()=>ptosWorldCountryClick(path.dataset.iso,variant,path.dataset.name);
+          path.addEventListener('click',click);
+          path.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();click();}});
+        });
+      };
+    })();
+
+    // ==================== OFFLINE 3D ENGINE CHO GAME 18 (HORROR 3D) ====================
+    function initOfflineThreeEngine() {
+      if (window.THREE) return;
+      class Vec3 {
+        constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z; }
+        set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; }
+        copy(v) { this.x = v.x; this.y = v.y; this.z = v.z; return this; }
+        clone() { return new Vec3(this.x, this.y, this.z); }
+        add(v) { this.x += v.x; this.y += v.y; this.z += v.z; return this; }
+        sub(v) { this.x -= v.x; this.y -= v.y; this.z -= v.z; return this; }
+        multiplyScalar(s) { this.x *= s; this.y *= s; this.z *= s; return this; }
+        length() { return Math.hypot(this.x, this.y, this.z); }
+        normalize() { const l = this.length() || 1; return this.multiplyScalar(1 / l); }
+        distanceTo(v) { return Math.hypot(this.x - v.x, this.y - v.y, this.z - v.z); }
+        applyEuler(e) {
+          const cy = Math.cos(e.y || 0), sy = Math.sin(e.y || 0);
+          const cp = Math.cos(e.x || 0), sp = Math.sin(e.x || 0);
+          const y1 = this.y * cp - this.z * sp;
+          const z1 = this.y * sp + this.z * cp;
+          const x2 = this.x * cy + z1 * sy;
+          const z2 = -this.x * sy + z1 * cy;
+          this.x = x2; this.y = y1; this.z = z2;
+          return this;
+        }
+      }
+      class Obj3D {
+        constructor() {
+          this.position = new Vec3();
+          this.rotation = { x: 0, y: 0, z: 0, order: 'YXZ' };
+          this.scale = new Vec3(1, 1, 1);
+          this.children = [];
+          this.parent = null;
+          this.visible = true;
+          this.userData = {};
+          this.target = null;
+        }
+        add(...objs) { objs.forEach(o => { if (o) { o.parent = this; this.children.push(o); } }); }
+        remove(o) { this.children = this.children.filter(c => c !== o); }
+        lookAt(x, y, z) {
+          const tx = typeof x === 'object' ? x.x : x;
+          const tz = typeof x === 'object' ? x.z : z;
+          this.rotation.y = Math.atan2(tx - this.position.x, tz - this.position.z);
+        }
+        getWorldPosition(target = new Vec3()) {
+          let x = this.position.x, y = this.position.y, z = this.position.z, p = this.parent;
+          while (p) { x += p.position.x; y += p.position.y; z += p.position.z; p = p.parent; }
+          return target.set(x, y, z);
+        }
+      }
+      class Mesh extends Obj3D {
+        constructor(geometry, material) { super(); this.geometry = geometry || {}; this.material = material || {}; this.castShadow = false; this.receiveShadow = false; }
+      }
+      class Scene extends Obj3D {
+        constructor() { super(); this.background = { hex: 0x03060a }; this.fog = null; }
+      }
+      class PerspectiveCamera extends Obj3D {
+        constructor(fov = 75, aspect = 1, near = 0.1, far = 200) { super(); this.fov = fov; this.aspect = aspect; this.near = near; this.far = far; }
+        updateProjectionMatrix() {}
+      }
+      class Raycaster {
+        constructor() { this.ray = { origin: new Vec3(), direction: new Vec3(0, 0, -1) }; this.far = 100; }
+        setFromCamera(coords, camera) {
+          this.ray.origin.copy(camera.position);
+          const dir = new Vec3(coords.x * 0.6, coords.y * 0.6, -1).normalize().applyEuler(camera.rotation);
+          this.ray.direction.copy(dir);
+        }
+        intersectObjects(objs, recursive = false) {
+          const hits = [];
+          const visit = (list) => {
+            for (const o of list) {
+              if (!o.visible) continue;
+              if (o.geometry) {
+                const wp = o.getWorldPosition();
+                const toObj = wp.clone().sub(this.ray.origin);
+                const dist = toObj.length();
+                if (dist <= this.far) {
+                  const proj = toObj.x * this.ray.direction.x + toObj.y * this.ray.direction.y + toObj.z * this.ray.direction.z;
+                  if (proj > 0) {
+                    const perp = Math.sqrt(Math.max(0, dist * dist - proj * proj));
+                    if (perp < 1.35) hits.push({ distance: dist, object: o, point: wp });
+                  }
+                }
+              }
+              if (recursive && o.children.length) visit(o.children);
+            }
+          };
+          visit(objs);
+          return hits.sort((a, b) => a.distance - b.distance);
+        }
+      }
+      class WebGLRenderer {
+        constructor({ canvas }) {
+          this.domElement=canvas;this.ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});
+          // Match the small subset of the Three.js renderer API used by the game.
+          // The offline renderer does not expose renderer.info by default; provide it
+          // so the game's renderer.info.autoReset assignment cannot abort startup.
+          this.info={autoReset:true,render:{calls:0,triangles:0,points:0,lines:0},memory:{geometries:0,textures:0}};
+          this.shadowMap={enabled:true,type:null};this.pixelRatio=1;this._frame=0;this._dust=Array.from({length:58},(_,i)=>({x:((i*73)%997)/997,y:((i*193)%991)/991,r:.35+(i%4)*.2,a:.08+(i%5)*.025,s:.0005+(i%7)*.00018}));
+        }
+        setPixelRatio(r){this.pixelRatio=Math.max(1,Math.min(1.8,Number(r)||1));}
+        setSize(w,h,updateStyle){const rw=Math.max(1,Math.round(w*this.pixelRatio)),rh=Math.max(1,Math.round(h*this.pixelRatio));if(this.domElement.width!==rw)this.domElement.width=rw;if(this.domElement.height!==rh)this.domElement.height=rh;if(updateStyle!==false){this.domElement.style.width=w+'px';this.domElement.style.height=h+'px';}}
+        dispose(){}
+        render(scene,camera){
+          const ctx=this.ctx,w=this.domElement.width,h=this.domElement.height;if(!ctx||!w||!h)return;
+          this._frame++;const frame=this._frame,now=frame*.016;
+          const fovScale=(h*.5)/Math.tan(((camera.fov||74)*Math.PI/180)*.5);
+          const cy=Math.cos(camera.rotation.y||0),sy=Math.sin(camera.rotation.y||0),cp=Math.cos(-(camera.rotation.x||0)),sp=Math.sin(-(camera.rotation.x||0));
+          // Convert world coordinates into camera space. Yaw uses the camera's forward rotation,
+          // not the opposite sign: this keeps rendered left/right and forward/back aligned with WASD.
+          const viewPoint=(wx,wy,wz)=>{const dx=wx-camera.position.x,dy=wy-camera.position.y,dz=wz-camera.position.z;const rx=dx*cy-dz*sy,rz1=dx*sy+dz*cy,ry=dy*cp-rz1*sp,rz=dy*sp+rz1*cp,depth=-rz;return{x:rx,y:ry,depth};};
+          const projectView=(v)=>v.depth<=.14?null:{x:w*.5+(v.x/v.depth)*fovScale,y:h*.5-(v.y/v.depth)*fovScale,depth:v.depth};
+          const project=(wx,wy,wz)=>projectView(viewPoint(wx,wy,wz));
+          const clipNear=(poly)=>{const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],ain=a.depth>.14,bin=b.depth>.14;if(ain&&bin)out.push(b);else if(ain&&!bin){const t=(.14-a.depth)/(b.depth-a.depth);out.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,depth:.14001});}else if(!ain&&bin){const t=(.14-a.depth)/(b.depth-a.depth);out.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,depth:.14001},b);}}return out;};
+          const horizon=Math.max(0,Math.min(h,h*.5+Math.tan(camera.rotation.x||0)*fovScale));
+          // Atmospheric sky and a distant emergency-light haze.
+          let g=ctx.createLinearGradient(0,0,0,Math.max(1,horizon));g.addColorStop(0,'#030811');g.addColorStop(.48,'#091522');g.addColorStop(1,'#1a202a');ctx.fillStyle=g;ctx.fillRect(0,0,w,horizon);
+          const haze=ctx.createRadialGradient(w*.49,horizon*.96,1,w*.49,horizon*.96,w*.48);haze.addColorStop(0,'rgba(104,145,166,.18)');haze.addColorStop(.42,'rgba(48,75,95,.07)');haze.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=haze;ctx.fillRect(0,0,w,horizon+38);
+          g=ctx.createLinearGradient(0,horizon,0,h);g.addColorStop(0,'#141d25');g.addColorStop(.48,'#202a31');g.addColorStop(1,'#080e14');ctx.fillStyle=g;ctx.fillRect(0,horizon,w,h-horizon);
+          // Floor tiling recedes in perspective, adding readable depth without external textures.
+          const gx0=Math.floor(camera.position.x/3)*3,gz0=Math.floor(camera.position.z/3)*3;
+          ctx.lineWidth=Math.max(.7,w/1500);ctx.strokeStyle='rgba(148,177,190,.095)';
+          for(let gx=gx0-30;gx<=gx0+30;gx+=3){const p1=project(gx,0,gz0-48),p2=project(gx,0,gz0+20);if(p1&&p2){ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();}}
+          for(let gz=gz0-48;gz<=gz0+20;gz+=3){const p1=project(gx0-30,0,gz),p2=project(gx0+30,0,gz);if(p1&&p2){ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();}}
+          // A few broken tile seams and stains make the abandoned ward feel less procedural.
+          for(let i=0;i<18;i++){const x=((i*137+Math.floor(camera.position.x*3))%w+w)%w,y=horizon+((i*71+Math.floor(camera.position.z*5))%(Math.max(1,h-horizon)));const r=2+(i%5)*1.6;ctx.fillStyle=i%3===0?'rgba(120,38,42,.055)':'rgba(160,178,184,.035)';ctx.beginPath();ctx.ellipse(x,y,r*1.8,r*.55,(i%7)*.17,0,Math.PI*2);ctx.fill();}
+          let flashOn=false,lanternOn=false;const faces=[],shadows=[];
+          const rotateLocal=(x,y,z,o)=>{let rx=x,ry=y,rz=z;if(o.rotation?.z){const a=o.rotation.z,c=Math.cos(a),s=Math.sin(a);[rx,ry]=[rx*c-ry*s,rx*s+ry*c];}if(o.rotation?.x){const a=o.rotation.x,c=Math.cos(a),s=Math.sin(a);[ry,rz]=[ry*c-rz*s,ry*s+rz*c];}if(o.rotation?.y){const a=o.rotation.y,c=Math.cos(a),s=Math.sin(a);[rx,rz]=[rx*c+rz*s,-rx*s+rz*c];}return[rx,ry,rz];};
+          const collect=(obj,ox,oy,oz)=>{
+            if(!obj.visible)return;
+            if(obj.target&&obj.intensity>.5)flashOn=true;
+            if(!obj.target&&obj.intensity>.8&&obj.distance===11)lanternOn=true;
+            const wx=ox+obj.position.x,wy=oy+obj.position.y,wz=oz+obj.position.z;
+            if(obj.geometry&&obj.material&&!obj.isGrid){
+              const geo=obj.geometry,m=obj.material;
+              if(geo.shape==='sphere'){
+                const c=project(wx,wy,wz);if(c&&c.depth<92){const radius=Math.max(1.5,(geo.w||.3)*.5*(fovScale/c.depth));faces.push({kind:'sphere',c,rad:radius,depth:c.depth,m,wx,wy,wz});}
+              }else{
+                const hw=(geo.w||1)*.5*(obj.scale?.x||1),hh=(geo.h||1)*.5*(obj.scale?.y||1),hd=(geo.d||1)*.5*(obj.scale?.z||1);
+                if(hh<.04&&wy<.05){for(const child of obj.children)collect(child,wx,wy,wz);return;}
+                const local=[[-hw,-hh,-hd],[hw,-hh,-hd],[hw,hh,-hd],[-hw,hh,-hd],[-hw,-hh,hd],[hw,-hh,hd],[hw,hh,hd],[-hw,hh,hd]];
+                const corners=local.map(v=>{const r=rotateLocal(v[0],v[1],v[2],obj);return viewPoint(wx+r[0],wy+r[1],wz+r[2]);});
+                const quads=[{idx:[0,1,2,3],shade:.83},{idx:[5,4,7,6],shade:.78},{idx:[4,0,3,7],shade:.66},{idx:[1,5,6,2],shade:.72},{idx:[3,2,6,7],shade:1.12}];
+                for(const q of quads){
+                  const clipped=clipNear(q.idx.map(k=>corners[k]));if(clipped.length<3)continue;
+                  const pts=clipped.map(projectView).filter(Boolean);if(pts.length<3)continue;
+                  const d=pts.reduce((a,p)=>a+p.depth,0)/pts.length;
+                  if(d>.15&&d<105)faces.push({kind:'quad',pts,depth:d,shade:q.shade,m,wx,wy,wz,face:q.idx[0]===3?'top':'side'});
+                }
+                const center=project(wx,Math.max(.02,wy-hh+.03),wz);if(center&&center.depth<58&&obj.castShadow){const sw=Math.max(2,(geo.w||1)*fovScale/center.depth*.36),sh=Math.max(1,(geo.d||1)*fovScale/center.depth*.22);shadows.push({x:center.x,y:center.y+sh*.35,rx:sw,ry:sh,depth:center.depth});}
+              }
+            }
+            for(const child of obj.children)collect(child,wx,wy,wz);
+          };
+          collect(scene,0,0,0);
+          // Soft contact shadows are drawn before the geometry.
+          for(const sh of shadows){const alpha=Math.max(.025,.15-sh.depth*.0018);ctx.save();ctx.globalAlpha=alpha;const rg=ctx.createRadialGradient(sh.x,sh.y,0,sh.x,sh.y,Math.max(sh.rx,sh.ry)*1.15);rg.addColorStop(0,'rgba(0,0,0,.88)');rg.addColorStop(.68,'rgba(0,0,0,.34)');rg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=rg;ctx.beginPath();ctx.ellipse(sh.x,sh.y,sh.rx,sh.ry,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+          faces.sort((a,b)=>b.depth-a.depth);
+          const lightBoost=flashOn?1.26:(lanternOn?1.12:.72);
+          for(const f of faces){
+            const m=f.m||{},hex=m.color!==undefined?m.color:0x334155,r=(hex>>16)&255,gr=(hex>>8)&255,b=hex&255,em=m.emissive!==undefined?m.emissive:0,er=(em>>16)&255,eg=(em>>8)&255,eb=em&255;
+            const fog=Math.max(.12,Math.min(1,1-f.depth/(flashOn?78:55))),shade=f.shade||1,mult=fog*shade*lightBoost;
+            const cr=Math.min(255,Math.round(r*mult+er*.82)),cg=Math.min(255,Math.round(gr*mult+eg*.82)),cb=Math.min(255,Math.round(b*mult+eb*.82));
+            ctx.save();ctx.globalAlpha=m.opacity!==undefined?m.opacity:1;
+            if(f.kind==='sphere'){
+              const rad=f.rad;const sphereGrad=ctx.createRadialGradient(f.c.x-rad*.32,f.c.y-rad*.38,Math.max(.5,rad*.03),f.c.x,f.c.y,rad*1.15);
+              sphereGrad.addColorStop(0,`rgba(${Math.min(255,cr+48)},${Math.min(255,cg+48)},${Math.min(255,cb+48)},1)`);sphereGrad.addColorStop(.42,`rgb(${cr},${cg},${cb})`);sphereGrad.addColorStop(1,`rgb(${Math.round(cr*.26)},${Math.round(cg*.28)},${Math.round(cb*.32)})`);
+              ctx.fillStyle=sphereGrad;ctx.beginPath();ctx.arc(f.c.x,f.c.y,rad,0,Math.PI*2);ctx.fill();
+              if(er+eg+eb>80){ctx.save();ctx.globalCompositeOperation='screen';ctx.shadowColor=`rgb(${er},${eg},${eb})`;ctx.shadowBlur=Math.max(3,rad*.9);ctx.fillStyle=`rgba(${er},${eg},${eb},.45)`;ctx.beginPath();ctx.arc(f.c.x,f.c.y,rad*.55,0,Math.PI*2);ctx.fill();ctx.restore();}
+            }else{
+              const p=f.pts;ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);for(let i=1;i<p.length;i++)ctx.lineTo(p[i].x,p[i].y);ctx.closePath();
+              if(m.mapCanvas){ctx.save();ctx.clip();const minX=Math.min(...p.map(v=>v.x)),maxX=Math.max(...p.map(v=>v.x)),minY=Math.min(...p.map(v=>v.y)),maxY=Math.max(...p.map(v=>v.y));if(maxX-minX>4&&maxY-minY>4)ctx.drawImage(m.mapCanvas,minX,minY,maxX-minX,maxY-minY);ctx.restore();}
+              else{
+                const minY=Math.min(...p.map(v=>v.y)),maxY=Math.max(...p.map(v=>v.y));const grad=ctx.createLinearGradient(0,minY,0,Math.max(minY+1,maxY));
+                grad.addColorStop(0,`rgb(${Math.min(255,cr+18)},${Math.min(255,cg+18)},${Math.min(255,cb+18)})`);grad.addColorStop(.55,`rgb(${cr},${cg},${cb})`);grad.addColorStop(1,`rgb(${Math.round(cr*.72)},${Math.round(cg*.74)},${Math.round(cb*.76)})`);ctx.fillStyle=grad;ctx.fill();
+              }
+              ctx.strokeStyle=f.face==='top'?'rgba(226,240,242,.22)':'rgba(5,12,19,.45)';ctx.lineWidth=Math.max(.65,Math.min(1.6,2.5/f.depth*16));ctx.stroke();
+              if(f.face==='top'&&f.depth<55){ctx.save();ctx.globalAlpha=.11;ctx.strokeStyle='#f1f5f9';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);ctx.lineTo(p[1].x,p[1].y);ctx.stroke();ctx.restore();}
+              if((er+eg+eb)>110&&f.depth<65){ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.22;ctx.shadowColor=`rgb(${er},${eg},${eb})`;ctx.shadowBlur=8;ctx.strokeStyle=`rgb(${er},${eg},${eb})`;ctx.lineWidth=1.2;ctx.stroke();ctx.restore();}
+            }
+            ctx.restore();
+          }
+          // Flashlight beam and soft local bloom.
+          if(flashOn){const beam=ctx.createRadialGradient(w*.5,h*.53,2,w*.5,h*.53,Math.max(w,h)*.58);beam.addColorStop(0,'rgba(207,231,244,.13)');beam.addColorStop(.25,'rgba(168,205,222,.075)');beam.addColorStop(.68,'rgba(104,150,174,.025)');beam.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=beam;ctx.fillRect(0,0,w,h);}
+          if(lanternOn){const warm=ctx.createRadialGradient(w*.5,h*.58,2,w*.5,h*.58,Math.max(w,h)*.42);warm.addColorStop(0,'rgba(255,181,91,.08)');warm.addColorStop(1,'rgba(255,181,91,0)');ctx.fillStyle=warm;ctx.fillRect(0,0,w,h);}
+          // Floating dust particles react subtly to the light cone.
+          ctx.save();ctx.globalCompositeOperation='screen';for(const d of this._dust){const px=((d.x*w+frame*d.s*w*.42)%w),py=(d.y*h+Math.sin(frame*.012+d.x*18)*5)%h;if(py>horizon-8){ctx.globalAlpha=d.a*(flashOn?1.45:.65);ctx.fillStyle=flashOn?'#d9eaf0':'#a9b7c2';ctx.beginPath();ctx.arc(px,py,d.r*this.pixelRatio,0,Math.PI*2);ctx.fill();}}ctx.restore();
+          // Cinematic edge falloff and subtle fine-grain finish.
+          const vig=ctx.createRadialGradient(w*.5,h*.49,h*(flashOn?.2:.08),w*.5,h*.49,Math.max(w,h)*.72);vig.addColorStop(0,'rgba(0,0,0,0)');vig.addColorStop(.62,'rgba(0,0,0,.08)');vig.addColorStop(1,'rgba(0,0,0,.76)');ctx.fillStyle=vig;ctx.fillRect(0,0,w,h);
+          ctx.save();ctx.globalAlpha=.055;ctx.fillStyle='#cbd5e1';for(let i=0;i<46;i++){const x=(i*191+frame*1.7)%w,y=(i*83+frame*.8)%h;ctx.fillRect(x,y,1*this.pixelRatio,1*this.pixelRatio);}ctx.restore();
+        }
+      }
+      window.THREE = {
+        Color: function (c) { this.hex = c; },
+        FogExp2: function (c, d) { this.color = c; this.density = d; },
+        Scene, PerspectiveCamera, WebGLRenderer, Group: Obj3D, Mesh, Raycaster, Vector3: Vec3,
+        AmbientLight: Obj3D, HemisphereLight: Obj3D,
+        PointLight: function (c, i, r) { const o = new Obj3D(); o.color = c; o.intensity = i || 1; o.distance = r || 10; return o; },
+        SpotLight: function (c, i, r) { const o = new Obj3D(); o.color = c; o.intensity = i || 1; o.distance = r || 20; o.target = new Obj3D(); return o; },
+        BoxGeometry: function (w, h, d) { return { shape: 'box', w, h, d }; },
+        PlaneGeometry: function (w, h) { return { shape: 'plane', w, h, d: 0.1 }; },
+        SphereGeometry: function (r) { return { shape: 'sphere', w: r * 2, h: r * 2, d: r * 2 }; },
+        CylinderGeometry: function (rt, rb, h) { return { shape: 'cyl', w: Math.max(rt, rb) * 2, h, d: Math.max(rt, rb) * 2 }; },
+        GridHelper: function () { const o = new Obj3D(); o.isGrid = true; return o; },
+        MeshStandardMaterial: function (opts) { return Object.assign({ color: 0x334155 }, opts || {}); },
+        MeshBasicMaterial: function (opts) { const m = Object.assign({ color: 0xffffff }, opts || {}); if (m.map && m.map.canvas) m.mapCanvas = m.map.canvas; return m; },
+        CanvasTexture: function (canvas) { return { canvas }; },
+        DoubleSide: 2, PCFSoftShadowMap: 2, SRGBColorSpace: 'srgb'
+      };
+    }
+
+    // Close any stray app overlays at boot; apps open only after an explicit launcher action.
+    (function ptosCloseStrayWindowsAtBoot(){
+      const closeInitialWindows=()=>document.querySelectorAll('[id^="app-"].fixed').forEach(app=>{
+        if(app.id==='app-drawer-panel')return;
+        app.classList.add('hidden');
+        app.classList.remove('ptos-window-open','ptos-window-closing','ptos-app-maximized','ptos-app-minimized');
+        if(app.firstElementChild)app.firstElementChild.classList.remove('ptos-window-maximized');
+      });
+      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',closeInitialWindows,{once:true});
+      else closeInitialWindows();
+    })();
+
+    // Khởi tạo chế độ đăng nhập & kiểm tra kết nối ngay khi tải trang
+    syncAuthScreenMode();
+    checkPTOSConnectivityNow(false);
+
+  
+    // ==================== ỨNG DỤNG THIẾT BỊ (CHẾ ĐỘ LAPTOP / PC) ====================
+    const PTOS_DEVICE_MODE_KEY = 'ptos_device_mode_v1';
+    const PTOS_LAPTOP_ZOOM_KEY = 'ptos_laptop_zoom_v1';
+    const ptosDeviceState = {
+      mode: (() => {
+        try {
+          const saved = window.__PTOS_SAFE_STORAGE__.getItem(PTOS_DEVICE_MODE_KEY);
+          // Start in PC mode after reload to avoid restoring a problematic full-screen phone window state.
+          return saved === 'laptop' ? 'laptop' : 'pc';
+        } catch (_) { return 'pc'; }
+      })(),
+      laptopZoom: (() => {
+        try {
+          const val = parseFloat(window.__PTOS_SAFE_STORAGE__.getItem(PTOS_LAPTOP_ZOOM_KEY));
+          return (Number.isFinite(val) && val >= 0.65 && val <= 0.98) ? val : 0.82;
+        } catch (_) { return 0.82; }
+      })()
+    };
+
+    function applyPTOSDeviceScale(notify = false) {
+      const isLaptop = ptosDeviceState.mode === 'laptop';
+      const isPhone = ptosDeviceState.mode === 'phone';
+      const zoomVal = isLaptop ? ptosDeviceState.laptopZoom : 1;
+      document.documentElement.style.zoom = '';
+      document.documentElement.style.setProperty('--ptos-app-zoom', String(zoomVal));
+      document.documentElement.dataset.deviceMode = ptosDeviceState.mode;
+
+      const pill = document.getElementById('header-device-pill');
+      const icon = document.getElementById('header-device-icon');
+      const label = document.getElementById('header-device-label');
+      const pct = Math.round(ptosDeviceState.laptopZoom * 100);
+
+      if (pill) {
+        pill.className = isPhone
+          ? 'py-1.5 px-3 text-xs rounded-xl bg-fuchsia-500/15 border border-fuchsia-400/40 text-fuchsia-200 hover:bg-fuchsia-500/25 transition flex items-center gap-1.5 font-semibold'
+          : isLaptop
+            ? 'py-1.5 px-3 text-xs rounded-xl bg-indigo-500/20 border border-indigo-400/50 text-indigo-200 hover:bg-indigo-500/30 transition flex items-center gap-1.5 font-semibold'
+            : 'py-1.5 px-3 text-xs rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-200 hover:bg-cyan-500/25 transition flex items-center gap-1.5 font-semibold';
+      }
+      if (icon) {
+        icon.dataset.ptosSvg = '';
+        icon.className = isPhone ? 'fa-solid fa-mobile-screen-button' : isLaptop ? 'fa-solid fa-laptop' : 'fa-solid fa-desktop';
+        icon.innerHTML = isPhone
+          ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="1.8" width="12" height="20.4" rx="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 4.7h4M10.5 18.8h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+          : isLaptop
+            ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 18c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z"/></svg>'
+            : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7l-2 3v1h8v-1l-2-3h7c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H3V4h18v12z"/></svg>';
+      }
+      if (label) {
+        label.textContent = isPhone ? 'Thiết bị: Điện thoại' : isLaptop ? `Thiết bị: Laptop (${pct}%)` : 'Thiết bị: PC';
+      }
+
+      renderDeviceApp();
+      try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+
+      if (notify) {
+        showToast(isPhone
+          ? 'Đã bật chế độ Điện thoại: ứng dụng toàn màn hình và Dock tối ưu cảm ứng.'
+          : isLaptop
+            ? `Đã bật chế độ Laptop (thu nhỏ ứng dụng ${pct}%, giữ nguyên ảnh màn hình).`
+            : 'Đã bật chế độ PC (giữ nguyên kích thước 100%).');
+      }
+    }
+
+    function setPTOSDeviceMode(mode) {
+      if (!['laptop', 'pc', 'phone'].includes(mode)) return;
+      ptosDeviceState.mode = mode;
+      try {
+        if (mode === 'phone') window.__PTOS_SAFE_STORAGE__.removeItem(PTOS_DEVICE_MODE_KEY);
+        else window.__PTOS_SAFE_STORAGE__.setItem(PTOS_DEVICE_MODE_KEY, mode);
+      } catch (_) {}
+      applyPTOSDeviceScale(true);
+    }
