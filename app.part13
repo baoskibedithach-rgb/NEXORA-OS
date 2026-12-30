@@ -1,0 +1,1000 @@
+          if(!newer.layers.length)newer.layers=[makeAnimationLayer()];
+          newer.frameCount=Math.max(0,Math.min(PTOS_ANIMATION_MAX_FRAMES,Number(newer.frameCount)||Math.max(0,...newer.layers.map(x=>x.frames.length))));
+          return newer;
+        }
+      } catch(_) {}
+      let legacy=[];try{const v=JSON.parse(window.__PTOS_SAFE_STORAGE__.getItem(PTOS_ANIMATION_KEY)||'[]');if(Array.isArray(v))legacy=v.filter(x=>typeof x==='string').slice(0,PTOS_ANIMATION_MAX_FRAMES);}catch(_){}
+      const layer=makeAnimationLayer('Layer 1');layer.frames=legacy;
+      return {layers:[layer],frameCount:legacy.length};
+    }
+    let ptosAnimationProject=loadAnimationProject();
+    let ptosAnimationIndex=0,ptosActiveLayerId=ptosAnimationProject.layers[0]?.id||'',ptosAnimationDrawingReady=false,ptosAnimatorTimer=null,ptosAnimatorIndex=0;
+    let ptosAnimationTool='brush',ptosAnimationGrid=true,ptosAnimationOnion=false,ptosAnimationHistory=[],ptosAnimationRedo=[],ptosAnimationPointer=null,ptosAnimatorZoom=100;
+    function drawingEditorIsOpen(){const app=document.getElementById('app-animation-draw');return !!(app&&!app.classList.contains('hidden'));}
+    function animatorEditorIsOpen(){const app=document.getElementById('app-animator');return !!(app&&!app.classList.contains('hidden'));}
+    function animationCanvas(){if(drawingEditorIsOpen())return document.getElementById('animation-draw-canvas');if(animatorEditorIsOpen())return document.getElementById('animator-draw-overlay');return document.getElementById('animation-draw-canvas');}
+    function animationDrawContext(){const c=animationCanvas();return c?c.getContext('2d'):null;}
+    function activeAnimationLayer(){return ptosAnimationProject.layers.find(x=>x.id===ptosActiveLayerId)||ptosAnimationProject.layers[0];}
+    function escapeHTML(value){return String(value).replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));}
+    function commitVisibleEditorFrame(){if(drawingEditorIsOpen()||animatorEditorIsOpen())saveActiveAnimationCel();}
+    function animationFrameCount(){return Math.max(0,ptosAnimationProject.frameCount||0);}
+    function ensureAnimationFrameCount(count){ptosAnimationProject.frameCount=Math.max(animationFrameCount(),Math.min(PTOS_ANIMATION_MAX_FRAMES,count));ptosAnimationProject.layers.forEach(l=>{while(l.frames.length<ptosAnimationProject.frameCount)l.frames.push('');});}
+    function saveAnimationFramesToStorage(){try{window.__PTOS_SAFE_STORAGE__.setItem(PTOS_ANIMATION_PROJECT_KEY,JSON.stringify(ptosAnimationProject));}catch(_){showToast('Không đủ bộ nhớ trình duyệt để lưu thêm.');}}
+    function animationBlank(ctx,canvas){ctx.clearRect(0,0,canvas.width,canvas.height);}
+    function drawImageData(ctx,data,alpha=1){return new Promise(resolve=>{if(!data){resolve();return;}const img=new Image();img.onload=()=>{ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(img,0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();resolve();};img.onerror=()=>resolve();img.src=data;});}
+    function syncAnimatorOverlayVisibility(){const overlay=document.getElementById('animator-draw-overlay');if(overlay)overlay.classList.toggle('is-hidden',!activeAnimationLayer()?.visible||!!ptosAnimatorTimer);}
+    function renderOnionSkin(){const overlay=document.getElementById('animation-onion-canvas');if(!overlay)return;const ctx=overlay.getContext('2d');ctx.clearRect(0,0,overlay.width,overlay.height);if(!ptosAnimationOnion||ptosAnimationIndex<=0)return;const layer=activeAnimationLayer();drawImageData(ctx,layer?.frames?.[ptosAnimationIndex-1]||'',.22);}
+    async function loadAnimationFrame(index){
+      const canvas=animationCanvas();if(!canvas)return;
+      const total=animationFrameCount();ptosAnimationIndex=Math.max(0,Math.min(index,Math.max(0,total-1)));ptosAnimationHistory=[];ptosAnimationRedo=[];
+      const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);
+      const layer=activeAnimationLayer();if(layer?.frames?.[ptosAnimationIndex])await drawImageData(ctx,layer.frames[ptosAnimationIndex],1);
+      renderOnionSkin();updateAnimationFrameLabel();renderAnimationFilmstrip();renderAnimatorTimeline();updateAnimatorProperties();if(animatorEditorIsOpen()){syncAnimatorOverlayVisibility();renderAnimatorStage(ptosAnimationIndex,true);}
+    }
+    function currentCanvasData(){const c=animationCanvas();return c?c.toDataURL('image/png'):'';}
+    function saveActiveAnimationCel(){const l=activeAnimationLayer();if(!l)return;ensureAnimationFrameCount(ptosAnimationIndex+1);l.frames[ptosAnimationIndex]=currentCanvasData();saveAnimationFramesToStorage();}
+    function updateAnimationFrameLabel(){const n=animationFrameCount();const label=document.getElementById('animation-frame-count');if(label)label.textContent=`${n} khung · ${n?ptosAnimationIndex+1:0}/${n}`;const cur=document.getElementById('animation-current-frame');if(cur)cur.textContent=n?`${ptosAnimationIndex+1}/${n}`:'0';const c=document.getElementById('animator-frame-count');if(c)c.textContent=`${n} khung hình`;
+    }
+    function setAnimationTool(tool){ptosAnimationTool=tool;document.querySelectorAll('[data-animation-tool]').forEach(b=>b.classList.toggle('active',b.dataset.animationTool===tool));const names={brush:'Bút vẽ',eraser:'Tẩy',line:'Đường thẳng',rect:'Hình chữ nhật'};['animation-tool-name','animator-property-tool'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=names[tool]||tool;});}
+    function setAnimationBrushSize(v){const size=Math.max(1,Math.min(60,Number(v)||5));['animation-size-label','animation-size-value'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=id==='animation-size-value'?`${size} px`:String(size);});const other=document.getElementById('animator-size');if(other&&Number(other.value)!==size)other.value=size;}
+    function setAnimationColor(v){const color=document.getElementById('animation-color');if(color)color.value=v;const name=document.getElementById('animation-color-name');if(name)name.textContent=String(v).toUpperCase();const other=document.getElementById('animator-color');if(other)other.value=v;}
+    function syncAnimatorColor(v){setAnimationColor(v);}
+    function syncAnimatorSize(v){const s=document.getElementById('animation-size');if(s)s.value=v;setAnimationBrushSize(v);}
+    function toggleAnimationGrid(on){ptosAnimationGrid=!!on;document.getElementById('animation-stage')?.classList.toggle('grid-on',ptosAnimationGrid);}
+    function toggleAnimationOnion(on){ptosAnimationOnion=!!on;renderOnionSkin();}
+    function pushAnimationUndo(){const c=animationCanvas();if(!c)return;ptosAnimationHistory.push(c.toDataURL('image/png'));if(ptosAnimationHistory.length>40)ptosAnimationHistory.shift();ptosAnimationRedo=[];}
+    async function applyAnimationSnapshot(data){const c=animationCanvas();if(!c)return;const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);await drawImageData(ctx,data,1);saveActiveAnimationCel();renderAnimationFilmstrip();}
+    function undoAnimationDraw(){if(!ptosAnimationHistory.length)return;ptosAnimationRedo.push(currentCanvasData());applyAnimationSnapshot(ptosAnimationHistory.pop());}
+    function redoAnimationDraw(){if(!ptosAnimationRedo.length)return;ptosAnimationHistory.push(currentCanvasData());applyAnimationSnapshot(ptosAnimationRedo.pop());}
+    function animationPointerPosition(e,canvas){const r=canvas.getBoundingClientRect();return {x:Math.max(0,Math.min(canvas.width,(e.clientX-r.left)*(canvas.width/r.width))),y:Math.max(0,Math.min(canvas.height,(e.clientY-r.top)*(canvas.height/r.height)))};}
+    function configureAnimationCanvas(canvas){if(!canvas||canvas.dataset.bound==='1')return;canvas.dataset.bound='1';canvas.addEventListener('pointerdown',e=>{if(canvas.id!=='animation-draw-canvas'&&canvas.id!=='animator-draw-overlay')return;e.preventDefault();canvas.setPointerCapture?.(e.pointerId);const p=animationPointerPosition(e,canvas);pushAnimationUndo();ptosAnimationPointer={start:p,last:p,tool:ptosAnimationTool,base:document.createElement('canvas')};ptosAnimationPointer.base.width=canvas.width;ptosAnimationPointer.base.height=canvas.height;ptosAnimationPointer.base.getContext('2d').drawImage(canvas,0,0);const ctx=canvas.getContext('2d');if(ptosAnimationPointer.tool==='brush'||ptosAnimationPointer.tool==='eraser'){ctx.beginPath();ctx.moveTo(p.x,p.y);applyAnimationStrokeStyle(ctx,ptosAnimationPointer.tool);ctx.lineTo(p.x+.01,p.y+.01);ctx.stroke();}});
+      canvas.addEventListener('pointermove',e=>{if(canvas.id==='animator-preview'){const p=animationPointerPosition(e,canvas);const el=document.getElementById('animator-coordinates');if(el)el.textContent=`X: ${Math.round(p.x)} · Y: ${Math.round(p.y)}`;return;}if(!ptosAnimationPointer)return;e.preventDefault();const p=animationPointerPosition(e,canvas);const ctx=canvas.getContext('2d');if(ptosAnimationPointer.tool==='brush'||ptosAnimationPointer.tool==='eraser'){applyAnimationStrokeStyle(ctx,ptosAnimationPointer.tool);ctx.lineTo(p.x,p.y);ctx.stroke();ptosAnimationPointer.last=p;}else{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(ptosAnimationPointer.base,0,0);applyAnimationStrokeStyle(ctx,'brush');ctx.beginPath();ctx.moveTo(ptosAnimationPointer.start.x,ptosAnimationPointer.start.y);if(ptosAnimationPointer.tool==='line')ctx.lineTo(p.x,p.y);else ctx.rect(ptosAnimationPointer.start.x,ptosAnimationPointer.start.y,p.x-ptosAnimationPointer.start.x,p.y-ptosAnimationPointer.start.y);ctx.stroke();}});
+      const finish=e=>{if(!ptosAnimationPointer)return;const canvas2=animationCanvas();ptosAnimationPointer=null;if(canvas2){saveActiveAnimationCel();renderAnimationFilmstrip();renderAnimatorTimeline();if(animatorEditorIsOpen())renderAnimatorStage(ptosAnimationIndex,true);}};['pointerup','pointercancel','lostpointercapture'].forEach(t=>canvas.addEventListener(t,finish));}
+    function applyAnimationStrokeStyle(ctx,tool){const size=Number(document.getElementById('animation-size')?.value)||5;const opacity=(Number(document.getElementById('animation-opacity')?.value)||100)/100;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=size;ctx.globalAlpha=opacity;ctx.globalCompositeOperation=tool==='eraser'?'destination-out':'source-over';ctx.strokeStyle=document.getElementById('animation-color')?.value||'#202a44';}
+    function initAnimationStudio(){const c=animationCanvas();if(!c)return;configureAnimationCanvas(c);const preview=document.getElementById('animator-preview');configureAnimationCanvas(preview);configureAnimationCanvas(document.getElementById('animator-draw-overlay'));if(!ptosAnimationDrawingReady){ptosAnimationDrawingReady=true;const size=document.getElementById('animation-size');size?.addEventListener('input',()=>setAnimationBrushSize(size.value));const op=document.getElementById('animation-opacity');op?.addEventListener('input',()=>{const e=document.getElementById('animation-opacity-label');if(e)e.textContent=`${op.value}%`;});const col=document.getElementById('animation-color');col?.addEventListener('input',()=>setAnimationColor(col.value));}if(!animationFrameCount()){ensureAnimationFrameCount(1);saveAnimationFramesToStorage();}loadAnimationFrame(ptosAnimationIndex);renderAnimationFilmstrip();renderAnimatorTimeline();}
+    function saveAnimationFrame(){saveActiveAnimationCel();updateAnimationFrameLabel();renderAnimationFilmstrip();renderAnimatorTimeline();showToast('Đã lưu khung hình vào dự án.');}
+    function addAnimationFrame(){if(animationFrameCount()===0){ensureAnimationFrameCount(1);ptosAnimationIndex=0;saveActiveAnimationCel();saveAnimationFramesToStorage();loadAnimationFrame(0);return;}commitVisibleEditorFrame();if(animationFrameCount()>=PTOS_ANIMATION_MAX_FRAMES){showToast('Đã đạt giới hạn 120 khung hình.');return;}const at=ptosAnimationIndex+1;ptosAnimationProject.layers.forEach(l=>l.frames.splice(at,0,''));ensureAnimationFrameCount(animationFrameCount()+1);ptosAnimationIndex=at;ptosAnimationProject.layers.forEach(l=>l.frames.length=animationFrameCount());saveAnimationFramesToStorage();loadAnimationFrame(ptosAnimationIndex);}
+    function duplicateAnimationFrame(){if(!animationFrameCount()){addAnimationFrame();return;}commitVisibleEditorFrame();if(animationFrameCount()>=PTOS_ANIMATION_MAX_FRAMES){showToast('Đã đạt giới hạn 120 khung hình.');return;}const at=ptosAnimationIndex+1;ptosAnimationProject.layers.forEach(l=>l.frames.splice(at,0,l.frames[ptosAnimationIndex]||''));ptosAnimationProject.frameCount++;ptosAnimationIndex=at;saveAnimationFramesToStorage();loadAnimationFrame(at);}
+    function deleteAnimationFrame(){if(!animationFrameCount())return;commitVisibleEditorFrame();if(!confirm('Xóa khung hình hiện tại khỏi tất cả các lớp?'))return;ptosAnimationProject.layers.forEach(l=>l.frames.splice(ptosAnimationIndex,1));ptosAnimationProject.frameCount=Math.max(0,animationFrameCount()-1);ptosAnimationIndex=Math.max(0,Math.min(ptosAnimationIndex,animationFrameCount()-1));ptosAnimationProject.layers.forEach(l=>{while(l.frames.length<animationFrameCount())l.frames.push('');});saveAnimationFramesToStorage();loadAnimationFrame(ptosAnimationIndex);}
+    function clearAnimationFrame(){const c=animationCanvas();if(!c)return;if(drawingEditorIsOpen()||animatorEditorIsOpen()){pushAnimationUndo();c.getContext('2d').clearRect(0,0,c.width,c.height);saveActiveAnimationCel();renderOnionSkin();if(animatorEditorIsOpen())renderAnimatorStage(ptosAnimationIndex,true);}else{const layer=activeAnimationLayer();if(layer)layer.frames[ptosAnimationIndex]='';saveAnimationFramesToStorage();renderAnimatorStage(ptosAnimationIndex);}renderAnimationFilmstrip();renderAnimatorTimeline();}
+    function previousAnimationFrame(){if(!animationFrameCount())return;commitVisibleEditorFrame();loadAnimationFrame((ptosAnimationIndex-1+animationFrameCount())%animationFrameCount());}
+    function nextAnimationFrame(){if(!animationFrameCount())return;commitVisibleEditorFrame();loadAnimationFrame((ptosAnimationIndex+1)%animationFrameCount());}
+    function selectAnimationFrame(index){if(!Number.isFinite(index)||index<0||index>=PTOS_ANIMATION_MAX_FRAMES)return;commitVisibleEditorFrame();if(index>=animationFrameCount())ensureAnimationFrameCount(index+1);loadAnimationFrame(index);saveAnimationFramesToStorage();}
+    function addAnimationLayer(){if(ptosAnimationProject.layers.length>=12){showToast('Tối đa 12 lớp trong một dự án.');return;}commitVisibleEditorFrame();const layer=makeAnimationLayer(`Layer ${ptosAnimationProject.layers.length+1}`);layer.frames=Array(animationFrameCount()).fill('');ptosAnimationProject.layers.push(layer);ptosActiveLayerId=layer.id;saveAnimationFramesToStorage();loadAnimationFrame(ptosAnimationIndex);renderAnimatorTimeline();showToast('Đã thêm lớp mới.');}
+    function selectAnimationLayer(id){commitVisibleEditorFrame();ptosActiveLayerId=id;loadAnimationFrame(ptosAnimationIndex);}
+    function toggleAnimationLayerVisibility(id){const l=ptosAnimationProject.layers.find(x=>x.id===id);if(!l)return;l.visible=!l.visible;saveAnimationFramesToStorage();syncAnimatorOverlayVisibility();renderAnimatorTimeline();renderAnimatorStage();}
+    function renameAnimationLayer(id){const l=ptosAnimationProject.layers.find(x=>x.id===id);if(!l)return;const name=prompt('Tên lớp:',l.name);if(name&&name.trim()){l.name=name.trim().slice(0,28);saveAnimationFramesToStorage();renderAnimatorTimeline();updateAnimatorProperties();}}
+    function deleteAnimationLayer(id){if(ptosAnimationProject.layers.length<=1){showToast('Dự án cần ít nhất một lớp.');return;}if(!confirm('Xóa lớp này và toàn bộ nét vẽ trong lớp?'))return;ptosAnimationProject.layers=ptosAnimationProject.layers.filter(x=>x.id!==id);if(ptosActiveLayerId===id)ptosActiveLayerId=ptosAnimationProject.layers[0].id;saveAnimationFramesToStorage();loadAnimationFrame(ptosAnimationIndex);renderAnimatorTimeline();}
+    function renderAnimationFilmstrip(){const box=document.getElementById('animation-filmstrip');if(!box)return;box.innerHTML='';const n=animationFrameCount();if(!n){box.textContent='Chưa có khung hình';return;}for(let i=0;i<n;i++){const layer=activeAnimationLayer();const b=document.createElement('button');b.className='anim-frame-chip'+(i===ptosAnimationIndex?' active':'');b.type='button';b.innerHTML=`<span class="block mb-1">${i+1}</span>`;if(layer.frames[i]){const img=document.createElement('img');img.src=layer.frames[i];img.className='anim-frame-thumb';img.alt=`Khung ${i+1}`;b.appendChild(img);}else{const blank=document.createElement('span');blank.className='anim-frame-thumb flex items-center justify-center';blank.innerHTML='<i class="fa-regular fa-image text-slate-500"></i>';b.appendChild(blank);}b.onclick=()=>selectAnimationFrame(i);box.appendChild(b);}}
+    function renderAnimatorTimeline(){const root=document.getElementById('animator-timeline');if(!root)return;const frameTotal=Math.max(24,Math.min(48,animationFrameCount()+4));root.innerHTML='';const ruler=document.createElement('div');ruler.className='anim-timeline-row anim-ruler';const rulerLabel=document.createElement('div');rulerLabel.className='anim-layer-label';rulerLabel.textContent='Layers / Frames';ruler.appendChild(rulerLabel);const nums=document.createElement('div');nums.className='anim-frame-strip';for(let i=0;i<frameTotal;i++){const cell=document.createElement('div');cell.className='anim-frame-cell'+(i===ptosAnimationIndex?' selected':'');cell.textContent=(i+1)%5===0||i===0?String(i+1):'';cell.onclick=()=>selectAnimationFrame(i);nums.appendChild(cell);}ruler.appendChild(nums);root.appendChild(ruler);
+      [...ptosAnimationProject.layers].reverse().forEach(layer=>{const row=document.createElement('div');row.className='anim-timeline-row';const label=document.createElement('div');label.className='anim-layer-label';label.innerHTML=`<button title="Ẩn/hiện lớp" class="text-slate-400 hover:text-white"><i class="fa-solid ${layer.visible?'fa-eye':'fa-eye-slash'}"></i></button><button class="flex-1 min-w-0 text-left truncate ${layer.id===ptosActiveLayerId?'text-cyan-200 font-bold':''}" title="Chọn lớp">${escapeHTML(layer.name)}</button><button title="Đổi tên" class="text-slate-500 hover:text-white"><i class="fa-solid fa-pen text-[8px]"></i></button>`;const [vis,sel,ren]=label.querySelectorAll('button');vis.onclick=()=>toggleAnimationLayerVisibility(layer.id);sel.onclick=()=>selectAnimationLayer(layer.id);ren.onclick=()=>renameAnimationLayer(layer.id);label.oncontextmenu=e=>{e.preventDefault();deleteAnimationLayer(layer.id);};row.appendChild(label);const strip=document.createElement('div');strip.className='anim-frame-strip';for(let i=0;i<frameTotal;i++){const cell=document.createElement('div');cell.className='anim-frame-cell'+(i===ptosAnimationIndex?' selected':'')+(layer.frames[i]?' keyed':'');cell.title=`${layer.name} · Khung ${i+1}`;cell.onclick=()=>{selectAnimationLayer(layer.id);selectAnimationFrame(i);};strip.appendChild(cell);}row.appendChild(strip);root.appendChild(row);});updateAnimatorProperties();}
+    function updateAnimatorProperties(){const layer=activeAnimationLayer();const l=document.getElementById('animator-property-layer');if(l)l.textContent=layer?.name||'—';const f=document.getElementById('animator-property-frame');if(f)f.textContent=String(ptosAnimationIndex+1);const prop=document.getElementById('animator-property-tool');if(prop)prop.textContent=({brush:'Pen Tool',eraser:'Eraser',line:'Line Tool',rect:'Rectangle Tool'})[ptosAnimationTool];renderAnimatorLibrary();}
+    function renderAnimatorLibrary(){const box=document.getElementById('animator-library');if(!box)return;box.innerHTML='';const layer=activeAnimationLayer();let count=0;(layer?.frames||[]).forEach((src,i)=>{if(!src)return;count++;const item=document.createElement('button');item.className='w-full text-left flex items-center gap-2 rounded-lg p-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700';const img=document.createElement('img');img.src=src;img.className='w-14 h-9 object-contain bg-white rounded';const txt=document.createElement('span');txt.className='text-[9px] text-slate-300';txt.textContent=`${layer.name} · ${i+1}`;item.append(img,txt);item.onclick=()=>selectAnimationFrame(i);box.appendChild(item);});if(!count)box.innerHTML='<p class="text-[9px] text-slate-500">Chưa có nội dung trên lớp này.</p>';}
+    async function renderAnimatorStage(index=ptosAnimationIndex,omitActiveLayer=animatorEditorIsOpen()){const canvas=document.getElementById('animator-preview');if(!canvas)return;const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#e5e0c1';ctx.fillRect(0,0,canvas.width,canvas.height);for(const layer of ptosAnimationProject.layers){if(layer.visible&&!(omitActiveLayer&&layer.id===ptosActiveLayerId)&&layer.frames[index])await drawImageData(ctx,layer.frames[index],1);} }
+    function refreshAnimatorFrames(){configureAnimationCanvas(document.getElementById('animator-draw-overlay'));renderAnimatorTimeline();renderAnimatorStage(ptosAnimationIndex,false);updateAnimationFrameLabel();const status=document.getElementById('animator-status');if(status)status.textContent=animationFrameCount()?`Đang xem khung ${ptosAnimationIndex+1}/${animationFrameCount()} · ${ptosAnimationProject.layers.length} lớp.`:'Chưa có khung hình. Mở Vẽ Animation để bắt đầu.';}
+    async function activateAnimatorWorkspace(){configureAnimationCanvas(document.getElementById('animator-draw-overlay'));syncAnimatorOverlayVisibility();await loadAnimationFrame(ptosAnimationIndex);renderAnimatorTimeline();}
+    function stopAnimationPlayback(){if(ptosAnimatorTimer){clearInterval(ptosAnimatorTimer);ptosAnimatorTimer=null;}if(animatorEditorIsOpen()){syncAnimatorOverlayVisibility();loadAnimationFrame(ptosAnimationIndex);}const status=document.getElementById('animator-status');if(status&&animationFrameCount())status.textContent=`Đã dừng tại khung ${ptosAnimatorIndex+1}/${animationFrameCount()}.`;}
+    function playAnimation(){commitVisibleEditorFrame();if(ptosAnimatorTimer)clearInterval(ptosAnimatorTimer);ptosAnimatorTimer=null;const overlay=document.getElementById('animator-draw-overlay');if(overlay)overlay.classList.add('is-hidden');const n=animationFrameCount();if(!n){showToast('Hãy tạo khung hình trong Vẽ Animation trước.');return;}const fps=Math.max(1,Math.min(60,Number(document.getElementById('animation-fps')?.value)||12));ptosAnimatorIndex=0;const step=()=>{renderAnimatorStage(ptosAnimatorIndex,false);const status=document.getElementById('animator-status');if(status)status.textContent=`Đang phát · khung ${ptosAnimatorIndex+1}/${n} · ${fps} FPS`;ptosAnimatorIndex=(ptosAnimatorIndex+1)%n;};step();ptosAnimatorTimer=setInterval(step,1000/fps);}
+    function updateAnimationFPS(v){const label=document.getElementById('animation-fps-label');if(label)label.textContent=String(v);}
+    function centerAnimatorStage(){const wrap=document.getElementById('animator-stage-wrap');if(wrap)wrap.style.margin='auto';showToast('Đã căn giữa sân khấu.');}
+    function zoomAnimatorStage(delta){ptosAnimatorZoom=Math.max(50,Math.min(150,ptosAnimatorZoom+delta));const wrap=document.getElementById('animator-stage-wrap');if(wrap)wrap.style.width=`min(${ptosAnimatorZoom}%,1100px)`;const label=document.getElementById('animator-zoom-label');if(label)label.textContent=`${ptosAnimatorZoom}%`;}
+    function downloadAnimationPNG(){saveActiveAnimationCel();const a=document.createElement('a');a.href=currentCanvasData();a.download=`ptos-frame-${ptosAnimationIndex+1}.png`;document.body.appendChild(a);a.click();a.remove();}
+    function importAnimationImage(e){const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){showToast('Hãy chọn một tệp ảnh.');return;}const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{const c=animationCanvas(),ctx=c.getContext('2d');pushAnimationUndo();const scale=Math.min(c.width/img.width,c.height/img.height);const w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(c.width-w)/2,(c.height-h)/2,w,h);saveActiveAnimationCel();renderAnimationFilmstrip();URL.revokeObjectURL(url);};img.onerror=()=>{URL.revokeObjectURL(url);showToast('Không thể đọc ảnh này.');};img.src=url;e.target.value='';}
+    async function exportAnimationWebM(){const canvas=document.getElementById('animator-preview');if(!canvas||!window.MediaRecorder||!canvas.captureStream){showToast('Trình duyệt chưa hỗ trợ xuất video WebM.');return;}commitVisibleEditorFrame();const n=animationFrameCount();if(!n){showToast('Chưa có khung hình để xuất.');return;}const overlay=document.getElementById('animator-draw-overlay');if(overlay)overlay.classList.add('is-hidden');const fps=Math.max(1,Math.min(60,Number(document.getElementById('animation-fps')?.value)||12));await renderAnimatorStage(0,false);await new Promise(r=>setTimeout(r,120));const stream=canvas.captureStream(fps);let recorder;try{recorder=new MediaRecorder(stream,{mimeType:'video/webm'});}catch(_){try{recorder=new MediaRecorder(stream);}catch(err){stream.getTracks().forEach(t=>t.stop());showToast('Không thể khởi tạo bộ mã hóa video.');return;}}const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};recorder.onstop=()=>{if(animatorEditorIsOpen()&&overlay){syncAnimatorOverlayVisibility();loadAnimationFrame(ptosAnimationIndex);}const blob=new Blob(chunks,{type:'video/webm'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ptos-animation.webm';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);stream.getTracks().forEach(t=>t.stop());showToast('Đã xuất video WebM.');};recorder.start();let i=0;const frameDelay=1000/fps;const step=async()=>{if(i>=n*3){recorder.stop();return;}await renderAnimatorStage(i%n,false);i++;setTimeout(step,frameDelay);};step();showToast('Đang ghi hoạt ảnh thành video WebM…');}
+    document.addEventListener('DOMContentLoaded',()=>{
+      ptosRestoreVideoWallpaper();
+      if (typeof initializeProgrammingWorkspace === 'function') initializeProgrammingWorkspace();
+      const fps=document.getElementById('animation-fps');if(fps)fps.addEventListener('input',()=>{const label=document.getElementById('animation-fps-label');if(label)label.textContent=fps.value;});
+      const city=document.getElementById('weather-city');if(city)city.addEventListener('keydown',e=>{if(e.key==='Enter')lookupWeather();});
+      updateWeatherUnitButton();
+      const lastWeatherInput=document.getElementById('weather-city');if(lastWeatherInput&&ptosWeatherLastLocation?.label)lastWeatherInput.value=ptosWeatherLastLocation.label;
+      const fpsControl=document.getElementById('animation-fps');if(fpsControl)updateAnimationFPS(fpsControl.value);
+      const color=document.getElementById('animation-color');if(color)setAnimationColor(color.value);
+      setAnimationBrushSize(document.getElementById('animation-size')?.value||5);
+      toggleAnimationGrid(true);
+      renderAnimationFilmstrip();
+    });
+
+    const PTOS_STORAGE_LIMIT = 500 * 1024 * 1024;
+    const PTOS_MEMBER_STORAGE_LIMIT = 550 * 1024 * 1024;
+    // Premium, Plus và Pro (bao gồm gói cao hơn) có 550 MB; gói miễn phí có 500 MB.
+    function getPTOSStorageLimit() {
+      return hasMembership('premium') ? PTOS_MEMBER_STORAGE_LIMIT : PTOS_STORAGE_LIMIT;
+    }
+    function getPTOSFileSizeLimit() { return getPTOSStorageLimit(); }
+
+    // Hỗ trợ cả File gốc từ input (file.size) và tệp đã lưu trong PTOS (bytes/data).
+    function getPTOSFileBytes(file) {
+      const storedBytes = Number(file?.bytes);
+      if (Number.isFinite(storedBytes) && storedBytes > 0) return storedBytes;
+      const nativeFileSize = Number(file?.size);
+      if (Number.isFinite(nativeFileSize) && nativeFileSize >= 0) return nativeFileSize;
+      const data = String(file?.data || '');
+      const payload = data.includes(',') ? data.slice(data.indexOf(',') + 1) : '';
+      if (payload) return Math.floor(payload.length * 3 / 4);
+      return 0;
+    }
+
+    let lastAntivirusReport = [];
+    const formatBytes = bytes => bytes < 1024 ? `${bytes} B` : bytes < 1024*1024 ? `${(bytes/1024).toFixed(1)} KB` : `${(bytes/1024/1024).toFixed(2)} MB`;
+
+    function reportPTOSStorageBlock(file, message, blockCode='storage-limit') {
+      const reportId = file?.id || `${blockCode}-${Date.now()}`;
+      const report = {
+        id:reportId,
+        name:file?.name || 'Tệp bị chặn',
+        safe:false,
+        warnings:[message],
+        installed:false,
+        status:'blocked',
+        blockCode,
+        detectedAt:Date.now()
+      };
+      lastAntivirusReport = [report, ...lastAntivirusReport.filter(item => String(item.id) !== String(reportId))].slice(0,30);
+      const status = document.getElementById('antivirus-status');
+      if (status) status.textContent = message;
+      if (typeof renderAntivirusResults === 'function') renderAntivirusResults();
+      if (typeof updateAntivirusDashboard === 'function') updateAntivirusDashboard();
+      showToast(message);
+    }
+
+    function checkPTOSFileSize(file, action='tải') {
+      const bytes = getPTOSFileBytes(file);
+      const limit = getPTOSFileSizeLimit();
+      if (bytes > limit) {
+        const maxMB = Math.round(limit / 1024 / 1024);
+        const actualMB = (bytes / 1024 / 1024).toFixed(2);
+        const planName = hasMembership('premium') ? (PTOS_PLAN_NAME[ptosMembershipTier] || 'Premium') : 'Miễn phí';
+        const message = `PTOS Shield đã chặn ${action}: tệp ${file?.name || 'không tên'} có dung lượng ${actualMB} MB, vượt mức ${maxMB} MB của gói ${planName}.`;
+        reportPTOSStorageBlock(file, message, 'file-size-limit');
+        return false;
+      }
+      return true;
+    }
+
+    // Giới hạn tổng kho: không nhận thêm tệp khi đã đầy, kể cả tệp rỗng.
+    function checkPTOSStorageCapacity(file, action='tải lên/cài đặt') {
+      const limit = getPTOSStorageLimit();
+      const used = installedBytes();
+      const incomingBytes = getPTOSFileBytes(file);
+      const remaining = Math.max(0, limit - used);
+      const maxMB = Math.round(limit / 1024 / 1024);
+      if (used >= limit) {
+        const message = `PTOS Shield đã chặn ${action} ${file?.name || 'tệp mới'}: kho lưu trữ đã đầy (${formatBytes(used)} / ${maxMB} MB). Hãy gỡ bớt ứng dụng rồi thử lại.`;
+        reportPTOSStorageBlock(file, message, 'storage-full');
+        return false;
+      }
+      if (incomingBytes > remaining) {
+        const message = `PTOS Shield đã chặn ${action} ${file?.name || 'tệp mới'}: tệp cần ${formatBytes(incomingBytes)} nhưng kho chỉ còn ${formatBytes(remaining)} trong giới hạn ${maxMB} MB. Hãy gỡ bớt ứng dụng hoặc chọn tệp nhỏ hơn.`;
+        reportPTOSStorageBlock(file, message, 'storage-capacity');
+        return false;
+      }
+      return true;
+    }
+
+    function updateStorageLimitLabels() {
+      const label = hasMembership('premium') ? '550 MB' : '500 MB';
+      ['storage-limit-sidebar','storage-limit-main','storage-limit-overview','storage-limit-footer'].forEach(id=>{
+        const el=document.getElementById(id);
+        if(el) el.textContent=label;
+      });
+    }
+    function installedBytes() { return ptosFiles.reduce((sum, file) => sum + getPTOSFileBytes(file), 0); }
+    function storageCategory(file) {
+      const ext = String(file.name || '').split('.').pop().toLowerCase();
+      if (['html','htm','js','mjs','css','json'].includes(ext)) return {name:'Developer',icon:'fa-code',color:'#38bdf8'};
+      if (['pdf','doc','docx','txt','rtf','ppt','pptx','xls','xlsx'].includes(ext)) return {name:'Documents',icon:'fa-file-lines',color:'#d946ef'};
+      if (['png','jpg','jpeg','gif','webp','svg','mp3','wav','mp4','webm'].includes(ext)) return {name:'Media',icon:'fa-photo-film',color:'#f59e0b'};
+      if (['zip','rar','7z','tar','gz'].includes(ext)) return {name:'Archives',icon:'fa-file-zipper',color:'#14b8a6'};
+      return {name:'Other',icon:'fa-folder',color:'#64748b'};
+    }
+    function fileStoredBytes(f) {
+      const raw = Number(f.bytes);
+      if (Number.isFinite(raw) && raw > 0) return raw;
+      const b64 = String(f.data || '').split(',')[1] || '';
+      return Math.floor(b64.length * 3 / 4);
+    }
+    function storageEscape(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+    function removeStoredApp(id) {
+      const file = ptosFiles.find(f => String(f.id) === String(id));
+      if (!file) return;
+      if (!confirm(`Bạn có chắc muốn gỡ “${file.name}” khỏi PTOS?`)) return;
+      deleteFile(file.id);
+      showToast(`Đã gỡ ${file.name} khỏi PTOS.`);
+    }
+    function refreshStorageApp() {
+      const files = Array.isArray(ptosFiles) ? ptosFiles : [];
+      const limit = getPTOSStorageLimit();
+      const used = installedBytes(), free = Math.max(0, limit - used);
+      const pct = Math.min(100, used / limit * 100);
+      updateStorageLimitLabels();
+      const fmt = formatBytes;
+      const cats = {};
+      files.forEach(f => {
+        const c = storageCategory(f);
+        if (!cats[c.name]) cats[c.name] = {...c, bytes:0, count:0};
+        cats[c.name].bytes += fileStoredBytes(f); cats[c.name].count++;
+      });
+      const categoryList = Object.values(cats).sort((a,b) => b.bytes-a.bytes);
+      const donut = document.getElementById('storage-donut');
+      if (donut) {
+        let cursor = 0;
+        const slices = categoryList.map(c => {
+          const size = Math.min(100, c.bytes / limit * 100);
+          const from = cursor; cursor += size;
+          return `${c.color} ${from}% ${cursor}%`;
+        });
+        if (cursor < 100) slices.push(`#30394f ${cursor}% 100%`);
+        donut.style.background = `conic-gradient(${slices.length ? slices.join(',') : '#30394f 0% 100%'})`;
+      }
+      const setText = (id, value) => { const el=document.getElementById(id); if(el) el.textContent=value; };
+      setText('storage-used-label', fmt(used));
+      setText('storage-percent', `${pct.toFixed(1)}%`);
+      setText('storage-free', fmt(free));
+      setText('storage-app-count', `${files.length} ứng dụng`);
+      setText('storage-overview-used', fmt(used));
+      setText('storage-overview-free', fmt(free));
+      setText('storage-list-count', `${files.length} mục`);
+      const overview = document.getElementById('storage-overview-bar');
+      if (overview) {
+        overview.innerHTML = categoryList.map(c => `<div title="${storageEscape(c.name)}: ${fmt(c.bytes)}" style="width:${Math.min(100,c.bytes/limit*100)}%;background:${c.color}" class="h-full"></div>`).join('') + `<div title="Còn trống: ${fmt(free)}" style="width:${free/limit*100}%" class="h-full bg-slate-700"></div>`;
+      }
+      const legend = document.getElementById('storage-legend');
+      if (legend) legend.innerHTML = categoryList.length ? categoryList.map(c => `<div class="flex items-center justify-between gap-2"><span class="flex items-center gap-2 min-w-0"><i class="fa-solid fa-square text-[9px]" style="color:${c.color}"></i><span class="truncate">${storageEscape(c.name)}</span></span><span class="font-mono text-slate-400 shrink-0">${fmt(c.bytes)} <small class="text-slate-600">${(c.bytes/limit*100).toFixed(1)}%</small></span></div>`).join('') : '<div class="text-slate-500">Chưa có ứng dụng nào được cài.</div>';
+      const cards = document.getElementById('storage-category-cards');
+      if (cards) cards.innerHTML = (categoryList.length ? categoryList : [{name:'Chưa có dữ liệu',icon:'fa-box-open',color:'#64748b',bytes:0,count:0}]).map(c => `<div class="rounded-xl border border-slate-700 bg-[#171f36] p-3 flex items-center gap-3"><div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:${c.color}22;color:${c.color}"><i class="fa-solid ${c.icon}"></i></div><div class="min-w-0 flex-1"><div class="text-[10px] font-bold text-white">${storageEscape(c.name)}</div><div class="text-[9px] text-slate-500">${c.count} tệp</div></div><div class="text-right"><div class="text-[10px] font-mono text-slate-200">${fmt(c.bytes)}</div><div class="text-[9px] text-slate-500">${(c.bytes/limit*100).toFixed(1)}%</div></div></div>`).join('');
+      const detail = document.getElementById('storage-details');
+      if (detail) detail.innerHTML = files.length ? files.map(f => {
+        const c = storageCategory(f);
+        return `<div class="flex items-center gap-3 rounded-xl border border-slate-700/80 bg-[#111a2e] p-3"><div class="w-9 h-9 shrink-0 rounded-lg flex items-center justify-center" style="background:${c.color}22;color:${c.color}"><i class="fa-solid ${c.icon}"></i></div><div class="min-w-0 flex-1"><div class="text-[11px] font-semibold text-white truncate">${storageEscape(f.name)}</div><div class="text-[9px] text-slate-500 mt-1">${storageEscape(c.name)} · ${storageEscape(f.type || 'Tệp ứng dụng')}</div></div><div class="text-right shrink-0"><div class="text-[10px] font-mono text-slate-200">${fmt(fileStoredBytes(f))}</div><button onclick="removeStoredApp('${String(f.id).replace(/'/g,'&#39;')}')" class="mt-1 text-[9px] text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash-can mr-1"></i>Gỡ ứng dụng</button></div></div>`;
+      }).join('') : '<div class="text-center py-8 text-slate-500"><i class="fa-solid fa-box-open text-2xl mb-2"></i><p>Kho lưu trữ đang trống.</p><p class="text-[10px] mt-1">Hãy thêm ứng dụng từ mục Tệp.</p></div>';
+    }
+    // Quet theo dau hieu co do tin cay cao; khong coi API thong thuong la virus.
+    // Bo quet heuristic trong trinh duyet, khong thay the antivirus chuyen dung.
+    const MAX_SCANNABLE_CODE_BYTES = 8 * 1024 * 1024;
+    const ANTIVIRUS_MONITOR_INTERVAL_MS = 4000;
+    const ANTIVIRUS_FULL_RESCAN_MS = 12000;
+    const ANTIVIRUS_STABILITY_WINDOW_MS = 15000;
+    let antivirusMonitorTimer = null;
+    let antivirusGuardBusy = false;
+
+    function getFileExtension(name) {
+      const parts = String(name || '').toLowerCase().split('.');
+      return parts.length > 1 ? parts.pop() : '';
+    }
+
+    function isExecutableFileExtension(ext) {
+      return ['exe','dll','scr','com','bat','cmd','ps1','vbs','vbe','hta','msi','jar','apk','sh','elf','so','dylib','appx','reg'].includes(ext);
+    }
+
+    // Chỉ quét nội dung những định dạng có thể chứa mã ứng dụng.
+    // Tài liệu TXT/MD/CSV/LOG và dữ liệu thông thường không bị phân tích như mã.
+    function isTextOrCodeFile(f, ext) {
+      const mime = String(f.type || '').toLowerCase();
+      return [
+        'html','htm','js','mjs','cjs','jsx','ts','tsx','vue','svelte',
+        'svg','xml','json','css','php','py','rb','pl'
+      ].includes(ext) || /(?:text\/html|application\/(?:javascript|x-javascript|json)|image\/svg\+xml)/i.test(mime);
+    }
+
+    function decodeStoredFileText(data) {
+      const value = String(data || '');
+      const comma = value.indexOf(',');
+      const payload = comma >= 0 ? value.slice(comma + 1) : value;
+      if (!payload) return '';
+      const binary = atob(payload);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+    }
+
+    function fileSafetyFingerprint(f) {
+      const ext = getFileExtension(f.name);
+      const raw = String(f.data || '');
+      if (!isTextOrCodeFile(f, ext)) {
+        return `${f.name}|${f.type}|${raw.length}|${raw.slice(0,96)}|${raw.slice(-96)}`;
+      }
+      // Lấy mẫu nhanh để phát hiện thay đổi; nội dung mã vẫn được quét toàn bộ định kỳ.
+      const middle = Math.max(0, Math.floor(raw.length / 2) - 512);
+      return `${f.name}|${f.type}|${raw.length}|${raw.slice(0,1024)}|${raw.slice(middle,middle+1024)}|${raw.slice(-1024)}`;
+    }
+
+    function scanFileSafety(f) {
+      const warnings = [];
+      const name = String(f.name || 'untitled');
+      const ext = getFileExtension(name);
+      const mime = String(f.type || '').toLowerCase();
+      const bytes = Number(f.bytes) || Math.floor((String(f.data || '').split(',')[1] || '').length * 3 / 4);
+      const authMarkers = /(?:ptos_auth_security_state_v1|ptos_auth_lockout|password_hash|verifyPassword|checkLockout|isLockedOut|lockoutUntil|failedAttempts)/i;
+      const textFile = isTextOrCodeFile(f, ext);
+      const executable = isExecutableFileExtension(ext) ||
+        /(?:application\/x-msdownload|application\/x-executable|application\/x-sh|application\/java-archive)/i.test(mime);
+
+      if (executable) {
+        warnings.push('Tệp thuộc định dạng thực thi/lệnh hệ thống bị PTOS chặn theo chính sách an toàn.');
+        return { safe:false, warnings, scanned:true, codeFile:true, authBypass:false };
+      }
+
+      if (!textFile) {
+        const archive = ['zip','rar','7z','tar','gz','bz2','xz'].includes(ext);
+        return {
+          safe:true, warnings:[], scanned:!archive, codeFile:false,
+          metadataOnly:true, archived:archive, authBypass:false
+        };
+      }
+
+      const scanLimit = hasMembership('premium') ? 16 * 1024 * 1024 : MAX_SCANNABLE_CODE_BYTES;
+      if (bytes > scanLimit) {
+        warnings.push(`Tệp mã vượt giới hạn quét tĩnh ${(scanLimit/1024/1024).toFixed(0)} MB; PTOS chặn cài đặt thay vì cho qua khi chưa kiểm tra hết.`);
+        return { safe:false, warnings, scanned:false, codeFile:true, authBypass:false };
+      }
+
+      let content = '';
+      try {
+        content = decodeStoredFileText(f.data).toLowerCase();
+      } catch (error) {
+        warnings.push('Không thể giải mã đầy đủ nội dung để kiểm tra; PTOS chặn cài đặt.');
+        return { safe:false, warnings, scanned:false, codeFile:true, authBypass:false };
+      }
+
+      const eicar = 'x5o!p%@ap[4\\pzx54(p^)7cc)7}$eicar-standard-antivirus-test-file!$h+h*';
+      if (content.includes(eicar)) warnings.push('Phát hiện chuỗi kiểm tra EICAR.');
+
+      const dangerousExecution =
+        /\bnew\s+function\s*\(/i.test(content) ||
+        /\b(?:settimeout|setinterval)\s*\(\s*['\"`]/i.test(content) ||
+        /\beval\s*\(\s*(?:atob|decodeuricomponent|string\.fromcharcode)\s*\(/i.test(content);
+      if (dangerousExecution) {
+        warnings.push('Phát hiện cách thực thi mã động có thể che giấu hoặc chạy payload không kiểm soát.');
+      }
+
+      const encodedPayloadExecution =
+        /(?:\batob\s*\(|\bfromcharcode\s*\(|\bdecodeuricomponent\s*\()[\s\S]{0,220}(?:\beval\s*\(|\bnew\s+function\s*\()/i.test(content) ||
+        /(?:\beval\s*\(|\bnew\s+function\s*\()[\s\S]{0,220}(?:\batob\s*\(|\bfromcharcode\s*\()/i.test(content);
+      if (encodedPayloadExecution) {
+        warnings.push('Phát hiện payload được mã hóa/giải mã rồi thực thi.');
+      }
+
+      // Nạp thư viện HTTPS từ CDN không phải bằng chứng mã độc.
+      // Chặn mẫu tải mã từ xa khi đi kèm thực thi động hoặc ghi đè tài liệu.
+      const remoteCodeExecution =
+        /(?:\bfetch\s*\(|\bxmlhttprequest\b|\bwebsocket\s*\(|\bimportscripts\s*\()[\s\S]{0,500}(?:\beval\s*\(|\bnew\s+function\s*\(|\bdocument\.write\s*\()/i.test(content);
+      if (remoteCodeExecution) {
+        warnings.push('Phát hiện tải mã từ xa hoặc nạp script bên ngoài không nằm trong danh sách nguồn được PTOS cho phép.');
+      }
+
+      // Không coi việc app dùng localStorage/IndexedDB cùng fetch API là đánh cắp dữ liệu.
+      // Chỉ đánh dấu khi có dấu hiệu đọc cookie rồi truyền ra ngoài.
+      const dataTheft =
+        /document\.cookie[\s\S]{0,180}(?:\bfetch\s*\(|\bsendbeacon\s*\(|xmlhttprequest|websocket|new\s+image\s*\()/i.test(content) ||
+        /(?:\bfetch\s*\(|\bsendbeacon\s*\(|xmlhttprequest|websocket|new\s+image\s*\()[\s\S]{0,180}document\.cookie/i.test(content);
+      if (dataTheft) {
+        warnings.push('Phát hiện mẫu đọc dữ liệu trình duyệt rồi chuẩn bị gửi ra ngoài.');
+      }
+
+      const destructive =
+        /(?:\brm\s+-rf\b|\bformat\s+[a-z]:|\bdel\s+\/f\s+\/s\s+\/q|powershell[^\n]{0,160}-(?:enc|encodedcommand)|\bshutdown\s+-s\b)/i.test(content);
+      if (destructive) warnings.push('Phát hiện lệnh có khả năng phá hủy hoặc xóa dữ liệu.');
+
+      const scriptInjection =
+        /(?:href|src)\s*=\s*['\"]\s*javascript\s*:/i.test(content) ||
+        /\bon(?:error|load|click)\s*=\s*['\"][^'\"]*(?:\beval\s*\(|\batob\s*\(|\blocation\s*\.|fetch\s*\()/i.test(content);
+      if (scriptInjection) warnings.push('Phát hiện URL JavaScript hoặc trình xử lý sự kiện có hành vi thực thi đáng ngờ.');
+
+      // Service worker là tính năng hợp lệ của nhiều ứng dụng web/PWA; không tự động chặn.
+
+      if (hasMembership('premium')) {
+        // Premium Shield chỉ gắn cờ dấu hiệu mining pool cụ thể; các tính năng
+        // đăng nhập, bàn phím, camera/micro và gọi API là hành vi phổ biến của app.
+        const directMiningPool =
+          /stratum\+tcp:\/\/[a-z0-9.-]+(?::[0-9]{2,5})?/i.test(content) ||
+          /https?:\/\/[^'\"\s]*coinhive\.com/i.test(content);
+        if (directMiningPool) warnings.push('Premium Shield: phát hiện địa chỉ kết nối mining pool đáng ngờ.');
+      }
+
+      const authReference = authMarkers.test(content);
+      const clearsAuthState =
+        /(?:localstorage|sessionstorage)\s*\.\s*clear\s*\(\s*\)/i.test(content) ||
+        /(?:localstorage|sessionstorage)\s*\.\s*removeitem\s*\(\s*['"][^'"]*(?:ptos_auth|auth_security_state|lockout|failedattempts)/i.test(content) ||
+        /(?:localstorage|sessionstorage)\s*\.\s*removeitem\s*\(\s*(?:auth_security_state_key|ptos_auth_lockout_key)/i.test(content);
+      const rewritesAuthState =
+        /localstorage\s*\.\s*setitem\s*\([\s\S]{0,300}(?:ptos_auth|auth_security_state|lockout)[\s\S]{0,300}(?:failedattempts["']?\s*:\s*0|lockoutuntil["']?\s*:\s*0)/i.test(content);
+      const bypassStorage = clearsAuthState || rewritesAuthState;
+      const hasRealPasswordGate =
+        /inputhash\s*===\s*(?:password_hash|getactivepasswordhash\s*\(\s*\))/i.test(content) &&
+        /sha256\s*\(/i.test(content);
+      const bypassOverride =
+        /(?:window|globalthis)\s*\.\s*(?:verifypassword|checklockout)\s*=/i.test(content) ||
+        (!hasRealPasswordGate && /\bfunction\s+(?:verifypassword|checklockout)\s*\([^)]*\)\s*\{[^}]{0,250}(?:return\s+true|lockout\s*=\s*false)/i.test(content));
+      const bypassReset =
+        /\b(?:islockedout|lockoutuntil|failedattempts)\s*=\s*(?:false|0)\b/i.test(content) &&
+        !hasRealPasswordGate && (bypassStorage || bypassOverride);
+      const bypassHide =
+        !hasRealPasswordGate &&
+        /getelementbyid\s*\(\s*['"]auth-screen['"]\s*\)[\s\S]{0,180}?(?:classlist\.add\s*\(\s*['"]hidden|style\.display\s*=)/i.test(content);
+      // Việc đặt isLockedOut=false hoặc ẩn màn hình đăng nhập sau khi mật khẩu đúng
+      // là hành vi hợp lệ. Chỉ coi là vượt khóa khi không có cổng mật khẩu thật,
+      // hoặc có ghi đè trực tiếp hàm xác thực.
+      const authBypass = authReference && (
+        bypassOverride || (!hasRealPasswordGate && (bypassStorage || bypassReset || bypassHide))
+      );
+      if (authBypass) {
+        warnings.push('Phát hiện mã có dấu hiệu xóa trạng thái khóa, sửa hàm xác thực hoặc vượt qua màn hình mật khẩu PTOS.');
+      }
+
+      return {
+        safe: warnings.length === 0,
+        warnings,
+        scanned: true,
+        codeFile: true,
+        authBypass
+      };
+    }
+
+    function saveInstalledFiles() {
+      try {
+        window.__PTOS_SAFE_STORAGE__.setItem('ptos_files', JSON.stringify(ptosFiles));
+        return true;
+      } catch (error) {
+        showToast('Không thể lưu ứng dụng: bộ nhớ trình duyệt đã đầy.');
+        return false;
+      }
+    }
+
+    function updateAntivirusDashboard() {
+      const risky = lastAntivirusReport.filter(r => !r.safe).length;
+      const safeCount = lastAntivirusReport.filter(r => r.safe && r.status === 'safe').length;
+      const monitored = lastAntivirusReport.filter(r => r.safe && r.status === 'monitoring').length;
+      const setText = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+      };
+      setText('av-file-count', ptosFiles.length);
+      setText('av-last-scan', new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'}));
+      setText('av-risk-count', risky);
+      setText('av-scanned-count', lastAntivirusReport.length);
+      setText('av-safe-count', safeCount);
+      setText('av-warning-count', risky + monitored);
+      setText('av-health-score', Math.max(0, 100 - risky * 22 - monitored * 2));
+      setText('av-health-label', risky ? 'Đã chặn mã nguy hiểm' : monitored ? 'Đang giám sát' : 'Được bảo vệ');
+    }
+
+    function blockCompromisedFile(file, scan, reason = 'Mã nguy hiểm đã bị chặn.') {
+      if (!file) return;
+      const report = {
+        id:file.id, name:file.name, ...scan,
+        installed:false, status:'blocked', detectedAt:Date.now()
+      };
+      ptosFiles = ptosFiles.filter(item => String(item.id) !== String(file.id));
+      saveInstalledFiles();
+      lastAntivirusReport = [report, ...lastAntivirusReport.filter(item => String(item.id) !== String(file.id))].slice(0, 30);
+      if (typeof currentFileAppId !== 'undefined' && String(currentFileAppId) === String(file.id)) closeFileApp();
+      renderFileList();
+      renderDock();
+      refreshStorageApp();
+      renderAntivirusResults();
+      updateAntivirusDashboard();
+      showToast(`${reason} ${file.name}`);
+      const status = document.getElementById('antivirus-status');
+      if (status) status.textContent = `ĐÃ CHẶN ${file.name}. Tệp đã bị loại khỏi kho ứng dụng PTOS.`;
+    }
+
+    function monitorInstalledFiles(force = false) {
+      if (antivirusGuardBusy) return;
+      antivirusGuardBusy = true;
+      const now = Date.now();
+      const blocked = [];
+      const reports = [];
+      let filesChanged = false;
+
+      try {
+        for (const file of [...ptosFiles]) {
+          const previous = file.securityState || {};
+          const fingerprint = fileSafetyFingerprint(file);
+          const fullRescanInterval = hasMembership('premium') ? 6000 : ANTIVIRUS_FULL_RESCAN_MS;
+          if (!force && previous.fingerprint === fingerprint &&
+              now - (Number(previous.lastScanAt) || 0) < fullRescanInterval) {
+            reports.push({
+              id:file.id, name:file.name, safe:true,
+              warnings:[], codeFile:!!previous.codeFile,
+              status:previous.status || 'monitoring',
+              scans:Number(previous.scans) || 1,
+              installed:true
+            });
+            continue;
+          }
+
+          const scan = scanFileSafety(file);
+          if (!scan.safe) {
+            blocked.push({file, scan});
+            reports.push({
+              id:file.id, name:file.name, ...scan,
+              installed:false, status:'blocked', detectedAt:now
+            });
+            continue;
+          }
+
+          const sameContent = previous.fingerprint === fingerprint;
+          const safeSince = sameContent && Number(previous.safeSince) ? Number(previous.safeSince) : now;
+          const priorStatus = sameContent ? previous.status : 'monitoring';
+          const status = scan.codeFile
+            ? (now - safeSince >= ANTIVIRUS_STABILITY_WINDOW_MS ? 'safe' : 'monitoring')
+            : 'not-applicable';
+
+          file.securityState = {
+            fingerprint,
+            safeSince,
+            lastScanAt:now,
+            scans:(sameContent ? Number(previous.scans) || 0 : 0) + 1,
+            status,
+            codeFile:!!scan.codeFile
+          };
+          if (!sameContent || priorStatus !== status || !previous.lastScanAt) filesChanged = true;
+
+          if (scan.codeFile && status === 'safe' && priorStatus !== 'safe') {
+            showToast(`PTOS Shield: ${file.name} đã qua 15 giây giám sát, chưa phát hiện dấu hiệu nguy hiểm.`);
+          }
+
+          reports.push({
+            id:file.id, name:file.name, ...scan,
+            status, scans:file.securityState.scans,
+            installed:true
+          });
+        }
+
+        if (blocked.length) {
+          const blockedIds = new Set(blocked.map(item => String(item.file.id)));
+          ptosFiles = ptosFiles.filter(file => !blockedIds.has(String(file.id)));
+          saveInstalledFiles();
+          filesChanged = true;
+          if (typeof currentFileAppId !== 'undefined' && blockedIds.has(String(currentFileAppId))) closeFileApp();
+          renderFileList();
+          renderDock();
+          refreshStorageApp();
+          showToast(`PTOS Shield đã chặn ${blocked.length} ứng dụng có dấu hiệu nguy hiểm.`);
+        } else if (filesChanged) {
+          saveInstalledFiles();
+        }
+
+        const recentBlocked = lastAntivirusReport.filter(item =>
+          !item.safe && item.status === 'blocked' &&
+          now - (Number(item.detectedAt) || now) < 24 * 60 * 60 * 1000
+        );
+        lastAntivirusReport = [
+          ...reports,
+          ...recentBlocked.filter(item => !reports.some(report => String(report.id) === String(item.id)))
+        ].slice(0, 30);
+        updateAntivirusDashboard();
+        renderAntivirusResults();
+        const status = document.getElementById('antivirus-status');
+        if (status) {
+          const stable = reports.filter(r => r.safe && r.status === 'safe').length;
+          const watching = reports.filter(r => r.safe && r.status === 'monitoring').length;
+          const danger = reports.filter(r => !r.safe).length;
+          status.textContent = `Giám sát ${ptosFiles.length} ứng dụng: ${stable} đã qua 15 giây kiểm tra, ${watching} đang theo dõi, ${danger} bị chặn.`;
+        }
+      } finally {
+        antivirusGuardBusy = false;
+      }
+    }
+
+    let antivirusStorageListenerBound = false;
+    function refreshAntivirusTierSchedule() {
+      monitorInstalledFiles(true);
+      if (antivirusMonitorTimer) clearInterval(antivirusMonitorTimer);
+      const monitorInterval = hasMembership('premium') ? 2500 : ANTIVIRUS_MONITOR_INTERVAL_MS;
+      antivirusMonitorTimer = setInterval(() => monitorInstalledFiles(false), monitorInterval);
+    }
+    function startAntivirusGuard() {
+      refreshAntivirusTierSchedule();
+      if (antivirusStorageListenerBound) return;
+      antivirusStorageListenerBound = true;
+      window.addEventListener('storage', event => {
+        if (event.key === 'ptos_files') {
+          try {
+            const incoming = JSON.parse(event.newValue || '[]');
+            ptosFiles = Array.isArray(incoming) ? incoming : [];
+            renderFileList();
+            renderDock();
+            refreshStorageApp();
+            monitorInstalledFiles(true);
+          } catch (error) {
+            showToast('PTOS Shield đã từ chối dữ liệu kho ứng dụng không hợp lệ.');
+          }
+        }
+      });
+    }
+
+    function renderAntivirusResults() {
+      const out = document.getElementById('antivirus-results');
+      if (!out) return;
+      if (!lastAntivirusReport.length) {
+        out.innerHTML = '<p class="text-xs text-slate-500 py-4 text-center">PTOS Shield đang chờ ứng dụng để giám sát.</p>';
+        return;
+      }
+      out.innerHTML = lastAntivirusReport.map(r => {
+        const label = !r.safe
+          ? 'ĐÃ CHẶN / CÁCH LY'
+          : r.status === 'safe'
+            ? 'AN TOÀN THEO KIỂM TRA TĨNH · ĐÃ GIÁM SÁT 15 GIÂY'
+            : r.status === 'monitoring'
+              ? 'ĐANG GIÁM SÁT LIÊN TỤC'
+              : 'ĐÃ KIỂM TRA LOẠI TỆP';
+        const detail = r.safe
+          ? (r.codeFile
+              ? (r.status === 'safe'
+                  ? 'Không phát hiện dấu hiệu đáng ngờ trong các lần quét tĩnh liên tiếp. PTOS tiếp tục giám sát thay đổi.'
+                  : 'Đang quét lại định kỳ; chưa kết luận an toàn cho đến khi hoàn tất 15 giây theo dõi.')
+              : (r.archived
+                  ? 'Đã cho phép lưu tệp nén. PTOS không giải nén hoặc chạy nội dung bên trong.'
+                  : 'Tệp này không được PTOS thực thi như mã ứng dụng; chỉ kiểm tra loại tệp và thông tin cơ bản.'))
+          : 'Tệp không được cài hoặc đã bị gỡ khỏi kho ứng dụng PTOS.';
+        const action = (!r.safe && r.installed)
+          ? `<button onclick="quarantineFile(${Number(r.id)})" class="text-[10px] rounded-lg bg-rose-600 hover:bg-rose-500 px-2 py-1 text-white">Cách ly / gỡ</button>`
+          : '';
+        return `<div class="rounded-xl border ${r.safe ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-rose-500/40 bg-rose-500/10'} p-3">
+          <div class="flex items-center justify-between gap-2">
+            <strong class="text-xs ${r.safe ? 'text-emerald-300' : 'text-rose-300'}">${label}</strong>${action}
+          </div>
+          <div class="text-xs text-white mt-1 break-all">${storageEscape(r.name)}</div>
+          ${r.warnings && r.warnings.length ? `<ul class="list-disc pl-4 mt-2 text-[10px] text-rose-200">${r.warnings.map(w => `<li>${storageEscape(w)}</li>`).join('')}</ul>` : `<p class="text-[10px] text-slate-400 mt-1">${detail}</p>`}
+        </div>`;
+      }).join('');
+    }
+
+    function scanAllFiles() {
+      monitorInstalledFiles(true);
+      updateAntivirusDashboard();
+      renderAntivirusResults();
+      const status = document.getElementById('antivirus-status');
+      if (status) status.textContent = `Đã yêu cầu quét lại ${ptosFiles.length} ứng dụng. PTOS Shield tiếp tục giám sát nền mỗi ${ANTIVIRUS_MONITOR_INTERVAL_MS / 1000} giây.`;
+    }
+
+    function quarantineFile(id) {
+      const f = ptosFiles.find(x => String(x.id) === String(id));
+      if (!f) return;
+      if (!confirm(`Cách ly bằng cách gỡ “${f.name}” khỏi danh sách ứng dụng PTOS? Tệp gốc trên máy vẫn còn nguyên.`)) return;
+      deleteFile(id);
+      lastAntivirusReport = lastAntivirusReport.filter(r => String(r.id) !== String(id));
+      const status = document.getElementById('antivirus-status');
+      if (status) status.textContent = `Đã gỡ ${f.name} khỏi kho ứng dụng PTOS.`;
+      renderAntivirusResults();
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      // PTOS Shield kiểm tra giới hạn từng tệp trước khi đọc/cài đặt.
+      // Chặn theo dung lượng của riêng tệp trước, sau đó mới kiểm tra phần kho còn trống.
+      if (!checkPTOSFileSize(file, 'tải lên/cài đặt') || !checkPTOSStorageCapacity(file, 'tải lên/cài đặt')) {
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        // Kiểm tra lần cuối trước khi lưu để tránh vượt quota nếu có thao tác tải khác trong lúc đọc tệp.
+        if (!checkPTOSFileSize(file, 'tải lên/cài đặt') || !checkPTOSStorageCapacity(file, 'tải lên/cài đặt')) return;
+        const fileData = {
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          name: file.name,
+          type: file.type || 'unknown',
+          size: formatBytes(file.size),
+          bytes: file.size,
+          data: e.target.result
+        };
+
+        try {
+          const scan = scanFileSafety(fileData);
+          if (!scan.safe) {
+            const blockedReport = {
+              id:fileData.id, name:fileData.name, ...scan,
+              installed:false, status:'blocked', detectedAt:Date.now()
+            };
+            lastAntivirusReport = [
+              blockedReport,
+              ...lastAntivirusReport.filter(r => String(r.id) !== String(fileData.id))
+            ].slice(0, 30);
+            const status = document.getElementById('antivirus-status');
+            if (status) status.textContent = `ĐÃ CHẶN ${file.name}: mã không được phép cài hoặc chạy trong PTOS.`;
+            renderAntivirusResults();
+            updateAntivirusDashboard();
+            showToast(`PTOS Shield đã chặn: ${file.name}`);
+            return;
+          }
+
+          const fingerprint = fileSafetyFingerprint(fileData);
+          const now = Date.now();
+          fileData.securityState = {
+            fingerprint,
+            safeSince:now,
+            lastScanAt:now,
+            scans:1,
+            status:scan.codeFile ? 'monitoring' : 'not-applicable',
+            codeFile:!!scan.codeFile
+          };
+
+          ptosFiles.unshift(fileData);
+          if (!saveInstalledFiles()) {
+            ptosFiles = ptosFiles.filter(item => item.id !== fileData.id);
+            return;
+          }
+
+          renderFileList();
+          renderDock();
+          refreshStorageApp();
+          lastAntivirusReport = [
+            {id:fileData.id, name:fileData.name, ...scan, status:fileData.securityState.status, scans:1, installed:true},
+            ...lastAntivirusReport.filter(r => String(r.id) !== String(fileData.id))
+          ];
+          renderAntivirusResults();
+          updateAntivirusDashboard();
+          showToast(scan.codeFile
+            ? `Đã kiểm tra sơ bộ ${file.name}. PTOS tiếp tục giám sát 15 giây.`
+            : `Đã thêm ${file.name}; PTOS đã kiểm tra loại tệp.`);
+          setTimeout(() => monitorInstalledFiles(true), ANTIVIRUS_STABILITY_WINDOW_MS + 300);
+        } catch (error) {
+          console.error('PTOS Shield upload scan error:', error);
+          showToast('Không thể hoàn tất quét tệp. PTOS đã từ chối cài đặt.');
+        }
+      };
+      reader.onerror = () => showToast('Không đọc được tệp.');
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function renderFileList() {
+      const grid = document.getElementById('file-list');
+      if (!grid) return;
+      if (ptosFiles.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center text-slate-500 text-xs py-10">Chưa có ứng dụng từ tệp. Hãy cài tệp lên!</div>`;
+        return;
+      }
+      grid.innerHTML = ptosFiles.map((f, i) => {
+        const meta = fileAppMeta(f.type || '', f.name);
+        const grad = meta.color || FILE_APP_GRADIENTS[i % FILE_APP_GRADIENTS.length];
+        const isImage = meta.kind === 'image';
+        const safeName = storageEscape(f.name);
+        const thumb = isImage && f.data
+          ? `<img src="${f.data}" alt="" class="w-full h-full object-cover" draggable="false" />`
+          : `<i class="fa-solid ${meta.icon}"></i>`;
+        return `
+          <div class="bg-slate-800 border border-slate-700 rounded-xl p-3 flex flex-col justify-between">
+            <div class="flex items-start gap-2 mb-3">
+              <div class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-tr ${grad} text-white flex items-center justify-center shadow overflow-hidden">${thumb}</div>
+              <div class="overflow-hidden">
+                <p class="text-[11px] font-bold text-white truncate" title="${safeName}">${safeName}</p>
+                <p class="text-[9px] text-slate-400 font-mono">${f.size} · Ứng dụng</p>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="openFileApp(${Number(f.id)})" class="flex-1 bg-violet-600 hover:bg-violet-500 text-white text-[10px] py-1.5 rounded text-center transition font-semibold">Mở</button>
+              <button type="button" onclick="downloadApprovedFile(${Number(f.id)})" class="px-2 py-1.5 bg-blue-600/80 hover:bg-blue-500 text-white text-[10px] rounded transition" title="Tải về"><i class="fa-solid fa-download"></i></button>
+              <button onclick="deleteFile(${Number(f.id)})" class="px-2 py-1.5 bg-red-500/20 hover:bg-red-500 text-red-400 hover:text-white rounded transition text-[10px]"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openFileApp(id) {
+      const f = ptosFiles.find(x => String(x.id) === String(id));
+      if (!f) { showToast('Ứng dụng không còn tồn tại'); renderDock(); return; }
+      const scanGate = scanFileSafety(f);
+      if (!scanGate.safe) {
+        blockCompromisedFile(f, scanGate, 'PTOS Shield đã chặn ứng dụng:');
+        return;
+      }
+      if (f.type === 'application/x-ptos-app' || String(f.name || '').toLowerCase().endsWith('.ptosapp')) {
+        try {
+          const manifest = JSON.parse(decodeStoredFileText(f.data));
+          const appId = String(manifest?.appId || '');
+          const targetApp = getPTOSStoreCatalog().find(app => String(app.id) === appId);
+          if (manifest?.format !== 'PTOS-APP-PACKAGE' || Number(manifest?.formatVersion) !== 1 || !targetApp) {
+            showToast('Gói .ptosapp không hợp lệ hoặc không tương thích với NovaOS.');
+            return;
+          }
+          if (!ptosInstalledAppIds.has(appId)) {
+            ptosInstalledAppIds.add(appId);
+            if (!savePTOSInstalledApps()) { ptosInstalledAppIds.delete(appId); return; }
+            renderAppDrawerGrid();
+            renderDock();
+          }
+          launchPTOSInstalledApp(appId);
+          showToast(`Đã mở ứng dụng ${targetApp.name} từ gói .ptosapp.`);
+          return;
+        } catch (error) {
+          showToast('Không đọc được gói ứng dụng .ptosapp này.');
+          return;
+        }
+      }
+      currentFileAppId = id;
+      closeAppDrawer();
+      const viewer = document.getElementById('app-file-viewer');
+      const title = document.getElementById('file-app-title');
+      const body = document.getElementById('file-app-body');
+      const dl = document.getElementById('file-app-download');
+      const safeFileName = storageEscape(f.name);
+      title.innerHTML = `<i class="fa-solid ${fileAppIcon(f.type || '', f.name)}"></i> <span class="truncate">${safeFileName}</span>`;
+      dl.href = '#';
+      dl.download = safeFileName;
+      dl.onclick = (event) => { event.preventDefault(); downloadApprovedFile(f.id); };
+
+      const type = f.type || '';
+      if (type.startsWith('image/')) {
+        body.innerHTML = `<img src="${f.data}" alt="${safeFileName}" class="max-w-full max-h-[50vh] mx-auto rounded-lg shadow-lg object-contain" />`;
+      } else if (type.startsWith('audio/')) {
+        body.innerHTML = `<div class="flex flex-col items-center gap-4 py-8"><i class="fa-solid fa-music text-4xl text-violet-400"></i><audio controls src="${f.data}" class="w-full max-w-md"></audio></div>`;
+      } else if (type.startsWith('video/')) {
+        body.innerHTML = `<video controls src="${f.data}" class="max-w-full max-h-[50vh] mx-auto rounded-lg"></video>`;
+      } else if (type.startsWith('text/') || f.name.match(/\.(txt|md|csv|json|html|js|css)$/i)) {
+        // Try decode base64 data URL
+        try {
+          const text = decodeStoredFileText(f.data);
+          const pre = document.createElement('pre');
+          pre.className = 'text-[11px] font-mono text-slate-300 whitespace-pre-wrap break-words';
+          pre.textContent = text.slice(0, 50000);
+          body.replaceChildren(pre);
+        } catch {
+          body.innerHTML = `<p class="text-slate-400 text-sm text-center py-10">Không xem trước được nội dung văn bản. Hãy tải về.</p>`;
+        }
+      } else {
+        body.innerHTML = `
+          <div class="flex flex-col items-center justify-center gap-3 py-12 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-violet-500 to-purple-700 flex items-center justify-center text-2xl text-white shadow-lg"><i class="fa-solid fa-cube"></i></div>
+            <p class="text-white font-semibold">${f.name}</p>
+            <p class="text-xs text-slate-400">${f.size} · ${type || 'unknown'}</p>
+            <p class="text-[11px] text-slate-500 max-w-xs">Ứng dụng đã được cài trong PTOS. Khi bấm Tải về, PTOS sẽ xuất ứng dụng thành tệp HTML đầy đủ mã nguồn để mở bằng trình duyệt.</p>
+          </div>
+        `;
+      }
+      toggleApp('app-file-viewer');
+    }
+
+    function getPTOSAppForFileExport(file) {
+      if (!file) return null;
+      let appId = file.ptosAppId ? String(file.ptosAppId) : '';
+      const isPackage = file.ptosAppPackage || String(file.name || '').toLowerCase().endsWith('.ptosapp') || String(file.type || '').toLowerCase() === 'application/x-ptos-app';
+      if (!isPackage) return null;
+      if (!appId) {
+        try {
+          const manifest = JSON.parse(decodeStoredFileText(file.data));
+          if (manifest?.format === 'PTOS-APP-PACKAGE' && Number(manifest?.formatVersion) === 1) appId = String(manifest.appId || '');
+        } catch (_) { return null; }
+      }
+      return getPTOSStoreCatalog().find(app => String(app.id) === appId && app.kind !== 'file') || null;
+    }
+
+    function downloadApprovedFile(id) {
+      const f = ptosFiles.find(item => String(item.id) === String(id));
+      if (!f) { showToast('Ứng dụng không còn tồn tại.'); return; }
+      // Kiểm tra lại lúc tải để tệp cũ cũng không vượt hạn mức gói hiện tại.
+      if (!checkPTOSFileSize(f, 'tải xuống')) return;
+      const scanGate = scanFileSafety(f);
+      if (!scanGate.safe) {
+        blockCompromisedFile(f, scanGate, 'Không cho phép tải mã/tệp có dấu hiệu nguy hiểm:');
+        return;
+      }
+      const packagedApp = getPTOSAppForFileExport(f);
+      if (packagedApp) {
+        downloadPTOSAppHTMLToDevice(packagedApp.id);
+        return;
+      }
+      const link = document.createElement('a');
+      link.href = f.data;
+      link.download = f.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    function closeFileApp() {
+      const viewer = document.getElementById('app-file-viewer');
+      if (viewer && !viewer.classList.contains('hidden') && !viewer.classList.contains('ptos-window-closing')) {
+        toggleApp('app-file-viewer');
+      }
+      currentFileAppId = null;
+      const body = document.getElementById('file-app-body');
+      if (body) body.innerHTML = '';
+    }
+
+    function uninstallFileApp() {
+      if (currentFileAppId == null) return;
+      if (!confirm('Gỡ ứng dụng này khỏi PTOS?')) return;
+      deleteFile(currentFileAppId);
+      closeFileApp();
+      showToast('Đã gỡ ứng dụng');
+    }
+
+    function deleteFile(id) {
+      ptosFiles = ptosFiles.filter(f => f.id !== id);
+      window.__PTOS_SAFE_STORAGE__.setItem('ptos_files', JSON.stringify(ptosFiles));
+      renderFileList();
+      renderDock();
+      refreshStorageApp();
+    }
+
+    function clearFiles() {
+      if (!confirm('Gỡ toàn bộ ứng dụng từ tệp?')) return;
+      ptosFiles = [];
+      window.__PTOS_SAFE_STORAGE__.removeItem('ptos_files');
+      renderFileList();
+      renderDock();
+      refreshStorageApp();
+      closeAppDrawer();
+      showToast('Đã gỡ sạch ứng dụng từ tệp.');
+    }
+
+
+    // ----- ỨNG DỤNG ĐỔI ẢNH NHANH -----
+    const SWITCHER_IMAGES_KEY = 'ptos_image_switcher_v1';
+    let switcherImages = [];
+    let switcherIndex = 0;
+
+    function loadSwitcherImages() {
+      try {
+        const saved = JSON.parse(window.__PTOS_SAFE_STORAGE__.getItem(SWITCHER_IMAGES_KEY) || '[]');
+        let migrated = false;
+        switcherImages = Array.isArray(saved) ? saved.filter(x => x && typeof x.data === 'string' && x.data.startsWith('data:image/')).map(x => {
+          if (!x.id) migrated = true;
+          if (!Array.isArray(x.linkedVideoIds)) migrated = true;
+          return { ...x, id: x.id || nexoraCreateMediaId(), linkedVideoIds: Array.isArray(x.linkedVideoIds) ? x.linkedVideoIds : [] };
+        }) : [];
+        if (migrated) saveSwitcherImages();
+      } catch { switcherImages = []; }
+      renderSwitcherImages();
+    }
+
+    function saveSwitcherImages() {
+      try {
+        window.__PTOS_SAFE_STORAGE__.setItem(SWITCHER_IMAGES_KEY, JSON.stringify(switcherImages));
+        return true;
+      } catch (err) {
+        showToast('Bộ nhớ trình duyệt đầy. Hãy xóa bớt ảnh rồi thử lại.');
+        return false;
+      }
+    }
+
+    function addSwitcherImages(event) {
+      const files = Array.from(event.target.files || []).filter(f => f.type.startsWith('image/'));
+      if (!files.length) { event.target.value = ''; return; }
+      let pending = files.length;
+      const additions = [];
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          additions.push({ id: nexoraCreateMediaId(), name: file.name, data: e.target.result, linkedVideoIds: [] });
+          pending--;
+          if (pending === 0) {
+            const old = switcherImages;
+            switcherImages = [...old, ...additions];
+            if (!saveSwitcherImages()) switcherImages = old;
+            else {
+              switcherIndex = old.length ? switcherIndex : 0;
+              renderSwitcherImages();
+              showToast(`Đã thêm ${additions.length} ảnh.`);
+            }
+          }
+        };
+        reader.onerror = () => {
+          pending--;
+          if (pending === 0) showToast('Có ảnh không đọc được.');
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
+    function renderSwitcherImages() {
+      const empty = document.getElementById('image-switcher-empty');
+      const view = document.getElementById('image-switcher-view');
+      const count = document.getElementById('image-switcher-count');
+      const main = document.getElementById('image-switcher-main');
+      const thumbs = document.getElementById('image-switcher-thumbs');
+      if (!empty || !view || !count || !main || !thumbs) return;
+      count.textContent = `${switcherImages.length} ảnh`;
+      if (!switcherImages.length) {
+        empty.classList.remove('hidden');
+        view.classList.add('hidden');
