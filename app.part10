@@ -1,0 +1,1000 @@
+      function carve(r, c) {
+        maze[r][c] = 0;
+        const dirs = [[0,2],[0,-2],[2,0],[-2,0]].sort(() => Math.random() - 0.5);
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr, nc = c + dc;
+          if (nr > 0 && nr < mazeRows - 1 && nc > 0 && nc < mazeCols - 1 && maze[nr][nc] === 1) {
+            maze[r + dr / 2][c + dc / 2] = 0;
+            carve(nr, nc);
+          }
+        }
+      }
+      carve(1, 1);
+      // Ensure goal is open
+      maze[mazeGoal.r][mazeGoal.c] = 0;
+      // Connect goal if isolated
+      if (maze[mazeGoal.r - 1][mazeGoal.c] === 1 && maze[mazeGoal.r][mazeGoal.c - 1] === 1) {
+        maze[mazeGoal.r][mazeGoal.c - 1] = 0;
+      }
+      playerPos = { r: 1, c: 1 };
+      mazeSolved = false;
+    }
+
+    function playMazeGame() {
+      generateMaze();
+      renderMaze();
+      // Keyboard
+      const content = document.getElementById('active-game-content');
+      content.tabIndex = 0;
+      content.focus();
+      content.onkeydown = (e) => {
+        if (mazeSolved) return;
+        let nr = playerPos.r, nc = playerPos.c;
+        if (['ArrowUp','w','W'].includes(e.key)) nr--;
+        else if (['ArrowDown','s','S'].includes(e.key)) nr++;
+        else if (['ArrowLeft','a','A'].includes(e.key)) nc--;
+        else if (['ArrowRight','d','D'].includes(e.key)) nc++;
+        else return;
+        e.preventDefault();
+        if (nr >= 0 && nr < mazeRows && nc >= 0 && nc < mazeCols && maze[nr][nc] === 0) {
+          playerPos = { r: nr, c: nc };
+          if (nr === mazeGoal.r && nc === mazeGoal.c) {
+            mazeSolved = true;
+            showToast('🎉 Thoát khỏi mê cung!');
+          }
+          renderMaze();
+        }
+      };
+    }
+
+    function mazeMove(dr, dc) {
+      if (mazeSolved) return;
+      const nr = playerPos.r + dr, nc = playerPos.c + dc;
+      if (nr >= 0 && nr < mazeRows && nc >= 0 && nc < mazeCols && maze[nr][nc] === 0) {
+        playerPos = { r: nr, c: nc };
+        if (nr === mazeGoal.r && nc === mazeGoal.c) {
+          mazeSolved = true;
+          showToast('🎉 Thoát khỏi mê cung!');
+        }
+        renderMaze();
+      }
+    }
+
+    function renderMaze() {
+      const container = document.getElementById('active-game-content');
+      let cells = '';
+      for (let r = 0; r < mazeRows; r++) {
+        for (let c = 0; c < mazeCols; c++) {
+          let bg = maze[r][c] === 1 ? 'bg-slate-700' : 'bg-slate-900';
+          let extra = '';
+          if (r === playerPos.r && c === playerPos.c) {
+            extra = '<div class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></div>';
+            bg = 'bg-slate-800';
+          } else if (r === mazeGoal.r && c === mazeGoal.c) {
+            extra = '<i class="fa-solid fa-flag-checkered text-emerald-400 text-[8px]"></i>';
+            bg = 'bg-emerald-950/80';
+          }
+          cells += `<div class="w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center ${bg}">${extra}</div>`;
+        }
+      }
+      container.innerHTML = `
+        <div class="flex flex-col items-center gap-3 outline-none" tabindex="0" id="maze-focus">
+          <div class="text-sm font-bold ${mazeSolved ? 'text-emerald-400' : 'text-amber-400'} bg-slate-900 px-4 py-1.5 rounded-full border border-slate-700">
+            ${mazeSolved ? '🎉 Hoàn thành!' : 'Tìm đường đến cờ'}
+          </div>
+          <div class="grid gap-0 p-2 bg-slate-950 rounded-xl border border-slate-700 shadow-inner" style="grid-template-columns: repeat(${mazeCols}, minmax(0, 1fr));">
+            ${cells}
+          </div>
+          <div class="flex flex-col items-center gap-1 mt-1">
+            <button onclick="mazeMove(-1,0)" class="w-10 h-10 bg-slate-800 rounded-lg text-white"><i class="fa-solid fa-caret-up"></i></button>
+            <div class="flex gap-1">
+              <button onclick="mazeMove(0,-1)" class="w-10 h-10 bg-slate-800 rounded-lg text-white"><i class="fa-solid fa-caret-left"></i></button>
+              <button onclick="mazeMove(1,0)" class="w-10 h-10 bg-slate-800 rounded-lg text-white"><i class="fa-solid fa-caret-down"></i></button>
+              <button onclick="mazeMove(0,1)" class="w-10 h-10 bg-slate-800 rounded-lg text-white"><i class="fa-solid fa-caret-right"></i></button>
+            </div>
+          </div>
+          <p class="text-[10px] text-slate-500">Phím mũi tên hoặc WASD · Nút trên màn hình</p>
+          <button onclick="playMazeGame()" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold">Mê cung mới</button>
+        </div>
+      `;
+      setTimeout(() => {
+        const el = document.getElementById('maze-focus');
+        if (el) {
+          el.focus();
+          el.onkeydown = (e) => {
+            if (mazeSolved) return;
+            if (['ArrowUp','w','W'].includes(e.key)) { e.preventDefault(); mazeMove(-1,0); }
+            if (['ArrowDown','s','S'].includes(e.key)) { e.preventDefault(); mazeMove(1,0); }
+            if (['ArrowLeft','a','A'].includes(e.key)) { e.preventDefault(); mazeMove(0,-1); }
+            if (['ArrowRight','d','D'].includes(e.key)) { e.preventDefault(); mazeMove(0,1); }
+          };
+        }
+      }, 50);
+    }
+
+    // --- GAME 10: SUDOKU (4x4 dễ chơi) ---
+    let sdkBoard = [], sdkSolution = [], sdkFixed = [], sdkSelected = null, sdkSize = 4;
+
+    function playSudoku() {
+      // Generate simple 4x4 Sudoku
+      // Base pattern for 4x4 (2x2 blocks)
+      const base = [
+        [1,2,3,4],
+        [3,4,1,2],
+        [2,1,4,3],
+        [4,3,2,1]
+      ];
+      // Shuffle rows within bands and cols within stacks
+      let grid = base.map(row => [...row]);
+      // Shuffle
+      const shuffle = arr => {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      };
+      // Swap rows in band 0
+      if (Math.random() > 0.5) { [grid[0], grid[1]] = [grid[1], grid[0]]; }
+      if (Math.random() > 0.5) { [grid[2], grid[3]] = [grid[3], grid[2]]; }
+      // Transpose sometimes
+      if (Math.random() > 0.5) {
+        grid = grid[0].map((_, c) => grid.map(row => row[c]));
+      }
+      sdkSolution = grid.map(r => [...r]);
+      // Remove some cells (puzzle)
+      sdkBoard = grid.map(r => [...r]);
+      sdkFixed = Array.from({ length: 4 }, () => Array(4).fill(false));
+      let holes = 8; // remove 8 cells
+      while (holes > 0) {
+        const r = Math.floor(Math.random() * 4);
+        const c = Math.floor(Math.random() * 4);
+        if (sdkBoard[r][c] !== 0) {
+          sdkBoard[r][c] = 0;
+          holes--;
+        }
+      }
+      for (let r = 0; r < 4; r++)
+        for (let c = 0; c < 4; c++)
+          if (sdkBoard[r][c] !== 0) sdkFixed[r][c] = true;
+      sdkSelected = null;
+      renderSudoku();
+    }
+
+    function sdkSelect(r, c) {
+      if (sdkFixed[r][c]) return;
+      sdkSelected = { r, c };
+      renderSudoku();
+    }
+
+    function sdkInput(num) {
+      if (!sdkSelected) return;
+      const { r, c } = sdkSelected;
+      if (sdkFixed[r][c]) return;
+      sdkBoard[r][c] = num;
+      renderSudoku();
+      // Check complete
+      let complete = true, correct = true;
+      for (let i = 0; i < 4; i++)
+        for (let j = 0; j < 4; j++) {
+          if (sdkBoard[i][j] === 0) complete = false;
+          if (sdkBoard[i][j] !== sdkSolution[i][j]) correct = false;
+        }
+      if (complete && correct) {
+        showToast('🎉 Sudoku hoàn thành!');
+      } else if (complete && !correct) {
+        showToast('Có ô sai, kiểm tra lại!');
+      }
+    }
+
+    function renderSudoku() {
+      const container = document.getElementById('active-game-content');
+      let cells = '';
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const v = sdkBoard[r][c];
+          const isFixed = sdkFixed[r][c];
+          const isSel = sdkSelected && sdkSelected.r === r && sdkSelected.c === c;
+          const thickR = c === 1 ? 'border-r-2 border-r-cyan-500/60' : '';
+          const thickB = r === 1 ? 'border-b-2 border-b-cyan-500/60' : '';
+          let cls = `w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center text-xl font-bold rounded-lg border cursor-pointer transition ${thickR} ${thickB} `;
+          if (isSel) cls += 'bg-cyan-600/40 border-cyan-400 ring-2 ring-cyan-400 ';
+          else if (isFixed) cls += 'bg-slate-800 border-slate-600 text-slate-200 ';
+          else cls += 'bg-slate-900/80 border-slate-700 text-cyan-300 hover:bg-slate-800 ';
+          cells += `<div onclick="sdkSelect(${r},${c})" class="${cls}">${v || ''}</div>`;
+        }
+      }
+      container.innerHTML = `
+        <div class="flex flex-col items-center gap-4">
+          <div class="text-sm font-bold text-amber-400 bg-slate-900 px-4 py-1.5 rounded-full border border-slate-700">
+            Sudoku 4×4
+          </div>
+          <div class="grid grid-cols-4 gap-1 p-3 bg-slate-950 rounded-2xl border border-slate-700 shadow-xl">
+            ${cells}
+          </div>
+          <div class="flex gap-2">
+            ${[1,2,3,4].map(n => `<button onclick="sdkInput(${n})" class="w-11 h-11 rounded-xl bg-slate-800 hover:bg-cyan-700 text-white font-bold text-lg transition border border-slate-600">${n}</button>`).join('')}
+            <button onclick="sdkInput(0)" class="w-11 h-11 rounded-xl bg-slate-800 hover:bg-rose-700 text-slate-400 font-bold text-sm transition border border-slate-600" title="Xóa"><i class="fa-solid fa-eraser"></i></button>
+          </div>
+          <p class="text-[10px] text-slate-500">Chọn ô trống → bấm số</p>
+          <button onclick="playSudoku()" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold">Ván mới</button>
+        </div>
+      `;
+    }
+
+
+
+    // --- GAME 11: 2048 ---
+    let g2048 = [], g2048Score = 0, g2048Over = false;
+
+    function play2048() {
+      g2048 = Array.from({ length: 4 }, () => Array(4).fill(0));
+      g2048Score = 0; g2048Over = false;
+      add2048Tile(); add2048Tile();
+      render2048();
+      const content = document.getElementById('active-game-content');
+      content.tabIndex = 0; content.focus();
+      content.onkeydown = (e) => {
+        if (g2048Over) return;
+        let moved = false;
+        if (['ArrowLeft','a','A'].includes(e.key)) { e.preventDefault(); moved = move2048('left'); }
+        else if (['ArrowRight','d','D'].includes(e.key)) { e.preventDefault(); moved = move2048('right'); }
+        else if (['ArrowUp','w','W'].includes(e.key)) { e.preventDefault(); moved = move2048('up'); }
+        else if (['ArrowDown','s','S'].includes(e.key)) { e.preventDefault(); moved = move2048('down'); }
+        if (moved) {
+          add2048Tile();
+          if (is2048Over()) { g2048Over = true; showToast('Game Over! Điểm: ' + g2048Score); }
+          render2048();
+        }
+      };
+    }
+
+    function add2048Tile() {
+      const empty = [];
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (g2048[r][c] === 0) empty.push({r,c});
+      if (!empty.length) return;
+      const {r,c} = empty[Math.floor(Math.random() * empty.length)];
+      g2048[r][c] = Math.random() < 0.9 ? 2 : 4;
+    }
+
+    function slideRow(row) {
+      let arr = row.filter(x => x !== 0);
+      for (let i = 0; i < arr.length - 1; i++) {
+        if (arr[i] === arr[i+1]) { arr[i] *= 2; g2048Score += arr[i]; arr[i+1] = 0; }
+      }
+      arr = arr.filter(x => x !== 0);
+      while (arr.length < 4) arr.push(0);
+      return arr;
+    }
+
+    function move2048(dir) {
+      const prev = JSON.stringify(g2048);
+      if (dir === 'left') {
+        for (let r = 0; r < 4; r++) g2048[r] = slideRow(g2048[r]);
+      } else if (dir === 'right') {
+        for (let r = 0; r < 4; r++) g2048[r] = slideRow(g2048[r].slice().reverse()).reverse();
+      } else if (dir === 'up') {
+        for (let c = 0; c < 4; c++) {
+          let col = [g2048[0][c], g2048[1][c], g2048[2][c], g2048[3][c]];
+          col = slideRow(col);
+          for (let r = 0; r < 4; r++) g2048[r][c] = col[r];
+        }
+      } else if (dir === 'down') {
+        for (let c = 0; c < 4; c++) {
+          let col = [g2048[0][c], g2048[1][c], g2048[2][c], g2048[3][c]].reverse();
+          col = slideRow(col).reverse();
+          for (let r = 0; r < 4; r++) g2048[r][c] = col[r];
+        }
+      }
+      return JSON.stringify(g2048) !== prev;
+    }
+
+    function is2048Over() {
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (g2048[r][c] === 0) return false;
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+        if (c < 3 && g2048[r][c] === g2048[r][c+1]) return false;
+        if (r < 3 && g2048[r][c] === g2048[r+1][c]) return false;
+      }
+      return true;
+    }
+
+    function tileColor(v) {
+      const map = {0:'bg-slate-800',2:'bg-slate-600',4:'bg-amber-700',8:'bg-orange-600',16:'bg-orange-500',32:'bg-rose-600',64:'bg-rose-500',128:'bg-yellow-500',256:'bg-yellow-400',512:'bg-emerald-500',1024:'bg-cyan-500',2048:'bg-indigo-500'};
+      return map[v] || 'bg-purple-600';
+    }
+
+    function render2048() {
+      const container = document.getElementById('active-game-content');
+      let cells = '';
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+        const v = g2048[r][c];
+        cells += `<div class="w-14 h-14 sm:w-16 sm:h-16 rounded-lg flex items-center justify-center text-lg sm:text-xl font-black text-white ${tileColor(v)} shadow-md transition-all">${v || ''}</div>`;
+      }
+      container.innerHTML = `
+        <div class="flex flex-col items-center gap-3 outline-none" tabindex="0" id="g2048-focus">
+          <div class="flex items-center gap-4 bg-slate-900 px-5 py-2 rounded-full border border-slate-700 font-bold text-sm">
+            <span class="text-amber-400">Điểm: ${g2048Score}</span>
+            ${g2048Over ? '<span class="text-rose-400">GAME OVER</span>' : ''}
+          </div>
+          <div class="grid grid-cols-4 gap-2 p-3 bg-slate-950 rounded-2xl border border-slate-700">${cells}</div>
+          <div class="flex flex-col items-center gap-1">
+            <button onclick="if(!g2048Over&&move2048('up')){add2048Tile();if(is2048Over()){g2048Over=true;showToast('Game Over! Điểm: '+g2048Score);}render2048();}" class="w-10 h-10 bg-slate-800 rounded-lg text-white"><i class="fa-solid fa-caret-up"></i></button>
+            <div class="flex gap-1">
+              <button onclick="if(!g2048Over&&move2048('left')){add2048Tile();if(is2048Over()){g2048Over=true;showToast('Game Over! Điểm: '+g2048Score);}render2048();}" class="w-10 h-10 bg-slate-800 rounded-lg text-white"><i class="fa-solid fa-caret-left"></i></button>
+              <button onclick="if(!g2048Over&&move2048('down')){add2048Tile();if(is2048Over()){g2048Over=true;showToast('Game Over! Điểm: '+g2048Score);}render2048();}" class="w-10 h-10 bg-slate-800 rounded-lg text-white"><i class="fa-solid fa-caret-down"></i></button>
+              <button onclick="if(!g2048Over&&move2048('right')){add2048Tile();if(is2048Over()){g2048Over=true;showToast('Game Over! Điểm: '+g2048Score);}render2048();}" class="w-10 h-10 bg-slate-800 rounded-lg text-white"><i class="fa-solid fa-caret-right"></i></button>
+            </div>
+          </div>
+          <p class="text-[10px] text-slate-500">Mũi tên / WASD hoặc nút</p>
+          <button onclick="play2048()" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold">Chơi lại</button>
+        </div>
+      `;
+      setTimeout(() => {
+        const el = document.getElementById('g2048-focus');
+        if (el) {
+          el.focus();
+          el.onkeydown = (e) => {
+            if (g2048Over) return;
+            let moved = false;
+            if (['ArrowLeft','a','A'].includes(e.key)) { e.preventDefault(); moved = move2048('left'); }
+            else if (['ArrowRight','d','D'].includes(e.key)) { e.preventDefault(); moved = move2048('right'); }
+            else if (['ArrowUp','w','W'].includes(e.key)) { e.preventDefault(); moved = move2048('up'); }
+            else if (['ArrowDown','s','S'].includes(e.key)) { e.preventDefault(); moved = move2048('down'); }
+            if (moved) { add2048Tile(); if (is2048Over()) { g2048Over = true; showToast('Game Over! Điểm: ' + g2048Score); } render2048(); }
+          };
+        }
+      }, 50);
+    }
+
+    // --- GAME 12: CỜ CARO 5 (Gomoku 10x10) ---
+    let gmBoard = [], gmSize = 10, gmTurn = 'X', gmOver = false;
+
+    function playGomoku() {
+      gmBoard = Array.from({ length: gmSize }, () => Array(gmSize).fill(''));
+      gmTurn = 'X'; gmOver = false;
+      renderGomoku();
+    }
+
+    function gmCheckWin(r, c, p) {
+      const dirs = [[0,1],[1,0],[1,1],[1,-1]];
+      for (const [dr, dc] of dirs) {
+        let cnt = 1;
+        for (let i = 1; i < 5; i++) {
+          const nr = r + dr * i, nc = c + dc * i;
+          if (nr < 0 || nr >= gmSize || nc < 0 || nc >= gmSize || gmBoard[nr][nc] !== p) break;
+          cnt++;
+        }
+        for (let i = 1; i < 5; i++) {
+          const nr = r - dr * i, nc = c - dc * i;
+          if (nr < 0 || nr >= gmSize || nc < 0 || nc >= gmSize || gmBoard[nr][nc] !== p) break;
+          cnt++;
+        }
+        if (cnt >= 5) return true;
+      }
+      return false;
+    }
+
+    function gmClick(r, c) {
+      if (gmOver || gmBoard[r][c]) return;
+      gmBoard[r][c] = gmTurn;
+      if (gmCheckWin(r, c, gmTurn)) {
+        gmOver = true;
+        showToast(`🎉 ${gmTurn === 'X' ? 'X (Người 1)' : 'O (Người 2)'} thắng!`);
+        renderGomoku();
+        return;
+      }
+      // Check draw
+      if (gmBoard.every(row => row.every(cell => cell))) {
+        gmOver = true;
+        showToast('Hòa!');
+      }
+      gmTurn = gmTurn === 'X' ? 'O' : 'X';
+      renderGomoku();
+    }
+
+    function renderGomoku() {
+      const container = document.getElementById('active-game-content');
+      let cells = '';
+      for (let r = 0; r < gmSize; r++) {
+        for (let c = 0; c < gmSize; c++) {
+          const v = gmBoard[r][c];
+          const color = v === 'X' ? 'text-cyan-400' : v === 'O' ? 'text-rose-400' : '';
+          cells += `<div onclick="gmClick(${r},${c})" class="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center text-xs sm:text-sm font-black ${color} bg-slate-800 border border-slate-600 hover:bg-slate-700 cursor-pointer transition rounded-sm">${v}</div>`;
+        }
+      }
+      container.innerHTML = `
+        <div class="flex flex-col items-center gap-3">
+          <div class="bg-slate-900 px-4 py-2 rounded-full border border-slate-700 text-sm font-bold">
+            ${gmOver ? '<span class="text-amber-400">Kết thúc</span>' : `Lượt: <span class="${gmTurn==='X'?'text-cyan-400':'text-rose-400'}">${gmTurn}</span>`}
+          </div>
+          <div class="grid gap-0.5 p-2 bg-slate-950 rounded-xl border border-slate-700" style="grid-template-columns: repeat(${gmSize}, minmax(0,1fr));">${cells}</div>
+          <p class="text-[10px] text-slate-500">Cần 5 quân liên tiếp (ngang/dọc/chéo) · 2 người chơi</p>
+          <button onclick="playGomoku()" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold">Chơi lại</button>
+        </div>
+      `;
+    }
+
+    // --- GAME 13: SIMON SAYS (mượt, không re-render mỗi lần sáng) ---
+    let simonSeq = [], simonPlayer = [], simonLevel = 0, simonPlaying = false;
+    let simonBest = parseInt(window.__PTOS_SAFE_STORAGE__.getItem('ptos_simon_best') || '0', 10) || 0;
+    let simonTimers = [];
+    const simonColors = ['#ef4444', '#22c55e', '#3b82f6', '#eab308'];
+    const simonLabels = ['Đỏ', 'Xanh lá', 'Xanh dương', 'Vàng'];
+
+    function simonClearTimers() {
+      simonTimers.forEach(t => clearTimeout(t));
+      simonTimers = [];
+    }
+
+    function simonSpeed() {
+      // Càng level cao càng nhanh (mượt, vẫn chơi được)
+      return Math.max(280, 620 - simonLevel * 28);
+    }
+
+    function playSimon() {
+      simonClearTimers();
+      simonSeq = [];
+      simonPlayer = [];
+      simonLevel = 0;
+      simonPlaying = false;
+      buildSimonUI();
+      const t = setTimeout(() => nextSimonRound(), 450);
+      simonTimers.push(t);
+    }
+
+    function buildSimonUI() {
+      const container = document.getElementById('active-game-content');
+      if (!container) return;
+      container.innerHTML = `
+        <div class="flex flex-col items-center gap-4 select-none">
+          <div class="flex items-center gap-3">
+            <div id="simon-level-badge" class="bg-slate-900 px-4 py-1.5 rounded-full border border-slate-700 font-bold text-amber-400 text-sm">
+              Level: 0
+            </div>
+            <div class="bg-slate-900 px-4 py-1.5 rounded-full border border-slate-700 text-xs text-slate-400">
+              Best: <span id="simon-best" class="text-cyan-400 font-bold">${simonBest}</span>
+            </div>
+          </div>
+          <div id="simon-status" class="text-xs text-slate-400 h-5">Chuẩn bị...</div>
+          <div class="grid grid-cols-2 gap-3" id="simon-pads">
+            ${simonColors.map((c, i) => `
+              <button type="button" data-simon="${i}" class="simon-pad disabled"
+                style="background:${c}; color:${c};"
+                onclick="simonPress(${i})">${simonLabels[i]}</button>
+            `).join('')}
+          </div>
+          <p class="text-[10px] text-slate-500">Nhìn chuỗi sáng → bấm lại đúng thứ tự · Tốc độ tăng theo level</p>
+          <button type="button" onclick="playSimon()" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold">Chơi lại</button>
+        </div>
+      `;
+    }
+
+    function simonSetStatus(text, colorClass) {
+      const el = document.getElementById('simon-status');
+      if (!el) return;
+      el.textContent = text;
+      el.className = `text-xs h-5 ${colorClass || 'text-slate-400'}`;
+    }
+
+    function simonUpdateLevel() {
+      const el = document.getElementById('simon-level-badge');
+      if (el) el.textContent = `Level: ${simonLevel}`;
+      const bestEl = document.getElementById('simon-best');
+      if (bestEl) bestEl.textContent = String(simonBest);
+    }
+
+    function simonSetPadsLocked(locked) {
+      document.querySelectorAll('.simon-pad').forEach(p => {
+        if (locked) p.classList.add('disabled');
+        else p.classList.remove('disabled');
+      });
+    }
+
+    function simonLightPad(idx, on) {
+      const pad = document.querySelector(`.simon-pad[data-simon="${idx}"]`);
+      if (!pad) return;
+      if (on) pad.classList.add('lit');
+      else pad.classList.remove('lit');
+    }
+
+    function simonFlashPad(idx, ms) {
+      return new Promise(resolve => {
+        simonLightPad(idx, true);
+        const t1 = setTimeout(() => {
+          simonLightPad(idx, false);
+          const t2 = setTimeout(resolve, 90);
+          simonTimers.push(t2);
+        }, ms);
+        simonTimers.push(t1);
+      });
+    }
+
+    async function nextSimonRound() {
+      simonPlayer = [];
+      simonLevel++;
+      simonSeq.push(Math.floor(Math.random() * 4));
+      simonPlaying = true;
+      simonUpdateLevel();
+      simonSetStatus(`Xem chuỗi (level ${simonLevel})...`, 'text-cyan-400');
+      simonSetPadsLocked(true);
+      // Clear any residual lit
+      for (let i = 0; i < 4; i++) simonLightPad(i, false);
+
+      const step = simonSpeed();
+      const gap = Math.max(120, step * 0.35);
+      await new Promise(r => { const t = setTimeout(r, 350); simonTimers.push(t); });
+
+      for (let i = 0; i < simonSeq.length; i++) {
+        if (!document.getElementById('simon-pads')) return; // đã đóng game
+        await simonFlashPad(simonSeq[i], step);
+        await new Promise(r => { const t = setTimeout(r, gap); simonTimers.push(t); });
+      }
+
+      simonPlaying = false;
+      simonSetPadsLocked(false);
+      simonSetStatus('Lượt của bạn — lặp lại chuỗi!', 'text-emerald-400');
+    }
+
+    function simonPress(idx) {
+      if (simonPlaying) return;
+      const pads = document.getElementById('simon-pads');
+      if (!pads) return;
+
+      simonPlayer.push(idx);
+      // Feedback nhấn
+      const pad = document.querySelector(`.simon-pad[data-simon="${idx}"]`);
+      if (pad) {
+        pad.classList.add('lit', 'correct-pulse');
+        const t = setTimeout(() => {
+          pad.classList.remove('lit', 'correct-pulse');
+        }, 180);
+        simonTimers.push(t);
+      }
+
+      const pos = simonPlayer.length - 1;
+      if (simonPlayer[pos] !== simonSeq[pos]) {
+        simonPlaying = true;
+        simonSetPadsLocked(true);
+        if (pad) {
+          pad.classList.remove('correct-pulse');
+          pad.classList.add('wrong-flash');
+        }
+        // Flash all wrong
+        document.querySelectorAll('.simon-pad').forEach(p => p.classList.add('wrong-flash'));
+        const reached = Math.max(0, simonLevel - 1);
+        if (reached > simonBest) {
+          simonBest = reached;
+          window.__PTOS_SAFE_STORAGE__.setItem('ptos_simon_best', String(simonBest));
+        }
+        simonSetStatus(`Sai! Đạt level ${reached}`, 'text-rose-400');
+        showToast(`Sai! Đạt level ${reached}`);
+        const t = setTimeout(() => playSimon(), 1400);
+        simonTimers.push(t);
+        return;
+      }
+
+      if (simonPlayer.length === simonSeq.length) {
+        simonPlaying = true;
+        simonSetPadsLocked(true);
+        if (simonLevel > simonBest) {
+          simonBest = simonLevel;
+          window.__PTOS_SAFE_STORAGE__.setItem('ptos_simon_best', String(simonBest));
+          simonUpdateLevel();
+        }
+        simonSetStatus(`Level ${simonLevel} ✓`, 'text-emerald-400');
+        showToast(`Level ${simonLevel} ✓`);
+        const t = setTimeout(() => nextSimonRound(), 700);
+        simonTimers.push(t);
+      }
+    }
+
+    // --- GAME 14: ĐOÁN TỪ (Hangman) ---
+    const HM_WORDS = [
+      { w: 'HYDROGEN', hint: 'Nguyên tố số 1' },
+      { w: 'OXYGEN', hint: 'Khí thở' },
+      { w: 'CARBON', hint: 'Nền tảng hữu cơ' },
+      { w: 'NITROGEN', hint: 'Khí chiếm 78% không khí' },
+      { w: 'HELIUM', hint: 'Khí hiếm nhẹ nhất' },
+      { w: 'SODIUM', hint: 'Kim loại trong muối ăn' },
+      { w: 'IRON', hint: 'Kim loại từ tính phổ biến' },
+      { w: 'GOLD', hint: 'Kim loại quý màu vàng' },
+      { w: 'URANIUM', hint: 'Nguyên tố phóng xạ hạt nhân' },
+      { w: 'NEON', hint: 'Khí đèn quảng cáo' },
+      { w: 'CALCIUM', hint: 'Xương và răng' },
+      { w: 'SILICON', hint: 'Chip máy tính' },
+      { w: 'PHOSPHORUS', hint: 'Hỏa diêm' },
+      { w: 'CHLORINE', hint: 'Khử trùng nước' },
+      { w: 'MAGNESIUM', hint: 'Ánh sáng chói trắng khi cháy' }
+    ];
+    let hmWord = '', hmHint = '', hmGuessed = [], hmWrong = 0, hmMaxWrong = 6;
+
+    function playHangman() {
+      const pick = HM_WORDS[Math.floor(Math.random() * HM_WORDS.length)];
+      hmWord = pick.w; hmHint = pick.hint;
+      hmGuessed = []; hmWrong = 0;
+      renderHangman();
+    }
+
+    function hmGuess(letter) {
+      if (hmGuessed.includes(letter) || hmWrong >= hmMaxWrong) return;
+      hmGuessed.push(letter);
+      if (!hmWord.includes(letter)) hmWrong++;
+      renderHangman();
+      const display = hmWord.split('').map(ch => hmGuessed.includes(ch) ? ch : '_').join('');
+      if (!display.includes('_')) {
+        showToast('🎉 Đúng rồi: ' + hmWord);
+      } else if (hmWrong >= hmMaxWrong) {
+        showToast('Thua! Từ là: ' + hmWord);
+      }
+    }
+
+    function renderHangman() {
+      const container = document.getElementById('active-game-content');
+      const display = hmWord.split('').map(ch => hmGuessed.includes(ch) ? ch : '_').join(' ');
+      const stages = [
+        '', 'O', 'O<br>|', 'O<br>/|', 'O<br>/|\\', 'O<br>/|\\<br>/', 'O<br>/|\\<br>/ \\'
+      ];
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+      const keys = alphabet.map(l => {
+        const used = hmGuessed.includes(l);
+        const wrong = used && !hmWord.includes(l);
+        const cls = used ? (wrong ? 'bg-rose-900/60 text-rose-400' : 'bg-emerald-900/60 text-emerald-400') : 'bg-slate-800 hover:bg-slate-700 text-white';
+        return `<button onclick="hmGuess('${l}')" class="w-7 h-7 sm:w-8 sm:h-8 rounded text-[11px] font-bold ${cls} transition" ${used || hmWrong >= hmMaxWrong ? 'disabled' : ''}>${l}</button>`;
+      }).join('');
+      container.innerHTML = `
+        <div class="flex flex-col items-center gap-3 max-w-md">
+          <div class="text-xs text-slate-400">Gợi ý: <span class="text-cyan-400">${hmHint}</span></div>
+          <div class="text-4xl font-mono text-center text-rose-300 min-h-[4rem] leading-tight">${stages[hmWrong] || '&nbsp;'}</div>
+          <div class="text-xl sm:text-2xl font-mono tracking-widest text-white font-bold">${display}</div>
+          <div class="text-sm text-amber-400">Sai: ${hmWrong}/${hmMaxWrong}</div>
+          <div class="flex flex-wrap gap-1 justify-center max-w-xs">${keys}</div>
+          <button onclick="playHangman()" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold mt-2">Từ mới</button>
+        </div>
+      `;
+    }
+
+    // --- GAME 15: QUIZ HÓA HỌC ---
+    const CHEM_QUIZ = [
+      { q: 'Nguyên tố nào có Z = 1?', opts: ['He', 'H', 'Li', 'C'], ans: 1 },
+      { q: 'Công thức nước là gì?', opts: ['H2O', 'CO2', 'NaCl', 'O2'], ans: 0 },
+      { q: 'Khí hiếm nào dùng trong bóng bay?', opts: ['Ne', 'Ar', 'He', 'Kr'], ans: 2 },
+      { q: 'Nguyên tố nào là kim loại lỏng ở nhiệt độ phòng?', opts: ['Fe', 'Hg', 'Na', 'Au'], ans: 1 },
+      { q: 'Cấu hình electron của Carbon?', opts: ['1s2 2s2 2p2', '1s2 2s2', '1s2 2p4', '2s2 2p2'], ans: 0 },
+      { q: 'Phản ứng 2H2 + O2 tạo ra?', opts: ['H2O2', 'H2O', 'O3', 'OH'], ans: 1 },
+      { q: 'Nguyên tố phóng xạ tự nhiên phổ biến?', opts: ['Fe', 'U', 'Al', 'Ne'], ans: 1 },
+      { q: 'Ký hiệu của Vàng?', opts: ['Ag', 'Au', 'Go', 'Gd'], ans: 1 },
+      { q: 'Nguyên tố nào chiếm nhiều nhất trong vỏ Trái Đất?', opts: ['Fe', 'Si', 'O', 'Al'], ans: 2 },
+      { q: 'pH của nước tinh khiết?', opts: ['0', '7', '14', '1'], ans: 1 },
+      { q: 'Nguyên tố nào tạo muối ăn với Cl?', opts: ['K', 'Na', 'Ca', 'Mg'], ans: 1 },
+      { q: 'Khí gây hiệu ứng nhà kính chính?', opts: ['O2', 'N2', 'CO2', 'H2'], ans: 2 }
+    ];
+    let cqIndex = 0, cqScore = 0, cqOrder = [];
+
+    function playChemQuiz() {
+      cqOrder = [...Array(CHEM_QUIZ.length).keys()].sort(() => Math.random() - 0.5);
+      cqIndex = 0; cqScore = 0;
+      renderChemQuiz();
+    }
+
+    function renderChemQuiz() {
+      const container = document.getElementById('active-game-content');
+      if (cqIndex >= cqOrder.length) {
+        container.innerHTML = `
+          <div class="flex flex-col items-center gap-4">
+            <div class="text-3xl font-black text-emerald-400">Hoàn thành!</div>
+            <div class="text-xl text-white">Điểm: <span class="text-amber-400 font-bold">${cqScore}/${CHEM_QUIZ.length}</span></div>
+            <button onclick="playChemQuiz()" class="px-6 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-xl text-white font-bold">Chơi lại</button>
+          </div>
+        `;
+        return;
+      }
+      const item = CHEM_QUIZ[cqOrder[cqIndex]];
+      const opts = item.opts.map((o, i) =>
+        `<button onclick="cqAnswer(${i})" class="w-full py-3 px-4 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl text-white text-sm font-semibold transition text-left">${String.fromCharCode(65+i)}. ${o}</button>`
+      ).join('');
+      container.innerHTML = `
+        <div class="flex flex-col items-center gap-4 w-full max-w-sm">
+          <div class="flex justify-between w-full text-xs text-slate-400">
+            <span>Câu ${cqIndex + 1}/${CHEM_QUIZ.length}</span>
+            <span class="text-amber-400 font-bold">Điểm: ${cqScore}</span>
+          </div>
+          <div class="bg-slate-900 border border-cyan-500/40 rounded-2xl p-4 w-full text-center">
+            <p class="text-white font-medium">${item.q}</p>
+          </div>
+          <div class="flex flex-col gap-2 w-full">${opts}</div>
+        </div>
+      `;
+    }
+
+    function cqAnswer(i) {
+      const item = CHEM_QUIZ[cqOrder[cqIndex]];
+      if (i === item.ans) {
+        cqScore++;
+        showToast('Đúng!');
+      } else {
+        showToast('Sai! Đáp án: ' + item.opts[item.ans]);
+      }
+      cqIndex++;
+      setTimeout(renderChemQuiz, 600);
+    }
+
+    // --- GAME 16: XẾP HÌNH BLOX (kéo – giữ – thả) ---
+    const BLOX_N = 8;
+    const BLOX_CELL = 30;
+    const BLOX_GAP = 2;
+    const BLOX_PALETTE = ['#22d3ee','#eab308','#a855f7','#22c55e','#ef4444','#3b82f6','#f97316','#ec4899'];
+    const BLOX_SHAPES = [
+      { id: 'dot',  cells: [[0,0]] },
+      { id: 'dom',  cells: [[0,0],[0,1]] },
+      { id: 'tri',  cells: [[0,0],[0,1],[0,2]] },
+      { id: 'L3',   cells: [[0,0],[1,0],[1,1]] },
+      { id: 'sq',   cells: [[0,0],[0,1],[1,0],[1,1]] },
+      { id: 'T4',   cells: [[0,0],[0,1],[0,2],[1,1]] },
+      { id: 'L4',   cells: [[0,0],[1,0],[2,0],[2,1]] },
+      { id: 'I4',   cells: [[0,0],[0,1],[0,2],[0,3]] },
+      { id: 'S4',   cells: [[0,1],[0,2],[1,0],[1,1]] },
+      { id: 'Z4',   cells: [[0,0],[0,1],[1,1],[1,2]] },
+      { id: 'P5',   cells: [[0,0],[0,1],[1,0],[1,1],[2,0]] },
+      { id: 'U5',   cells: [[0,0],[0,2],[1,0],[1,1],[1,2]] },
+      { id: 'plus', cells: [[0,1],[1,0],[1,1],[1,2],[2,1]] },
+      { id: 'I3v',  cells: [[0,0],[1,0],[2,0]] },
+      { id: 'J4',   cells: [[0,1],[1,1],[2,0],[2,1]] }
+    ];
+
+    let bloxGrid = [];
+    let bloxTray = [];
+    let bloxScore = 0;
+    let bloxCombo = 0;
+    let bloxOver = false;
+    let bloxAnimId = null;
+
+    // Drag state
+    let bloxDrag = null; // { trayIdx, piece, pointerId, offsetX, offsetY }
+    let bloxHoverCell = null; // { r, c } top-left of ghost on board
+    let bloxGhostEl = null;
+
+    function bloxRandShape() {
+      const s = BLOX_SHAPES[Math.floor(Math.random() * BLOX_SHAPES.length)];
+      const color = BLOX_PALETTE[Math.floor(Math.random() * BLOX_PALETTE.length)];
+      return { id: s.id, cells: s.cells.map(function(p){ return [p[0], p[1]]; }), color: color };
+    }
+
+    function bloxRefillTray() {
+      for (let i = 0; i < 3; i++) {
+        if (!bloxTray[i]) bloxTray[i] = bloxRandShape();
+      }
+    }
+
+    function bloxCanPlace(piece, r, c) {
+      if (!piece || r == null || c == null) return false;
+      for (let i = 0; i < piece.cells.length; i++) {
+        const rr = r + piece.cells[i][0];
+        const cc = c + piece.cells[i][1];
+        if (rr < 0 || rr >= BLOX_N || cc < 0 || cc >= BLOX_N) return false;
+        if (bloxGrid[rr][cc]) return false;
+      }
+      return true;
+    }
+
+    function bloxPlace(piece, r, c) {
+      for (let i = 0; i < piece.cells.length; i++) {
+        bloxGrid[r + piece.cells[i][0]][c + piece.cells[i][1]] = piece.color;
+      }
+    }
+
+    function bloxClearLines() {
+      const fullRows = [], fullCols = [];
+      for (let r = 0; r < BLOX_N; r++) {
+        if (bloxGrid[r].every(function(x){ return x; })) fullRows.push(r);
+      }
+      for (let c = 0; c < BLOX_N; c++) {
+        let ok = true;
+        for (let r = 0; r < BLOX_N; r++) if (!bloxGrid[r][c]) { ok = false; break; }
+        if (ok) fullCols.push(c);
+      }
+      if (!fullRows.length && !fullCols.length) return 0;
+      fullRows.forEach(function(r){ for (let c = 0; c < BLOX_N; c++) bloxGrid[r][c] = null; });
+      fullCols.forEach(function(c){ for (let r = 0; r < BLOX_N; r++) bloxGrid[r][c] = null; });
+      return fullRows.length + fullCols.length;
+    }
+
+    function bloxAnyMoveLeft() {
+      for (let t = 0; t < 3; t++) {
+        const p = bloxTray[t];
+        if (!p) continue;
+        for (let r = 0; r < BLOX_N; r++)
+          for (let c = 0; c < BLOX_N; c++)
+            if (bloxCanPlace(p, r, c)) return true;
+      }
+      return false;
+    }
+
+    function bloxPieceBounds(piece) {
+      let maxR = 0, maxC = 0;
+      piece.cells.forEach(function(p){ if (p[0] > maxR) maxR = p[0]; if (p[1] > maxC) maxC = p[1]; });
+      return { rows: maxR + 1, cols: maxC + 1 };
+    }
+
+    function bloxMiniHtml(piece, size) {
+      size = size || 12;
+      if (!piece) return '';
+      const b = bloxPieceBounds(piece);
+      let cells = '';
+      for (let r = 0; r < b.rows; r++) {
+        for (let c = 0; c < b.cols; c++) {
+          const has = piece.cells.some(function(p){ return p[0] === r && p[1] === c; });
+          cells += '<div style="width:' + size + 'px;height:' + size + 'px;border-radius:3px;background:' +
+            (has ? piece.color : 'transparent') + ';' +
+            (has ? 'box-shadow:0 0 6px ' + piece.color + '88;' : '') + '"></div>';
+        }
+      }
+      return '<div style="display:grid;grid-template-columns:repeat(' + b.cols + ',' + size + 'px);gap:2px;pointer-events:none;">' + cells + '</div>';
+    }
+
+    function bloxEnsureGhost() {
+      if (bloxGhostEl) return bloxGhostEl;
+      const el = document.createElement('div');
+      el.id = 'blox-ghost';
+      el.style.cssText = 'position:fixed;pointer-events:none;z-index:9999;opacity:0.92;filter:drop-shadow(0 8px 16px rgba(0,0,0,0.45));transform:translate(-50%,-50%);transition:none;';
+      document.body.appendChild(el);
+      bloxGhostEl = el;
+      return el;
+    }
+
+    function bloxRemoveGhost() {
+      if (bloxGhostEl) {
+        bloxGhostEl.remove();
+        bloxGhostEl = null;
+      }
+    }
+
+    function bloxUpdateGhostVisual(piece, clientX, clientY, valid) {
+      const el = bloxEnsureGhost();
+      const size = 22;
+      el.innerHTML = bloxMiniHtml(piece, size);
+      el.style.left = clientX + 'px';
+      el.style.top = clientY + 'px';
+      el.style.opacity = valid === false ? '0.45' : '0.95';
+      el.style.filter = valid === false
+        ? 'drop-shadow(0 0 8px #f43f5e) grayscale(0.3)'
+        : 'drop-shadow(0 8px 16px rgba(0,0,0,0.45))';
+    }
+
+    function bloxCellFromPoint(clientX, clientY, piece) {
+      const board = document.getElementById('blox-board');
+      if (!board || !piece) return null;
+      const rect = board.getBoundingClientRect();
+      const step = BLOX_CELL + BLOX_GAP;
+      // Tọa độ tâm con trỏ trong vùng lưới (bỏ padding 8px).
+      const pad = 8;
+      const x = clientX - rect.left - pad;
+      const y = clientY - rect.top - pad;
+      const bounds = bloxPieceBounds(piece);
+
+      // Căn TÂM hộp bao của khối vào tâm ô dưới con trỏ,
+      // thay vì coi ô dưới con trỏ là góc trên-trái của khối.
+      const c = Math.round((x - BLOX_CELL / 2) / step - (bounds.cols - 1) / 2);
+      const r = Math.round((y - BLOX_CELL / 2) / step - (bounds.rows - 1) / 2);
+      if (r < 0 || c < 0 || r + bounds.rows > BLOX_N || c + bounds.cols > BLOX_N) return null;
+      return { r: r, c: c };
+    }
+
+    function bloxPaintBoard() {
+      const board = document.getElementById('blox-board');
+      if (!board) return;
+      let html = '';
+      const piece = bloxDrag ? bloxDrag.piece : null;
+      const hover = bloxHoverCell;
+      const can = piece && hover ? bloxCanPlace(piece, hover.r, hover.c) : false;
+
+      for (let r = 0; r < BLOX_N; r++) {
+        for (let c = 0; c < BLOX_N; c++) {
+          const filled = bloxGrid[r][c];
+          let bg = filled || '#0f172a';
+          let border = filled ? 'rgba(255,255,255,0.18)' : 'rgba(30,41,59,0.95)';
+          if (piece && hover) {
+            const inGhost = piece.cells.some(function(p){ return hover.r + p[0] === r && hover.c + p[1] === c; });
+            if (inGhost && !filled) {
+              bg = can ? (piece.color + 'aa') : 'rgba(244,63,94,0.4)';
+              border = can ? piece.color : '#f43f5e';
+            }
+          }
+          html += '<div data-r="' + r + '" data-c="' + c + '" style="width:' + BLOX_CELL + 'px;height:' + BLOX_CELL +
+            'px;background:' + bg + ';border:1px solid ' + border + ';box-sizing:border-box;border-radius:5px;"></div>';
+        }
+      }
+      board.innerHTML = html;
+      board.style.display = 'grid';
+      board.style.gridTemplateColumns = 'repeat(' + BLOX_N + ', ' + BLOX_CELL + 'px)';
+      board.style.gap = BLOX_GAP + 'px';
+      board.style.padding = '8px';
+    }
+
+    function bloxPaintTray() {
+      const tray = document.getElementById('blox-tray');
+      if (!tray) return;
+      let html = '';
+      for (let i = 0; i < 3; i++) {
+        const p = bloxTray[i];
+        const dragging = bloxDrag && bloxDrag.trayIdx === i;
+        const empty = !p;
+        html += '<div data-tray="' + i + '" class="blox-tray-slot" ' +
+          'style="width:5.75rem;height:5.75rem;border-radius:1rem;background:rgba(15,23,42,0.95);border:1px solid #475569;' +
+          'display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;cursor:' +
+          (empty || bloxOver ? 'default' : 'grab') + ';' +
+          (dragging ? 'opacity:0.25;border-color:#22d3ee;' : '') +
+          (empty ? 'opacity:0.35;' : '') + '">' +
+          (p && !dragging ? bloxMiniHtml(p, 14) : '') + '</div>';
+      }
+      tray.innerHTML = html;
+
+      // Bind pointerdown on slots
+      tray.querySelectorAll('.blox-tray-slot').forEach(function(slot) {
+        slot.addEventListener('pointerdown', bloxOnTrayPointerDown);
+      });
+    }
+
+    function bloxRender() {
+      const scoreEl = document.getElementById('blox-score');
+      const overEl = document.getElementById('blox-over');
+      if (scoreEl) scoreEl.textContent = bloxScore;
+      if (overEl) overEl.classList.toggle('hidden', !bloxOver);
+      bloxPaintBoard();
+      bloxPaintTray();
+    }
+
+    function bloxOnTrayPointerDown(e) {
+      if (bloxOver || bloxDrag) return;
+      if (e.button != null && e.button !== 0) return;
+      const slot = e.currentTarget;
+      const idx = parseInt(slot.getAttribute('data-tray'), 10);
+      const piece = bloxTray[idx];
+      if (!piece) return;
+      e.preventDefault();
+      try { slot.setPointerCapture(e.pointerId); } catch (_) {}
+
+      bloxDrag = {
+        trayIdx: idx,
+        piece: piece,
+        pointerId: e.pointerId
+      };
+      bloxHoverCell = null;
+      bloxUpdateGhostVisual(piece, e.clientX, e.clientY, null);
+      bloxPaintTray();
+      bloxPaintBoard();
+
+      window.addEventListener('pointermove', bloxOnPointerMove);
+      window.addEventListener('pointerup', bloxOnPointerUp);
+      window.addEventListener('pointercancel', bloxOnPointerUp);
+    }
+
+    function bloxOnPointerMove(e) {
+      if (!bloxDrag || e.pointerId !== bloxDrag.pointerId) return;
+      e.preventDefault();
+      const cell = bloxCellFromPoint(e.clientX, e.clientY, bloxDrag.piece);
+      // Ghost luôn lấy con trỏ làm tâm; ô đặt cũng được tính theo tâm khối.
+      if (cell) {
+        bloxHoverCell = { r: cell.r, c: cell.c };
+        const ok = bloxCanPlace(bloxDrag.piece, cell.r, cell.c);
+        bloxUpdateGhostVisual(bloxDrag.piece, e.clientX, e.clientY, ok);
+      } else {
+        bloxHoverCell = null;
+        bloxUpdateGhostVisual(bloxDrag.piece, e.clientX, e.clientY, null);
+      }
+      bloxPaintBoard();
+    }
+
+    function bloxOnPointerUp(e) {
+      if (!bloxDrag || (e.pointerId != null && e.pointerId !== bloxDrag.pointerId)) return;
+      window.removeEventListener('pointermove', bloxOnPointerMove);
+      window.removeEventListener('pointerup', bloxOnPointerUp);
+      window.removeEventListener('pointercancel', bloxOnPointerUp);
+
+      const piece = bloxDrag.piece;
+      const idx = bloxDrag.trayIdx;
+      const hover = bloxHoverCell;
+      bloxDrag = null;
+      bloxRemoveGhost();
+
+      if (hover && bloxCanPlace(piece, hover.r, hover.c)) {
+        bloxPlace(piece, hover.r, hover.c);
