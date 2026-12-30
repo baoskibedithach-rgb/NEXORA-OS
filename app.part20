@@ -1,0 +1,458 @@
+    const app = field('app-video-wallpaper');
+    if (!app) return;
+    if (app.classList.contains('hidden') || app.classList.contains('ptos-app-minimized')) {
+      if (typeof openNexoraVideoLibraryFromImage === 'function') openNexoraVideoLibraryFromImage();
+      else if (typeof toggleApp === 'function') toggleApp('app-video-wallpaper');
+      else app.classList.remove('hidden');
+    }
+    if (typeof nexoraLoadImageVideoLibrary === 'function') nexoraLoadImageVideoLibrary();
+    renderSavedLinks();
+  }
+  function copyImageFormToVideoForm() {
+    const url = field('nexora-image-video-link-input')?.value || '';
+    const start = field('nexora-image-video-start')?.value || '0';
+    const end = field('nexora-image-video-end')?.value || '10';
+    if (field('nexora-video-link-input')) field('nexora-video-link-input').value = url;
+    if (field('nexora-video-link-start')) field('nexora-video-link-start').value = start;
+    if (field('nexora-video-link-end')) field('nexora-video-link-end').value = end;
+  }
+  function updateExternalLink(originalUrl, parsed, videoId, start) {
+    const anchor = field('nexora-video-link-open-external');
+    if (!anchor) return;
+    let href = originalUrl;
+    if (videoId) {
+      const target = new URL('https://www.youtube.com/watch');
+      target.searchParams.set('v', videoId);
+      target.searchParams.set('t', `${Math.floor(start)}s`);
+      href = target.toString();
+    }
+    anchor.href = href;
+    anchor.classList.remove('hidden');
+  }
+
+  window.nexoraConnectVideoLink = function (which, autoplay) {
+    try {
+      const data = getForm(which === 'image' ? 'image' : 'video');
+      const frameWrap = field('nexora-video-link-frame-wrap');
+      const frame = field('nexora-video-link-frame');
+      const video = field('nexora-video-link-player');
+      const empty = field('nexora-video-link-empty');
+      if (!frameWrap || !frame || !video || !empty) throw new Error('Không tìm thấy vùng trình phát video. Hãy mở NEXORA VIDEO LIBRARY rồi thử lại.');
+      empty.classList.add('hidden');
+      updateExternalLink(data.url, data.parsed, data.videoId, data.start);
+      if (data.kind === 'youtube') {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+        video.classList.add('hidden');
+
+        // YouTube error 153 means the embed request arrived without an HTTP Referer.
+        // A local file:// page has no valid HTTP(S) origin, and JavaScript cannot forge
+        // the Referer header. Explain this instead of presenting a broken player.
+        const hasHttpsOrigin = window.location.protocol === 'https:' &&
+          typeof window.location.origin === 'string' &&
+          window.location.origin !== 'null';
+        if (!hasHttpsOrigin) {
+          frame.src = 'about:blank';
+          frameWrap.classList.add('hidden');
+          empty.classList.remove('hidden');
+          empty.innerHTML = '<div class="max-w-md px-4 text-center"><i class="fa-brands fa-youtube text-3xl text-red-400 block mb-2"></i><b class="text-sm text-white">Cần mở NEXORA bằng HTTPS để nhúng YouTube</b><p class="mt-2 text-[10px] leading-relaxed text-slate-400">Nếu mở tệp HTML bằng file://, trình duyệt không gửi HTTP Referer nên YouTube chặn trình phát (lỗi 153). Hãy mở bản NEXORA trên website HTTPS, chẳng hạn GitHub Pages, hoặc dùng nút “Mở video gốc”.</p></div>';
+          setStatus('Chưa thể nhúng YouTube: trang NEXORA hiện không có địa chỉ HTTPS hợp lệ để gửi HTTP Referer. Hãy chạy bản website HTTPS hoặc bấm “Mở video gốc”.', true, 'video');
+          return true;
+        }
+
+        frameWrap.classList.remove('hidden');
+        empty.classList.add('hidden');
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        const embed = new URL(`https://www.youtube.com/embed/${encodeURIComponent(data.videoId)}`);
+        embed.searchParams.set('playsinline', '1');
+        embed.searchParams.set('rel', '0');
+        embed.searchParams.set('start', String(Math.floor(data.start)));
+        embed.searchParams.set('end', String(Math.ceil(data.end)));
+        embed.searchParams.set('autoplay', autoplay ? '1' : '0');
+        // Origin identifies the HTTPS host to the IFrame player; the browser still
+        // supplies the actual HTTP Referer according to the referrer policy above.
+        embed.searchParams.set('origin', window.location.origin);
+        if (autoplay) embed.searchParams.set('mute', '1');
+        frame.src = embed.toString();
+        setStatus(`Đã gửi yêu cầu nhúng YouTube từ ${window.location.origin}. Đoạn được chọn: ${formatSeconds(data.start)} → ${formatSeconds(data.end)}. Nếu vẫn báo lỗi 153, máy chủ website có thể đang chặn HTTP Referer; hãy kiểm tra Referrer-Policy ở máy chủ.`, false, 'video');
+      } else {
+        frame.src = 'about:blank';
+        frameWrap.classList.add('hidden');
+        video.classList.remove('hidden');
+        video.pause();
+        video.onerror = () => setStatus('Không mở được URL video trực tiếp. Hãy kiểm tra liên kết công khai và định dạng được trình duyệt hỗ trợ (MP4/WebM).', true, 'video');
+        video.onloadedmetadata = () => {
+          const duration = Number(video.duration);
+          if (Number.isFinite(duration) && data.end > duration + 0.05) {
+            setStatus(`Đã đọc video dài ${duration.toFixed(1)} giây, nhưng mốc kết thúc đang vượt quá thời lượng. Hãy chỉnh mốc kết thúc xuống ${duration.toFixed(1)} giây hoặc thấp hơn.`, true, 'video');
+            return;
+          }
+          if (data.start >= duration) {
+            setStatus('Mốc bắt đầu nằm ngoài thời lượng video. Hãy chỉnh lại thời gian.', true, 'video');
+            return;
+          }
+          try { video.currentTime = data.start; } catch (_) {}
+          setStatus(`Đã kết nối video trực tiếp. Thời lượng nguồn: ${duration.toFixed(1)} giây · đoạn chọn ${data.start.toFixed(1)}s → ${data.end.toFixed(1)}s.`, false, 'video');
+          if (autoplay) video.play().catch(() => setStatus('Trình duyệt chặn tự phát. Hãy bấm nút Play trên trình phát.', false, 'video'));
+        };
+        video.ontimeupdate = () => {
+          const currentEnd = Number(field('nexora-video-link-end')?.value);
+          if (Number.isFinite(currentEnd) && video.currentTime >= currentEnd) {
+            video.pause();
+            video.ontimeupdate = null;
+            setStatus('Đã phát đến mốc kết thúc đã chọn.', false, 'video');
+          }
+        };
+        video.src = data.url;
+        video.load();
+        setStatus('Đang tải video từ liên kết trực tiếp…', false, 'video');
+      }
+      return true;
+    } catch (error) {
+      setStatus(error.message || 'Không thể kết nối liên kết video.', true, which === 'image' ? 'image' : 'video');
+      return false;
+    }
+  };
+
+  window.nexoraConnectFromImageLibrary = function () {
+    try { getForm('image'); } catch (error) { setStatus(error.message, true, 'image'); return; }
+    copyImageFormToVideoForm();
+    openVideoLibrary();
+    window.nexoraConnectVideoLink('video', true);
+    setStatus('Đã chuyển liên kết của ảnh đang chọn sang Thư viện video. Liên kết được xem trước ở cửa sổ bên cạnh.', false, 'image');
+  };
+
+  function saveVideoLink(which) {
+    const data = getForm(which);
+    const image = which === 'image' ? currentImage() : null;
+    if (which === 'image' && !image) throw new Error('Hãy chọn một ảnh trong Thư viện ảnh trước khi gắn liên kết.');
+    const record = {
+      id: 'nxl-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+      url: data.url,
+      kind: data.kind,
+      videoId: data.videoId || null,
+      start: data.start,
+      end: data.end,
+      sourceImageId: image?.id || null,
+      sourceImageName: image?.name || null,
+      createdAt: Date.now()
+    };
+    const records = readLinks();
+    records.unshift(record);
+    if (!writeLinks(records)) throw new Error('Không thể lưu liên kết trên thiết bị này. Hãy kiểm tra dung lượng lưu trữ.');
+    if (image) {
+      image.linkedVideoIds = Array.from(new Set([...(image.linkedVideoIds || []), record.id]));
+      try { if (typeof saveSwitcherImages === 'function') saveSwitcherImages(); } catch (_) {}
+      setStatus(`Đã lưu liên kết ${data.kind === 'youtube' ? 'YouTube' : 'video'} cho ảnh “${image.name || 'đã chọn'}”.`, false, 'image');
+    } else {
+      setStatus('Đã lưu liên kết vào danh sách video trên thiết bị.', false, 'video');
+    }
+    renderSavedLinks();
+    return record;
+  }
+  window.nexoraSaveVideoLinkFromImageLibrary = function () {
+    try { saveVideoLink('image'); openVideoLibrary(); }
+    catch (error) { setStatus(error.message, true, 'image'); }
+  };
+  window.nexoraSaveVideoLinkFromVideoLibrary = function () {
+    try { saveVideoLink('video'); }
+    catch (error) { setStatus(error.message, true, 'video'); }
+  };
+
+  function renderSavedLinks() {
+    const list = field('nexora-saved-video-links-list');
+    if (!list) return;
+    const records = readLinks().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if (!records.length) {
+      list.innerHTML = '<p class="text-[10px] text-slate-500">Chưa có liên kết nào. Dán URL ở trên rồi bấm “Lưu liên kết”.</p>';
+      return;
+    }
+    list.innerHTML = records.map(record => {
+      const id = esc(record.id);
+      const type = record.kind === 'youtube' ? 'YouTube' : 'Video URL';
+      const source = record.sourceImageName ? ` · Ảnh: ${esc(record.sourceImageName)}` : '';
+      const start = Number(record.start || 0);
+      const end = Number(record.end || 0);
+      const external = record.videoId ? `https://www.youtube.com/watch?v=${encodeURIComponent(record.videoId)}&t=${Math.floor(start)}s` : record.url;
+      return `<article class="rounded-xl border border-slate-700 bg-slate-950/70 p-3 flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
+        <div class="min-w-0"><b class="block text-[10px] text-white">${type}${source}</b><span class="block truncate text-[9px] text-slate-400 mt-1">${esc(record.url)}</span><span class="block text-[9px] text-sky-200 mt-1">Đoạn ${start.toFixed(1)}s → ${end.toFixed(1)}s · ${Math.max(0, end - start).toFixed(1)} giây</span></div>
+        <div class="flex shrink-0 flex-wrap gap-2"><button type="button" onclick="nexoraLoadSavedVideoLink('${id}')" class="rounded-lg bg-sky-600 hover:bg-sky-500 px-3 py-2 text-[9px] font-bold text-white">Nạp & xem</button><a href="${esc(external)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-2 text-[9px] font-bold text-slate-200">Mở gốc ↗</a><button type="button" onclick="nexoraDeleteSavedVideoLink('${id}')" class="rounded-lg bg-rose-950/70 hover:bg-rose-800 px-3 py-2 text-[9px] font-bold text-rose-200">Xóa</button></div>
+      </article>`;
+    }).join('');
+  }
+  window.nexoraRenderSavedVideoLinks = renderSavedLinks;
+  window.nexoraLoadSavedVideoLink = function (id) {
+    const record = readLinks().find(item => item.id === id);
+    if (!record) { setStatus('Không tìm thấy liên kết đã lưu.', true, 'video'); return; }
+    if (field('nexora-video-link-input')) field('nexora-video-link-input').value = record.url;
+    if (field('nexora-video-link-start')) field('nexora-video-link-start').value = record.start;
+    if (field('nexora-video-link-end')) field('nexora-video-link-end').value = record.end;
+    window.nexoraConnectVideoLink('video', true);
+    if (record.sourceImageName) setStatus(`Đã nạp liên kết từng gắn với ảnh “${record.sourceImageName}”.`, false, 'video');
+  };
+  window.nexoraDeleteSavedVideoLink = function (id) {
+    const remaining = readLinks().filter(item => item.id !== id);
+    if (!writeLinks(remaining)) { setStatus('Không thể xóa liên kết khỏi bộ nhớ.', true, 'video'); return; }
+    try {
+      if (typeof switcherImages !== 'undefined') switcherImages.forEach(image => { image.linkedVideoIds = (image.linkedVideoIds || []).filter(videoId => videoId !== id); });
+      if (typeof saveSwitcherImages === 'function') saveSwitcherImages();
+    } catch (_) {}
+    renderSavedLinks();
+    setStatus('Đã xóa liên kết video đã lưu.', false, 'video');
+  };
+
+  // Keep the selected image label in sync with the photo carousel.
+  const originalRender = window.renderSwitcherImages;
+  if (typeof originalRender === 'function' && !originalRender.__nexoraLinkWrapped) {
+    const wrapped = function () { const result = originalRender.apply(this, arguments); setImageSourceLabel(); return result; };
+    wrapped.__nexoraLinkWrapped = true;
+    window.renderSwitcherImages = wrapped;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderSavedLinks, { once: true });
+  else renderSavedLinks();
+  setImageSourceLabel();
+})();
+</script>
+
+</body>
+
+<style id="nexora-v159-chess-white-squares-white-pieces-fullscreen">
+  /* White squares are truly white; dark squares retain the jade-green accent. */
+  #active-game-content .chess-board-grid { background:#ffffff !important; border-color:#14532d !important; }
+  #active-game-content .chess-piece-white { color:#ffffff !important; }
+  #active-game-content .chess-piece-white path,
+  #active-game-content svg.chess-piece-white path,
+  #active-game-content .chess-piece-white svg path {
+    fill:#ffffff !important;
+    stroke:#334155 !important;
+    stroke-width:.9px !important;
+    stroke-linejoin:round;
+    paint-order:stroke fill;
+    filter:drop-shadow(0 1px 1px rgba(15,23,42,.58));
+  }
+  #active-game-content .chess-piece-black { color:#10231d !important; }
+  #active-game-content .chess-piece-black path,
+  #active-game-content svg.chess-piece-black path,
+  #active-game-content .chess-piece-black svg path {
+    fill:#10231d !important;
+    stroke:#bbf7d0 !important;
+    stroke-width:.72px !important;
+    stroke-linejoin:round;
+    paint-order:stroke fill;
+    filter:drop-shadow(0 1px 1px rgba(2,44,34,.55));
+  }
+  #active-game-content .chess-sq { box-sizing:border-box; }
+  #active-game-content:fullscreen,
+  #active-game-content.chess-fullscreen-fallback {
+    position:fixed !important;
+    inset:0 !important;
+    z-index:2147483000 !important;
+    width:100vw !important;
+    height:100vh !important;
+    height:100dvh !important;
+    max-width:none !important;
+    margin:0 !important;
+    padding:clamp(8px,2vmin,24px) !important;
+    overflow:auto !important;
+    box-sizing:border-box !important;
+    background:radial-gradient(ellipse at center,#102b25 0%,#07140f 68%,#020806 100%) !important;
+    color:#f8fafc !important;
+  }
+  body.chess-fullscreen-fallback-body { overflow:hidden !important; }
+  #active-game-content:fullscreen > div:first-child,
+  #active-game-content.chess-fullscreen-fallback > div:first-child {
+    width:100%;
+    min-height:100%;
+    justify-content:center;
+    gap:clamp(8px,1.4vh,18px);
+  }
+  #active-game-content:fullscreen .chess-board-grid,
+  #active-game-content.chess-fullscreen-fallback .chess-board-grid {
+    width:min(92vw,78vh,92vmin) !important;
+    max-width:100% !important;
+    aspect-ratio:1 / 1;
+    grid-template-columns:repeat(8,minmax(0,1fr)) !important;
+    flex:0 0 auto;
+  }
+  #active-game-content:fullscreen .chess-sq,
+  #active-game-content.chess-fullscreen-fallback .chess-sq {
+    width:100% !important;
+    height:auto !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    aspect-ratio:1 / 1;
+    font-size:clamp(1.35rem,4.7vmin,4rem) !important;
+    padding:0 !important;
+  }
+  #active-game-content:fullscreen .chess-piece-icon,
+  #active-game-content.chess-fullscreen-fallback .chess-piece-icon {
+    width:1.42em !important;
+    height:1.42em !important;
+  }
+  #active-game-content:fullscreen .chess-piece-icon svg,
+  #active-game-content.chess-fullscreen-fallback .chess-piece-icon svg {
+    width:100% !important;
+    height:100% !important;
+  }
+  @media (max-width:640px) {
+    #active-game-content:fullscreen .chess-board-grid,
+    #active-game-content.chess-fullscreen-fallback .chess-board-grid {
+      width:min(94vw,76vh,94vmin) !important;
+    }
+  }
+</style>
+
+
+<style id="nexora-v163-chess-smooth-sidebar-distinct-pieces">
+  #active-game-content .chess-layout-root {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:16px;
+    align-items:start;
+    width:100%;
+    max-width:1180px;
+    margin-inline:auto;
+  }
+  #active-game-content .chess-board-column { width:100%; }
+  #active-game-content .chess-board-grid {
+    display:grid !important;
+    grid-template-columns:repeat(8,minmax(0,1fr)) !important;
+    width:min(100%,640px,72vh) !important;
+    max-width:640px !important;
+    aspect-ratio:1 / 1;
+    flex:0 0 auto;
+    contain:layout paint;
+    touch-action:manipulation;
+    border-width:4px;
+  }
+  #active-game-content .chess-sq {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    width:100% !important;
+    height:auto !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    aspect-ratio:1 / 1;
+    box-sizing:border-box;
+    padding:0;
+    border:0;
+    font-size:clamp(1.5rem,4vmin,2.7rem);
+    transition:background-color 120ms ease-out;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none;
+  }
+  #active-game-content .chess-sq:hover { filter:brightness(1.045); }
+  #active-game-content .chess-piece-icon {
+    display:block;
+    width:76% !important;
+    height:76% !important;
+    max-width:52px;
+    max-height:52px;
+    overflow:visible;
+    flex:0 0 auto;
+    shape-rendering:geometricPrecision;
+    transform:translateZ(0);
+  }
+  #active-game-content .chess-piece-white { color:#f8fafc !important; }
+  #active-game-content .chess-piece-white .piece-shape {
+    fill:#f8fafc !important;
+    stroke:#0f172a !important;
+    stroke-width:2.6px !important;
+    paint-order:stroke fill;
+  }
+  #active-game-content .chess-piece-white .piece-detail {
+    fill:none !important;
+    stroke:#0f172a !important;
+    stroke-width:2.2px !important;
+  }
+  #active-game-content .chess-piece-black { color:#0b1720 !important; }
+  #active-game-content .chess-piece-black .piece-shape {
+    fill:#0b1720 !important;
+    stroke:#a7f3d0 !important;
+    stroke-width:2.6px !important;
+    paint-order:stroke fill;
+  }
+  #active-game-content .chess-piece-black .piece-detail {
+    fill:none !important;
+    stroke:#a7f3d0 !important;
+    stroke-width:2.2px !important;
+  }
+  #active-game-content .chess-piece-moving {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    height:100%;
+    animation:chessPieceTravel 260ms cubic-bezier(.2,.75,.25,1) both;
+    will-change:transform;
+    backface-visibility:hidden;
+    transform:translateZ(0);
+  }
+  #active-game-content .chess-legal-dot {
+    width:18%;
+    height:18%;
+    background:#facc15;
+    box-shadow:0 0 0 3px rgba(15,23,42,.13),0 0 10px rgba(250,204,21,.8);
+    pointer-events:none;
+  }
+  #active-game-content .chess-capture-ring {
+    border:3px solid rgba(251,113,133,.92);
+    box-shadow:inset 0 0 0 2px rgba(15,23,42,.18);
+  }
+  #active-game-content .chess-rank-label,
+  #active-game-content .chess-file-label {
+    font-size:clamp(8px,1.1vmin,11px);
+    line-height:1;
+    font-weight:900;
+    color:rgba(15,23,42,.58);
+    pointer-events:none;
+  }
+  #active-game-content .chess-bot-sidebar { width:100%; min-width:0; }
+  #active-game-content .chess-bot-chat-card {
+    max-width:none;
+    position:relative;
+    overflow:hidden;
+    contain:layout paint;
+  }
+  #active-game-content .chess-bot-avatar {
+    width:48px;
+    height:48px;
+    box-shadow:0 0 24px rgba(34,211,238,.1);
+  }
+  #active-game-content .chess-bot-chat-feed { overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#155e75 #0f172a; }
+  #active-game-content .chess-chat-message { overflow-wrap:anywhere; }
+  @media (min-width:980px) {
+    #active-game-content .chess-layout-root {
+      grid-template-columns:minmax(0,1fr) minmax(285px,340px);
+      gap:20px;
+    }
+    #active-game-content .chess-bot-sidebar {
+      position:sticky;
+      top:12px;
+      align-self:start;
+    }
+  }
+  @media (max-width:979px) {
+    #active-game-content .chess-layout-root { grid-template-columns:minmax(0,1fr); }
+    #active-game-content .chess-bot-sidebar { order:2; }
+  }
+  #active-game-content:fullscreen .chess-layout-root,
+  #active-game-content.chess-fullscreen-fallback .chess-layout-root {
+    width:100%;
+    max-width:1500px;
+  }
+  #active-game-content:fullscreen .chess-board-grid,
+  #active-game-content.chess-fullscreen-fallback .chess-board-grid {
+    width:min(100%,640px,72vh) !important;
+  }
+  @media (prefers-reduced-motion:reduce) {
+    #active-game-content .chess-sq { transition:none; }
+    #active-game-content .chess-piece-moving { animation-duration:1ms; }
+  }
+</style>
+
+</html>
