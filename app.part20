@@ -30,6 +30,137 @@
     anchor.classList.remove('hidden');
   }
 
+  let nexoraYoutubeApiPromise = window.__nexoraYoutubeApiPromise || null;
+  let nexoraYoutubePlayer = window.__nexoraYoutubePlayer || null;
+  let nexoraYoutubeLoopTimer = null;
+  let nexoraYoutubeLoopConfig = null;
+  let nexoraYoutubeSeekLock = false;
+
+  function ensureNexoraYoutubeApi() {
+    if (window.YT && typeof window.YT.Player === 'function') return Promise.resolve(window.YT);
+    if (nexoraYoutubeApiPromise) return nexoraYoutubeApiPromise;
+    nexoraYoutubeApiPromise = new Promise((resolve, reject) => {
+      const previousReady = window.onYouTubeIframeAPIReady;
+      const timeout = setTimeout(() => reject(new Error('YouTube Player API tải quá lâu. Hãy thử tải lại trang.')), 15000);
+      window.onYouTubeIframeAPIReady = function () {
+        try { if (typeof previousReady === 'function') previousReady(); } catch (_) {}
+        clearTimeout(timeout);
+        if (window.YT && typeof window.YT.Player === 'function') resolve(window.YT);
+        else reject(new Error('YouTube Player API chưa sẵn sàng.'));
+      };
+      let script = document.querySelector('script[data-nexora-youtube-api="1"]');
+      if (!script) {
+        script = document.createElement('script');
+        script.src = 'https://www.youtube.com/iframe_api';
+        script.async = true;
+        script.dataset.nexoraYoutubeApi = '1';
+        script.onerror = () => {
+          clearTimeout(timeout);
+          reject(new Error('Không tải được YouTube Player API. Kiểm tra kết nối Internet.'));
+        };
+        document.head.appendChild(script);
+      }
+    });
+    window.__nexoraYoutubeApiPromise = nexoraYoutubeApiPromise;
+    return nexoraYoutubeApiPromise;
+  }
+
+  function stopNexoraYoutubeLoopTimer() {
+    if (nexoraYoutubeLoopTimer) clearInterval(nexoraYoutubeLoopTimer);
+    nexoraYoutubeLoopTimer = null;
+  }
+
+  function startNexoraYoutubeLoopTimer() {
+    stopNexoraYoutubeLoopTimer();
+    nexoraYoutubeLoopTimer = setInterval(() => {
+      const player = nexoraYoutubePlayer;
+      const cfg = nexoraYoutubeLoopConfig;
+      if (!player || !cfg || nexoraYoutubeSeekLock) return;
+      try {
+        if (player.getPlayerState() !== window.YT.PlayerState.PLAYING) return;
+        const current = Number(player.getCurrentTime());
+        if (Number.isFinite(current) && current >= cfg.end - 0.12) {
+          nexoraYoutubeSeekLock = true;
+          player.seekTo(cfg.start, true);
+          setTimeout(() => { nexoraYoutubeSeekLock = false; }, 350);
+        }
+      } catch (_) {}
+    }, 100);
+  }
+
+  async function createNexoraYoutubePlayer(data, autoplay) {
+    const YT = await ensureNexoraYoutubeApi();
+    stopNexoraYoutubeLoopTimer();
+    nexoraYoutubeLoopConfig = { videoId: data.videoId, start: Math.max(0, Number(data.start) || 0), end: Number(data.end) };
+    nexoraYoutubeSeekLock = false;
+
+    if (nexoraYoutubePlayer) {
+      try { nexoraYoutubePlayer.destroy(); } catch (_) {}
+      nexoraYoutubePlayer = null;
+      window.__nexoraYoutubePlayer = null;
+    }
+
+    const frameWrap = field('nexora-video-link-frame-wrap');
+    if (!frameWrap) throw new Error('Không tìm thấy vùng trình phát YouTube.');
+    frameWrap.replaceChildren();
+    const iframe = document.createElement('iframe');
+    iframe.id = 'nexora-video-link-frame';
+    iframe.title = 'Trình phát YouTube';
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.allowFullscreen = true;
+    iframe.style.width = '100%';
+    iframe.style.height = '100%';
+    iframe.style.border = '0';
+    const embed = new URL('https://www.youtube.com/embed/' + encodeURIComponent(data.videoId));
+    embed.searchParams.set('enablejsapi', '1');
+    embed.searchParams.set('playsinline', '1');
+    embed.searchParams.set('controls', '1');
+    embed.searchParams.set('rel', '0');
+    embed.searchParams.set('origin', window.location.origin);
+    embed.searchParams.set('start', String(Math.floor(nexoraYoutubeLoopConfig.start)));
+    iframe.src = embed.toString();
+    frameWrap.appendChild(iframe);
+
+    await new Promise((resolve, reject) => {
+      try {
+        nexoraYoutubePlayer = new YT.Player(iframe.id, {
+          events: {
+            onReady: event => {
+              window.__nexoraYoutubePlayer = event.target;
+              try {
+                event.target.getIframe().referrerPolicy = 'strict-origin-when-cross-origin';
+                event.target.seekTo(nexoraYoutubeLoopConfig.start, true);
+                if (autoplay) {
+                  event.target.mute();
+                  event.target.playVideo();
+                }
+                resolve();
+              } catch (error) { reject(error); }
+            },
+            onStateChange: event => {
+              if (event.data === YT.PlayerState.PLAYING) startNexoraYoutubeLoopTimer();
+              else if (event.data === YT.PlayerState.ENDED) {
+                try {
+                  const cfg = nexoraYoutubeLoopConfig;
+                  if (cfg) {
+                    event.target.seekTo(cfg.start, true);
+                    if (autoplay) event.target.playVideo();
+                  }
+                } catch (_) {}
+              } else if (event.data === YT.PlayerState.PAUSED) stopNexoraYoutubeLoopTimer();
+            },
+            onError: event => {
+              stopNexoraYoutubeLoopTimer();
+              setStatus('YouTube không thể phát video này trong khung nhúng (mã lỗi ' + event.data + '). Hãy thử mở video gốc hoặc chọn video cho phép nhúng.', true, 'video');
+            }
+          }
+        });
+        window.__nexoraYoutubePlayer = nexoraYoutubePlayer;
+      } catch (error) { reject(error); }
+    });
+  }
+
   window.nexoraToggleVideoFullscreen = async function () {
     const screen = field('nexora-video-link-screen');
     if (!screen) return;
@@ -79,22 +210,12 @@
 
         frameWrap.classList.remove('hidden');
         empty.classList.add('hidden');
-        frame.referrerPolicy = 'strict-origin-when-cross-origin';
-        frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-        const embed = new URL(`https://www.youtube.com/embed/${encodeURIComponent(data.videoId)}`);
-        embed.searchParams.set('playsinline', '1');
-        embed.searchParams.set('rel', '0');
-        embed.searchParams.set('loop', '1');
-        embed.searchParams.set('playlist', data.videoId);
-        embed.searchParams.set('start', String(Math.floor(data.start)));
-        embed.searchParams.set('end', String(Math.ceil(data.end)));
-        embed.searchParams.set('autoplay', autoplay ? '1' : '0');
-        // Origin identifies the HTTPS host to the IFrame player; the browser still
-        // supplies the actual HTTP Referer according to the referrer policy above.
-        embed.searchParams.set('origin', window.location.origin);
-        if (autoplay) embed.searchParams.set('mute', '1');
-        frame.src = embed.toString();
-        setStatus(`YouTube đang được yêu cầu phát lặp đoạn ${formatSeconds(data.start)} → ${formatSeconds(data.end)}. Nếu không tự phát, nhấn Play trong khung video; dùng nút Toàn màn hình để phóng lớn.`, false, 'video');
+        setStatus(`Đang nạp YouTube để phát riêng đoạn ${formatSeconds(data.start)} → ${formatSeconds(data.end)}…`, false, 'video');
+        createNexoraYoutubePlayer(data, autoplay).then(() => {
+          setStatus(`Đang phát lặp đúng đoạn ${formatSeconds(data.start)} → ${formatSeconds(data.end)}. Khi tới ${formatSeconds(data.end)}, video tự quay lại ${formatSeconds(data.start)}.`, false, 'video');
+        }).catch(error => {
+          setStatus(error.message || 'Không thể khởi tạo trình phát YouTube.', true, 'video');
+        });
       } else {
         frame.src = 'about:blank';
         frameWrap.classList.add('hidden');
@@ -117,12 +238,12 @@
           if (autoplay) video.play().catch(() => setStatus('Trình duyệt chặn tự phát. Hãy bấm nút Play trên trình phát.', false, 'video'));
         };
         video.ontimeupdate = () => {
-          const currentStart = Number(field('nexora-video-link-start')?.value);
-          const currentEnd = Number(field('nexora-video-link-end')?.value);
+          const currentStart = Number(data.start);
+          const currentEnd = Number(data.end);
           if (!video.paused && Number.isFinite(currentStart) && Number.isFinite(currentEnd) &&
-              currentStart >= 0 && currentEnd > currentStart && video.currentTime >= currentEnd - 0.05) {
+              currentStart >= 0 && currentEnd > currentStart && video.currentTime >= currentEnd - 0.12) {
             try { video.currentTime = currentStart; } catch (_) {}
-            video.play().catch(() => setStatus('Video đã tới cuối đoạn. Hãy bấm Play để tiếp tục phát lặp.', false, 'video'));
+            // Seeking while playback is active keeps the player inside the selected loop.
           }
         };
         video.src = data.url;
