@@ -1,0 +1,999 @@
+      { ratio: { Ca: 1, O: 2, H: 2 }, result: 'Canxi hydroxide / Nước vôi (Ca(OH)₂)', equation: 'CaO + H₂O → Ca(OH)₂' },
+      { ratio: { Mg: 1, O: 1 }, result: 'Magie oxide (MgO)', equation: '2Mg + O₂ → 2MgO' },
+      { ratio: { Al: 2, O: 3 }, result: 'Nhôm oxide (Al₂O₃)', equation: '4Al + 3O₂ → 2Al₂O₃' },
+      { ratio: { Cu: 1, O: 1 }, result: 'Đồng(II) oxide (CuO)', equation: '2Cu + O₂ → 2CuO' },
+      { ratio: { Zn: 1, O: 1 }, result: 'Kẽm oxide (ZnO)', equation: '2Zn + O₂ → 2ZnO' },
+      { ratio: { Ag: 1, Cl: 1 }, result: 'Bạc chloride (AgCl)', equation: 'Ag⁺ + Cl⁻ → AgCl' },
+      { ratio: { K: 1, Cl: 1 }, result: 'Kali chloride (KCl)', equation: '2K + Cl₂ → 2KCl' },
+      { ratio: { Na: 1, O: 1, H: 1 }, result: 'Natri hydroxide (NaOH)', equation: '2Na + 2H₂O → 2NaOH + H₂' },
+      { ratio: { K: 1, O: 1, H: 1 }, result: 'Kali hydroxide (KOH)', equation: '2K + 2H₂O → 2KOH + H₂' },
+      { ratio: { P: 4, O: 10 }, result: 'Phosphorus pentoxide (P₄O₁₀)', equation: 'P₄ + 5O₂ → P₄O₁₀' },
+      { ratio: { N: 2, O: 1 }, result: 'Nitơ monoxide (N₂O / khí cười)', equation: 'N₂ + ½O₂ → N₂O' },
+      { ratio: { N: 1, O: 1 }, result: 'Nitơ monoxide (NO)', equation: 'N₂ + O₂ → 2NO' },
+      { ratio: { N: 1, O: 2 }, result: 'Nitơ dioxide (NO₂)', equation: '2NO + O₂ → 2NO₂' },
+      { ratio: { H: 2, O: 2 }, result: 'Hydro peroxide (H₂O₂)', equation: 'H₂ + O₂ → H₂O₂' },
+      { ratio: { Si: 1, O: 2 }, result: 'Silic dioxide / Cát (SiO₂)', equation: 'Si + O₂ → SiO₂' },
+      { ratio: { Ti: 1, O: 2 }, result: 'Titan dioxide (TiO₂)', equation: 'Ti + O₂ → TiO₂' },
+      { ratio: { Pb: 1, O: 1 }, result: 'Chì(II) oxide (PbO)', equation: '2Pb + O₂ → 2PbO' },
+      { ratio: { Sn: 1, O: 2 }, result: 'Thiếc(IV) oxide (SnO₂)', equation: 'Sn + O₂ → SnO₂' },
+      { ratio: { K: 1, Br: 1 }, result: 'Kali bromide (KBr)', equation: '2K + Br₂ → 2KBr' },
+      { ratio: { Ca: 1, O: 1 }, result: 'Canxi oxide (CaO)', equation: '2Ca + O₂ → 2CaO' },
+      { ratio: { Ca: 1, Cl: 2 }, result: 'Canxi chloride (CaCl₂)', equation: 'Ca + Cl₂ → CaCl₂' },
+      { ratio: { Mg: 1, Cl: 2 }, result: 'Magie chloride (MgCl₂)', equation: 'Mg + Cl₂ → MgCl₂' },
+      { ratio: { Al: 1, Cl: 3 }, result: 'Nhôm chloride (AlCl₃)', equation: '2Al + 3Cl₂ → 2AlCl₃' },
+      { ratio: { Fe: 1, Cl: 2 }, result: 'Sắt(II) chloride (FeCl₂)', equation: 'Fe + Cl₂ → FeCl₂' },
+      { ratio: { Fe: 1, Cl: 3 }, result: 'Sắt(III) chloride (FeCl₃)', equation: '2Fe + 3Cl₂ → 2FeCl₃' },
+      { ratio: { Na: 2, C: 1, O: 3 }, result: 'Natri carbonate (Na₂CO₃)', equation: 'Na₂O + CO₂ → Na₂CO₃' },
+      { ratio: { Na: 1, H: 1, C: 1, O: 3 }, result: 'Natri bicarbonate (NaHCO₃)', equation: 'NaOH + CO₂ → NaHCO₃' },
+      { ratio: { H: 1, N: 1, O: 3 }, result: 'Axit nitric (HNO₃)', equation: 'HNO₃' },
+      { ratio: { H: 3, P: 1, O: 4 }, result: 'Axit phosphoric (H₃PO₄)', equation: 'H₃PO₄' },
+      { ratio: { Cu: 1, S: 1, O: 4 }, result: 'Đồng(II) sulfate (CuSO₄)', equation: 'CuO + SO₃ → CuSO₄' },
+      { ratio: { Ba: 1, S: 1, O: 4 }, result: 'Bari sulfate (BaSO₄)', equation: 'BaCl₂ + Na₂SO₄ → BaSO₄↓ + 2NaCl' }
+    ];
+
+    // Chuyển danh sách {el, qty} thành object đếm
+    function countElements(pairs) {
+      const counts = {};
+      pairs.forEach(({ el, qty }) => {
+        if (!el) return;
+        counts[el] = (counts[el] || 0) + qty;
+      });
+      return counts;
+    }
+
+    // So sánh thành phần nguyên tố theo đúng tỉ lệ nguyên tối giản.
+    // Chấp nhận mọi bội số nguyên dương, nhưng không chấp nhận nguyên tố thừa/thiếu.
+    function greatestCommonDivisor(a, b) {
+      a = Math.abs(a); b = Math.abs(b);
+      while (b) { const t = b; b = a % b; a = t; }
+      return a || 1;
+    }
+
+    function normalizeElementCounts(counts) {
+      const entries = Object.entries(counts)
+        .filter(([symbol, qty]) => ELEMENTS_DATA.some(el => el.s === symbol) &&
+          Number.isInteger(qty) && qty > 0)
+        .sort(([a], [b]) => a.localeCompare(b));
+      if (!entries.length) return {};
+      const divisor = entries.reduce((g, [, qty]) => greatestCommonDivisor(g, qty), entries[0][1]);
+      return Object.fromEntries(entries.map(([symbol, qty]) => [symbol, qty / divisor]));
+    }
+
+    function matchRatio(selected, ratio) {
+      const a = normalizeElementCounts(selected);
+      const b = normalizeElementCounts(ratio);
+      const aKeys = Object.keys(a), bKeys = Object.keys(b);
+      return aKeys.length > 0 && aKeys.length === bKeys.length &&
+        aKeys.every((key, index) => key === bKeys[index] && a[key] === b[key]);
+    }
+
+    function formatFormula(counts) {
+      return Object.entries(counts)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([el, qty]) => qty === 1 ? el : `${qty}${el}`)
+        .join(' + ');
+    }
+
+    function readChemHistory() {
+      try {
+        const parsed = JSON.parse(window.__PTOS_SAFE_STORAGE__.getItem('ptos_chem_history') || '[]');
+        return Array.isArray(parsed) ? parsed.filter(item =>
+          item && typeof item.formula === 'string' &&
+          typeof item.result === 'string' &&
+          typeof item.success === 'boolean'
+        ) : [];
+      } catch (error) {
+        console.warn('Không đọc được kho phản ứng:', error);
+        return [];
+      }
+    }
+
+    function writeChemHistory(history) {
+      try {
+        window.__PTOS_SAFE_STORAGE__.setItem('ptos_chem_history', JSON.stringify(history));
+        return true;
+      } catch (error) {
+        showToast('Không thể lưu kho phản ứng: bộ nhớ trình duyệt đã đầy.');
+        return false;
+      }
+    }
+
+    function combineElements() {
+      const pairs = [
+        { el: document.getElementById('chem-el-1').value, qty: Number(document.getElementById('chem-qty-1').value) },
+        { el: document.getElementById('chem-el-2').value, qty: Number(document.getElementById('chem-qty-2').value) },
+        { el: document.getElementById('chem-el-3').value, qty: Number(document.getElementById('chem-qty-3').value) }
+      ];
+
+      if (pairs.some(p => p.el && (!Number.isInteger(p.qty) || p.qty < 1 || p.qty > 20))) {
+        showToast('Số lượng mỗi nguyên tố phải là số nguyên từ 1 đến 20.');
+        return;
+      }
+
+      const valid = pairs.filter(p => p.el && p.qty > 0);
+      if (valid.length < 2) {
+        showToast('Hãy chọn ít nhất 2 nguyên tố để kiểm tra phản ứng.');
+        return;
+      }
+
+      const selected = countElements(valid);
+      const formula = formatFormula(selected);
+      const recipe = CHEM_RECIPES.find(item => matchRatio(selected, item.ratio));
+      // Chế độ sáng tạo: mọi tổ hợp đều tạo ra một kết quả giả lập,
+      // nhưng không đánh đồng kết quả tưởng tượng với hợp chất đã được khoa học xác nhận.
+      const isSuccess = true;
+      const inventedName = Object.keys(selected).sort().join('') + '-X' + (Object.values(selected).reduce((a,b)=>a+b,0));
+      const resultText = recipe
+        ? `${recipe.result}${recipe.equation ? ' · Phương trình: ' + recipe.equation : ''} · Đã khớp danh mục`
+        : `✨ SẢN PHẨM SÁNG TẠO: ${inventedName} · Công thức mô phỏng: ${formula} · Chưa phải hợp chất được xác nhận; người dùng có thể tự đặt tên và khám phá tiếp.`;
+
+      const record = {
+        formula,
+        result: resultText,
+        time: new Date().toLocaleString('vi-VN'),
+        success: isSuccess
+      };
+
+      const history = readChemHistory();
+      history.unshift(record);
+      if (writeChemHistory(history.slice(0, 100))) renderChemHistory();
+
+      if (isSuccess) showToast('✅ Đã nhận diện: ' + recipe.result);
+      else showToast('✨ Đã tạo sản phẩm sáng tạo từ tổ hợp này!');
+    }
+
+    function clearChemHistory() {
+      const history = readChemHistory();
+      if (!history.length) {
+        showToast('Kho phản ứng đã trống.');
+        renderChemHistory();
+        return;
+      }
+      const confirmed = window.confirm(`Bạn có chắc muốn xóa toàn bộ ${history.length} bản ghi phản ứng? Thao tác này không thể hoàn tác.`);
+      if (!confirmed) return;
+
+      try {
+        window.__PTOS_SAFE_STORAGE__.removeItem('ptos_chem_history');
+        renderChemHistory();
+        showToast('Đã xóa toàn bộ kho phản ứng.');
+      } catch (error) {
+        showToast('Không thể xóa kho phản ứng. Hãy kiểm tra quyền lưu trữ trình duyệt.');
+      }
+    }
+
+    function renderChemHistory() {
+      const ul = document.getElementById('chem-history');
+      if (!ul) return;
+      const history = readChemHistory();
+      if (history.length === 0) {
+        ul.innerHTML = `<li class="text-center text-slate-500 text-xs py-6">Kho đang trống. Hãy chọn nguyên tố và thử kết hợp!</li>`;
+        return;
+      }
+
+      // Dùng textContent để nội dung lịch sử không thể chèn HTML vào giao diện.
+      ul.replaceChildren();
+      history.forEach(item => {
+        const li = document.createElement('li');
+        li.className = `bg-slate-900 border ${item.success ? 'border-emerald-500/50' : 'border-rose-500/30'} p-3 rounded-lg text-xs flex justify-between items-center gap-2 transition`;
+
+        const content = document.createElement('div');
+        content.className = 'min-w-0';
+
+        const formula = document.createElement('span');
+        formula.className = 'text-cyan-400 font-bold font-mono';
+        formula.textContent = item.formula;
+
+        const result = document.createElement('div');
+        result.className = `${item.success ? 'text-emerald-400 font-semibold' : 'text-rose-400'} mt-1 text-sm break-words`;
+        result.textContent = '=> ' + item.result;
+
+        const time = document.createElement('span');
+        time.className = 'text-[10px] text-slate-500 shrink-0';
+        time.textContent = item.time || '';
+
+        content.append(formula, result);
+        li.append(content, time);
+        ul.appendChild(li);
+      });
+    }
+
+    // ----- APP 2: TRUNG TÂM TRÒ CHƠI TRÍ TUỆ -----
+    const REAL_GAMES = [
+      { id: 1, type: 'Cờ Caro (Tic-Tac)', icon: 'fa-table-cells', play: playTicTacToe },
+      { id: 2, type: 'Lật Thẻ Trí Nhớ', icon: 'fa-clone', play: playMemoryGame },
+      { id: 3, type: 'Toán Học Nhanh', icon: 'fa-calculator', play: playMathGame },
+      { id: 4, type: 'Cờ Vua đấu Bot', icon: 'fa-chess', play: playChessGame },
+      { id: 5, type: 'Rắn Săn Mồi', icon: 'fa-worm', play: playSnakeGame },
+      { id: 6, type: 'Giải Đố', icon: 'fa-puzzle-piece', play: playPuzzleGame },
+      { id: 7, type: 'Gỡ Mìn', icon: 'fa-bomb', play: playMinesweeper },
+      { id: 8, type: 'Xếp Hình', icon: 'fa-th', play: playSlidingPuzzle },
+      { id: 9, type: 'Mê Cung', icon: 'fa-dungeon', play: playMazeGame },
+      { id: 10, type: 'Sudoku', icon: 'fa-border-all', play: playSudoku },
+      { id: 11, type: '2048', icon: 'fa-table', play: play2048 },
+      { id: 12, type: 'Cờ Caro 5', icon: 'fa-grip', play: playGomoku },
+      { id: 13, type: 'Simon Says', icon: 'fa-circle-nodes', play: playSimon },
+      { id: 14, type: 'Đoán Từ', icon: 'fa-spell-check', play: playHangman },
+      { id: 15, type: 'Quiz Hóa Học', icon: 'fa-flask', play: playChemQuiz },
+      { id: 16, type: 'Xếp Hình Blox', icon: 'fa-cubes', play: playBloxGame },
+      { id: 17, type: 'Không Chiến: Phi Đội', icon: 'fa-plane', play: playPlaneShooter },
+      { id: 18, type: 'Horror: Khu Điều Trị Bỏ Hoang 3D', icon: 'fa-ghost', play: playHorror3D }
+    ];
+
+    function initGamesApp() {
+      const grid = document.getElementById('games-grid');
+      grid.innerHTML = ''; 
+      
+      const gameTypes = ['Cờ Tướng', 'Cờ Caro 5', 'Quiz Hóa Học', 'Ghép Hình', 'Tìm Điểm Khác'];
+      let html = '';
+      
+      for (let i = 1; i <= 20; i++) {
+        let isReal = REAL_GAMES.find(g => g.id === i);
+        let type = isReal ? isReal.type : gameTypes[i % gameTypes.length];
+        let icon = isReal ? isReal.icon : 'fa-puzzle-piece';
+        let clickAction = isReal ? `openRealGame(${i})` : `showToast('Trò chơi ${i} (${type}) đang được phát triển!')`;
+        
+        let highlight = isReal ? 'border-amber-500 shadow-[0_0_15px_rgba(251,191,36,0.2)] bg-slate-800' : 'border-slate-700 bg-slate-900/80';
+        let textHl = isReal ? 'text-amber-300 font-bold' : 'text-slate-400';
+        let badge = isReal ? '<span class="absolute -top-1 -right-1 flex h-3 w-3"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-green-500 border-2 border-slate-900"></span></span>' : '';
+
+        html += `
+          <div onclick="${clickAction}" class="${highlight} rounded-xl p-4 text-center cursor-pointer hover:bg-slate-800 hover:border-amber-400 transition group flex flex-col items-center justify-center aspect-square">
+            <div class="relative w-10 h-10 rounded-full bg-slate-900 text-amber-400 border border-slate-700 flex items-center justify-center mb-2 group-hover:scale-110 transition group-hover:shadow-[0_0_15px_rgba(251,191,36,0.4)]">
+              <i class="fa-solid ${icon}"></i>
+              ${badge}
+            </div>
+            <h3 class="text-white text-[11px] font-bold leading-tight mb-1">Game ${i}</h3>
+            <span class="text-[9px] ${textHl} leading-none truncate w-full px-1">${type}</span>
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    let activeGameLoop = null; // Biến lưu vòng lặp game để dọn dẹp khi đóng
+
+    function openRealGame(id) {
+       const game = REAL_GAMES.find(g => g.id === id);
+       if(!game) return;
+       const area = document.getElementById('active-game-area');
+       area.classList.remove('hidden'); area.classList.add('flex');
+       document.getElementById('active-game-title').innerHTML = `<i class="fa-solid ${game.icon}"></i> ${game.type}`;
+       { const agc = document.getElementById('active-game-content'); agc.innerHTML = ''; agc.scrollTop = 0; }
+       game.play();
+    }
+
+    function closeActiveGame() {
+       if (typeof chessBotTimer !== 'undefined' && chessBotTimer) { clearTimeout(chessBotTimer); chessBotTimer = null; }
+       if (typeof chessPonderTimer !== 'undefined' && chessPonderTimer) { clearTimeout(chessPonderTimer); chessPonderTimer = null; }
+       if (typeof chessBotThinking !== 'undefined') chessBotThinking = false;
+       if (typeof chessBotPondering !== 'undefined') chessBotPondering = false;
+       if (typeof chessBotThoughtLine !== 'undefined') chessBotThoughtLine = '';
+       const chessContent = document.getElementById('active-game-content');
+       if (chessContent && chessContent.classList.contains('chess-fullscreen-fallback')) {
+         chessContent.classList.remove('chess-fullscreen-fallback');
+         document.body.classList.remove('chess-fullscreen-fallback-body');
+       }
+       if (chessContent && document.fullscreenElement === chessContent && document.exitFullscreen) {
+         document.exitFullscreen().catch(() => {});
+       }
+       if (horror3D && horror3D.dispose) horror3D.dispose();
+       if (typeof planeShooterStop === 'function') planeShooterStop();
+       if (activeGameLoop) { clearInterval(activeGameLoop); activeGameLoop = null; }
+       if (typeof simonClearTimers === 'function') simonClearTimers();
+       if (typeof bloxAnimId !== 'undefined' && bloxAnimId) { cancelAnimationFrame(bloxAnimId); bloxAnimId = null; }
+       if (typeof bloxOver !== 'undefined') bloxOver = true;
+       const area = document.getElementById('active-game-area');
+       area.classList.add('hidden'); area.classList.remove('flex');
+       { const agc = document.getElementById('active-game-content'); agc.innerHTML = ''; agc.scrollTop = 0; }
+    }
+
+    // ===== GAME 17: KHÔNG CHIẾN - PHI ĐỘI =====
+    // Điểm thông thạo, xu, skin đã mua và skin đang dùng được lưu riêng trên thiết bị.
+    const PLANE_SHOOTER_SAVE_KEY = 'ptos_plane_shooter_mastery_v1';
+    const PLANE_SHOP_PRICE = 2000;
+    const PLANE_SHOOTER_SKINS = [
+      { id:'storm', name:'BÃO TỐ', subtitle:'Chiến đấu cơ xanh băng', body:['#e0f2fe','#38bdf8','#1d4ed8'], edge:'#bae6fd', cockpit:'#f0f9ff', trim:'#075985', glow:'#38bdf8', bullet:'#67e8f9', pattern:'stripes' },
+      { id:'inferno', name:'HỎA DIỆM', subtitle:'Lớp giáp lửa đỏ cam', body:['#fff7ed','#fb923c','#9a3412'], edge:'#fed7aa', cockpit:'#ffedd5', trim:'#7c2d12', glow:'#f97316', bullet:'#fdba74', pattern:'flame' },
+      { id:'jade', name:'NGỌC LONG', subtitle:'Phi cơ ngọc lục bảo', body:['#d1fae5','#10b981','#065f46'], edge:'#a7f3d0', cockpit:'#ecfdf5', trim:'#064e3b', glow:'#34d399', bullet:'#6ee7b7', pattern:'circuit' },
+      { id:'cyber', name:'CYBER NEON', subtitle:'Công nghệ tím điện tử', body:['#fae8ff','#c026d3','#581c87'], edge:'#f5d0fe', cockpit:'#fdf4ff', trim:'#701a75', glow:'#e879f9', bullet:'#f0abfc', pattern:'circuits' },
+      { id:'royal', name:'HOÀNG KIM', subtitle:'Chiến cơ vàng hoàng gia', body:['#fef3c7','#f59e0b','#92400e'], edge:'#fde68a', cockpit:'#fffbeb', trim:'#78350f', glow:'#fbbf24', bullet:'#fde047', pattern:'royal' },
+      { id:'ghost', name:'BÓNG MA', subtitle:'Tàng hình xám thép', body:['#f1f5f9','#64748b','#1e293b'], edge:'#cbd5e1', cockpit:'#e2e8f0', trim:'#0f172a', glow:'#94a3b8', bullet:'#cbd5e1', pattern:'stealth' },
+      { id:'galaxy', name:'NGÂN HÀ', subtitle:'Sắc tím vũ trụ', body:['#e0e7ff','#6366f1','#312e81'], edge:'#c7d2fe', cockpit:'#eef2ff', trim:'#3730a3', glow:'#818cf8', bullet:'#a5b4fc', pattern:'galaxy' },
+      { id:'crimson', name:'HỒNG ƯNG', subtitle:'Phi cơ đỏ trắng tốc chiến', body:['#fff1f2','#e11d48','#881337'], edge:'#fecdd3', cockpit:'#fff1f2', trim:'#9f1239', glow:'#fb7185', bullet:'#fda4af', pattern:'roundel' }
+    ];
+    const PLANE_SHOOTER_DEFAULT_SKIN = {
+      id:'default', name:'TÂN BINH', subtitle:'Sơn mặc định', body:['#e0f2fe','#38bdf8','#1d4ed8'],
+      edge:'#bae6fd', cockpit:'#e0f2fe', trim:'#075985', glow:'#38bdf8', bullet:'#e0f2fe', pattern:'default'
+    };
+    const PLANE_SHOOTER_ALL_SKINS = [PLANE_SHOOTER_DEFAULT_SKIN, ...PLANE_SHOOTER_SKINS];
+    function planeShooterLoadProfile() {
+      const fallback = { mastery: 0, coins: 0, ownedSkins: ['default'], equippedSkin: 'default', upgrades: { speed: 0, radius: 0, damage: 0 } };
+      try {
+        const raw = JSON.parse(window.__PTOS_SAFE_STORAGE__.getItem(PLANE_SHOOTER_SAVE_KEY) || 'null');
+        if (!raw || typeof raw !== 'object') return fallback;
+        const knownIds = new Set(PLANE_SHOOTER_ALL_SKINS.map(skin => skin.id));
+        const owned = Array.isArray(raw.ownedSkins) ? raw.ownedSkins.filter(id => knownIds.has(id)) : [];
+        if (!owned.includes('default')) owned.unshift('default');
+        const equipped = knownIds.has(raw.equippedSkin) && owned.includes(raw.equippedSkin) ? raw.equippedSkin : 'default';
+        return {
+          mastery: Math.max(0, Math.floor(Number(raw.mastery) || 0)),
+          coins: Math.max(0, Math.floor(Number(raw.coins) || 0)),
+          ownedSkins: [...new Set(owned)],
+          equippedSkin: equipped,
+          upgrades: {
+            speed: Math.max(0, Math.min(30, Math.floor(Number(raw.upgrades && raw.upgrades.speed) || 0))),
+            radius: Math.max(0, Math.min(30, Math.floor(Number(raw.upgrades && raw.upgrades.radius) || 0))),
+            damage: Math.max(0, Math.min(30, Math.floor(Number(raw.upgrades && raw.upgrades.damage) || 0)))
+          }
+        };
+      } catch (error) { return fallback; }
+    }
+    let planeShooterProfile = planeShooterLoadProfile();
+    let planeShooter = null;
+
+    function planeShooterSaveProfile() {
+      try { window.__PTOS_SAFE_STORAGE__.setItem(PLANE_SHOOTER_SAVE_KEY, JSON.stringify(planeShooterProfile)); }
+      catch (error) { showToast('Không lưu được điểm thông thạo. Hãy kiểm tra dung lượng trình duyệt.'); }
+    }
+
+    function planeShooterUpgradeCost(stat) {
+      const lv = planeShooterProfile.upgrades[stat] || 0;
+      return stat === 'speed' ? 8 + lv * 6 : stat === 'radius' ? 10 + lv * 7 : 12 + lv * 8;
+    }
+
+    function planeShooterStatValue(stat) {
+      const lv = planeShooterProfile.upgrades[stat] || 0;
+      if (stat === 'speed') return `${260 + lv * 32} px/s`;
+      if (stat === 'radius') return `${18 + lv * 12} px`;
+      return `${1 + lv} điểm/đòn`;
+    }
+
+    function planeShooterRefreshHUD() {
+      if (!planeShooter) return;
+      const st = planeShooter;
+      const put = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+      put('p17-stage', st.stage);
+      put('p17-kills', `${st.stageKills}/${st.stageTarget}`);
+      put('p17-lives', '♥ '.repeat(Math.max(0, st.lives)).trim() || '—');
+      put('p17-mastery', planeShooterProfile.mastery);
+      put('p17-coins', planeShooterProfile.coins.toLocaleString('vi-VN'));
+      const bar = document.getElementById('p17-progress');
+      if (bar) bar.style.width = `${Math.min(100, st.stageKills / st.stageTarget * 100)}%`;
+      const cards = [
+        { key:'speed', title:'TỐC ĐỘ', icon:'fa-gauge-high', desc:'Máy bay di chuyển nhanh hơn', value:planeShooterStatValue('speed') },
+        { key:'radius', title:'BÁN KÍNH', icon:'fa-bullseye', desc:'Vùng nổ rộng hơn, dễ trúng địch', value:planeShooterStatValue('radius') },
+        { key:'damage', title:'SÁT THƯƠNG', icon:'fa-burst', desc:'Mỗi phát bắn gây nhiều sát thương hơn', value:planeShooterStatValue('damage') }
+      ];
+      const panel = document.getElementById('p17-upgrades');
+      if (panel) panel.innerHTML = cards.map(item => {
+        const lv = planeShooterProfile.upgrades[item.key] || 0;
+        const cost = planeShooterUpgradeCost(item.key);
+        const canBuy = planeShooterProfile.mastery >= cost && lv < 30;
+        return `<section class="p17-upgrade-card min-w-0">
+          <div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0"><span class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center text-cyan-300"><i class="fa-solid ${item.icon}"></i></span><b class="text-[10px] sm:text-xs text-white">${item.title}</b></div><span class="text-[9px] text-cyan-300 font-mono">LV.${lv}</span></div>
+          <div class="text-sm sm:text-base font-black text-cyan-200 mt-2">${item.value}</div>
+          <p class="text-[9px] text-slate-400 mt-1 mb-3 min-h-[26px]">${item.desc}</p>
+          <button class="p17-upgrade-btn" ${canBuy ? '' : 'disabled'} onclick="planeShooterUpgrade('${item.key}')"><i class="fa-solid fa-arrow-up mr-1"></i>NÂNG CẤP · ${cost} điểm</button>
+        </section>`;
+      }).join('');
+    }
+
+    function planeShooterGetEquippedSkin() {
+      return PLANE_SHOOTER_ALL_SKINS.find(skin => skin.id === planeShooterProfile.equippedSkin) || PLANE_SHOOTER_DEFAULT_SKIN;
+    }
+
+    function planeShooterSkinPreview(skin) {
+      const gid = `skin-${skin.id}`;
+      return `<div class="p17-shop-preview" style="--skin-glow:${skin.glow}">
+        <svg viewBox="0 0 100 100" role="img" aria-label="Mẫu máy bay ${skin.name}">
+          <defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${skin.body[0]}"/><stop offset=".52" stop-color="${skin.body[1]}"/><stop offset="1" stop-color="${skin.body[2]}"/></linearGradient></defs>
+          <path d="M50 8 L59 39 L88 61 L85 72 L58 62 L55 88 L50 82 L45 88 L42 62 L15 72 L12 61 L41 39 Z" fill="url(#${gid})" stroke="${skin.edge}" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M50 29 L56 54 L50 64 L44 54 Z" fill="${skin.cockpit}" stroke="${skin.trim}" stroke-width="2"/>
+          <path d="M22 64 L40 57 M78 64 L60 57" stroke="${skin.trim}" stroke-width="4" stroke-linecap="round"/>
+          <path d="M47 82 L50 94 L53 82" fill="${skin.glow}" opacity=".95"/>
+        </svg>
+      </div>`;
+    }
+
+    function planeShooterRenderShop() {
+      const panel = document.getElementById('p17-shop-panel');
+      if (!panel) return;
+      const equipped = planeShooterProfile.equippedSkin;
+      panel.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div><h5 class="text-sm font-black text-amber-200"><i class="fa-solid fa-store mr-2"></i>HANGAR SKIN</h5><p class="text-[9px] text-slate-400 mt-1">Mỗi skin có thiết kế và màu hiệu ứng riêng. Skin mua được sẽ lưu vĩnh viễn trên trình duyệt này.</p></div>
+          <div class="rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-right"><div class="text-[8px] text-amber-200/70">SỐ DƯ</div><b class="text-lg text-amber-300">${planeShooterProfile.coins.toLocaleString('vi-VN')} xu</b></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+          ${PLANE_SHOOTER_SKINS.map(skin => {
+            const owned = planeShooterProfile.ownedSkins.includes(skin.id);
+            const isEquipped = equipped === skin.id;
+            const canBuy = planeShooterProfile.coins >= PLANE_SHOP_PRICE;
+            const button = isEquipped
+              ? `<button class="p17-shop-buy bg-emerald-700" disabled><i class="fa-solid fa-check mr-1"></i>ĐANG SỬ DỤNG</button>`
+              : owned
+                ? `<button class="p17-shop-buy" style="background:linear-gradient(90deg,#047857,#0d9488)" onclick="planeShooterEquipSkin('${skin.id}')"><i class="fa-solid fa-plane mr-1"></i>TRANG BỊ</button>`
+                : `<button class="p17-shop-buy" ${canBuy ? '' : 'disabled'} onclick="planeShooterBuySkin('${skin.id}')"><i class="fa-solid fa-coins mr-1"></i>MUA · 2.000 XU</button>`;
+            return `<article class="p17-shop-card ${isEquipped ? 'border-emerald-400/70 shadow-[0_0_16px_rgba(16,185,129,.12)]' : ''}">
+              ${planeShooterSkinPreview(skin)}
+              <div class="flex items-center justify-between gap-1 mt-2"><b class="text-[10px] text-white tracking-wide">${skin.name}</b><span class="text-[8px] ${owned ? 'text-emerald-300' : 'text-amber-300'}">${owned ? (isEquipped ? 'ĐANG DÙNG' : 'ĐÃ SỞ HỮU') : '2.000 XU'}</span></div>
+              <p class="text-[9px] text-slate-400 mt-1 mb-3 min-h-[24px]">${skin.subtitle}</p>
+              ${button}
+            </article>`;
+          }).join('')}
+        </div>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[9px] text-slate-400"><span><i class="fa-solid fa-gift text-emerald-300 mr-1"></i>Skin Tân Binh mặc định luôn miễn phí.</span><span>Hạ 1 máy bay địch = <b class="text-amber-300">+20 xu</b></span></div>`;
+    }
+
+    function planeShooterToggleShop(force) {
+      const panel = document.getElementById('p17-shop-panel');
+      const button = document.getElementById('p17-shop-toggle');
+      if (!panel) return;
+      const open = typeof force === 'boolean' ? force : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !open);
+      if (button) button.innerHTML = open
+        ? '<i class="fa-solid fa-chevron-up mr-1"></i>ĐÓNG CỬA HÀNG'
+        : '<i class="fa-solid fa-store mr-1"></i>CỬA HÀNG SKIN';
+      if (open) planeShooterRenderShop();
+    }
+
+    function planeShooterBuySkin(id) {
+      const skin = PLANE_SHOOTER_SKINS.find(item => item.id === id);
+      if (!skin) return;
+      if (planeShooterProfile.ownedSkins.includes(id)) { planeShooterEquipSkin(id); return; }
+      if (planeShooterProfile.coins < PLANE_SHOP_PRICE) {
+        planeShooterSetStatus(`Chưa đủ xu! Cần ${PLANE_SHOP_PRICE.toLocaleString('vi-VN')} xu để mua skin ${skin.name}.`, 'text-amber-300');
+        return;
+      }
+      planeShooterProfile.coins -= PLANE_SHOP_PRICE;
+      planeShooterProfile.ownedSkins.push(id);
+      planeShooterProfile.equippedSkin = id;
+      planeShooterSaveProfile();
+      planeShooterRefreshHUD();
+      planeShooterRenderShop();
+      planeShooterSetStatus(`Đã mua và trang bị skin ${skin.name}!`, 'text-emerald-300');
+    }
+
+    function planeShooterEquipSkin(id) {
+      if (!planeShooterProfile.ownedSkins.includes(id)) return;
+      const skin = PLANE_SHOOTER_ALL_SKINS.find(item => item.id === id);
+      if (!skin) return;
+      planeShooterProfile.equippedSkin = id;
+      planeShooterSaveProfile();
+      planeShooterRefreshHUD();
+      planeShooterRenderShop();
+      planeShooterSetStatus(`Đã trang bị skin ${skin.name}.`, 'text-emerald-300');
+    }
+
+    function planeShooterSetStatus(message, color = 'text-cyan-300') {
+      const el = document.getElementById('p17-status');
+      if (el) { el.className = `text-[10px] sm:text-xs font-semibold ${color}`; el.textContent = message; }
+    }
+
+    function planeShooterUpgrade(stat) {
+      if (!['speed','radius','damage'].includes(stat)) return;
+      const lv = planeShooterProfile.upgrades[stat] || 0;
+      const cost = planeShooterUpgradeCost(stat);
+      if (lv >= 30 || planeShooterProfile.mastery < cost) {
+        planeShooterSetStatus(`Chưa đủ điểm thông thạo. Cần ${cost} điểm để nâng cấp.`, 'text-amber-300');
+        return;
+      }
+      planeShooterProfile.mastery -= cost;
+      planeShooterProfile.upgrades[stat] = lv + 1;
+      planeShooterSaveProfile();
+      if (planeShooter) {
+        planeShooter.speed = 260 + planeShooterProfile.upgrades.speed * 32;
+        planeShooter.radius = 18 + planeShooterProfile.upgrades.radius * 12;
+        planeShooter.damage = 1 + planeShooterProfile.upgrades.damage;
+      }
+      planeShooterRefreshHUD();
+      const names = { speed:'Tốc độ', radius:'Bán kính', damage:'Sát thương' };
+      planeShooterSetStatus(`Đã nâng cấp ${names[stat]} lên cấp ${lv + 1}!`, 'text-emerald-300');
+    }
+
+    function planeShooterSetControl(name, pressed) {
+      if (!planeShooter || !planeShooter.running) return;
+      if (pressed) planeShooter.keys.add(name); else planeShooter.keys.delete(name);
+    }
+    function planeShooterKeyDown(event) {
+      if (!planeShooter || !planeShooter.running) return;
+      const key = event.key.toLowerCase();
+      const map = { arrowup:'up', w:'up', arrowdown:'down', s:'down', arrowleft:'left', a:'left', arrowright:'right', d:'right', ' ':'fire' };
+      const action = map[key];
+      if (action) { planeShooter.keys.add(action); event.preventDefault(); }
+    }
+    function planeShooterKeyUp(event) {
+      if (!planeShooter) return;
+      const key = event.key.toLowerCase();
+      const map = { arrowup:'up', w:'up', arrowdown:'down', s:'down', arrowleft:'left', a:'left', arrowright:'right', d:'right', ' ':'fire' };
+      const action = map[key];
+      if (action) { planeShooter.keys.delete(action); event.preventDefault(); }
+    }
+    function planeShooterClearKeys() {
+      if (planeShooter && planeShooter.keys) planeShooter.keys.clear();
+    }
+
+    function planeShooterResize() {
+      if (!planeShooter || !planeShooter.canvas) return;
+      const canvas = planeShooter.canvas;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      planeShooter.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      planeShooter.width = rect.width;
+      planeShooter.height = rect.height;
+      planeShooter.player.x = Math.min(rect.width - 25, Math.max(25, planeShooter.player.x || rect.width / 2));
+      planeShooter.player.y = rect.height - 56;
+      planeShooter.stars = Array.from({ length: 85 }, () => ({ x:Math.random()*rect.width, y:Math.random()*rect.height, r:Math.random()*1.7+.3, v:Math.random()*34+14 }));
+    }
+
+    function planeShooterDrawPlane(ctx, x, y, size, reverse, enemy = false, customSkin = null) {
+      const skin = enemy ? null : (customSkin || PLANE_SHOOTER_DEFAULT_SKIN);
+      ctx.save(); ctx.translate(x, y); if (reverse) ctx.rotate(Math.PI); ctx.scale(size, size);
+      const glow = enemy ? '#fb7185' : skin.glow;
+      ctx.shadowBlur = enemy ? 13 : 18; ctx.shadowColor = glow;
+      const grad = ctx.createLinearGradient(-17, -18, 17, 20);
+      if (enemy) { grad.addColorStop(0, '#fecaca'); grad.addColorStop(.45, '#fb7185'); grad.addColorStop(1, '#991b1b'); }
+      else { grad.addColorStop(0, skin.body[0]); grad.addColorStop(.48, skin.body[1]); grad.addColorStop(1, skin.body[2]); }
+      ctx.fillStyle = grad; ctx.strokeStyle = enemy ? '#fecdd3' : skin.edge; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(0,-22); ctx.lineTo(7,-2); ctx.lineTo(19,10); ctx.lineTo(18,15); ctx.lineTo(5,11); ctx.lineTo(3,20); ctx.lineTo(0,17); ctx.lineTo(-3,20); ctx.lineTo(-5,11); ctx.lineTo(-18,15); ctx.lineTo(-19,10); ctx.lineTo(-7,-2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0;
+      const trim = enemy ? '#7f1d1d' : skin.trim;
+      // Each skin has its own wing markings / armor pattern.
+      if (!enemy) {
+        ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        if (skin.pattern === 'stripes' || skin.pattern === 'roundel') {
+          ctx.strokeStyle = trim; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.moveTo(-15,12); ctx.lineTo(-7,5); ctx.moveTo(15,12); ctx.lineTo(7,5); ctx.stroke();
+        } else if (skin.pattern === 'flame') {
+          ctx.fillStyle = '#fff7ed'; ctx.globalAlpha = .9;
+          ctx.beginPath(); ctx.moveTo(-16,12); ctx.lineTo(-7,8); ctx.lineTo(-11,4); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(16,12); ctx.lineTo(7,8); ctx.lineTo(11,4); ctx.closePath(); ctx.fill();
+          ctx.globalAlpha = 1;
+        } else if (skin.pattern === 'circuit' || skin.pattern === 'circuits') {
+          ctx.strokeStyle = trim; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(-13,11); ctx.lineTo(-8,7); ctx.lineTo(-5,7); ctx.moveTo(13,11); ctx.lineTo(8,7); ctx.lineTo(5,7); ctx.stroke();
+          ctx.fillStyle = skin.edge; ctx.beginPath(); ctx.arc(-5,7,1.5,0,Math.PI*2); ctx.arc(5,7,1.5,0,Math.PI*2); ctx.fill();
+        } else if (skin.pattern === 'royal') {
+          ctx.strokeStyle = trim; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(-16,12); ctx.lineTo(-7,8); ctx.moveTo(16,12); ctx.lineTo(7,8); ctx.moveTo(0,-1); ctx.lineTo(0,13); ctx.stroke();
+          ctx.fillStyle = '#fff7cc'; ctx.beginPath(); ctx.arc(0,3,2.1,0,Math.PI*2); ctx.fill();
+        } else if (skin.pattern === 'stealth') {
+          ctx.fillStyle = 'rgba(15,23,42,.62)';
+          ctx.beginPath(); ctx.moveTo(-16,11); ctx.lineTo(-8,2); ctx.lineTo(-5,8); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(16,11); ctx.lineTo(8,2); ctx.lineTo(5,8); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = skin.edge; ctx.lineWidth = 1; ctx.setLineDash([2,2]);
+          ctx.beginPath(); ctx.moveTo(-5,13); ctx.lineTo(5,13); ctx.stroke(); ctx.setLineDash([]);
+        } else if (skin.pattern === 'galaxy') {
+          ctx.fillStyle = '#fff';
+          for (const [sx,sy] of [[-12,9],[-8,5],[12,9],[8,5],[0,12]]) { ctx.beginPath(); ctx.arc(sx,sy,1.15,0,Math.PI*2); ctx.fill(); }
+          ctx.strokeStyle = skin.edge; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(-4,0); ctx.lineTo(0,-4); ctx.lineTo(4,0); ctx.stroke();
+        }
+        if (skin.pattern === 'roundel') {
+          ctx.fillStyle = '#fff1f2'; ctx.beginPath(); ctx.arc(-11,9,2.6,0,Math.PI*2); ctx.arc(11,9,2.6,0,Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#881337'; ctx.beginPath(); ctx.arc(-11,9,1.1,0,Math.PI*2); ctx.arc(11,9,1.1,0,Math.PI*2); ctx.fill();
+        }
+        ctx.restore();
+      }
+      ctx.fillStyle = enemy ? '#7f1d1d' : trim;
+      ctx.beginPath(); ctx.ellipse(0,-4,3.1,8,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = enemy ? '#fda4af' : skin.cockpit;
+      ctx.beginPath(); ctx.ellipse(0,-8,2.1,4,0,0,Math.PI*2); ctx.fill();
+      if (!enemy) {
+        ctx.save(); ctx.shadowBlur = 9; ctx.shadowColor = skin.glow; ctx.fillStyle = skin.glow;
+        ctx.beginPath(); ctx.moveTo(-2.4,17); ctx.lineTo(0,23 + Math.sin(performance.now()/85)*2); ctx.lineTo(2.4,17); ctx.closePath(); ctx.fill(); ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function planeShooterDamagePlayer() {
+      const st = planeShooter;
+      if (!st || st.invulnerable > 0 || !st.running) return;
+      st.lives -= 1; st.invulnerable = 1.25;
+      planeShooterRefreshHUD();
+      if (st.lives <= 0) {
+        st.running = false; st.gameOver = true;
+        planeShooterSetStatus(`Máy bay bị hạ! Bạn đã qua chặng ${st.stage - 1} và hạ ${st.totalKills} máy bay.`, 'text-rose-300');
+      } else {
+        planeShooterSetStatus(`Trúng đạn! Còn ${st.lives} mạng. Né đạn và tiếp tục!`, 'text-amber-300');
+      }
+    }
+
+    function planeShooterKillEnemy(index) {
+      const st = planeShooter;
+      if (!st || !st.enemies[index]) return;
+      const enemy = st.enemies[index];
+      st.explosions.push({ x:enemy.x, y:enemy.y, life:.34, max:.34, color:'#fb923c' });
+      st.enemies.splice(index, 1);
+      st.totalKills += 1; st.stageKills += 1;
+      planeShooterProfile.mastery += 3;
+      planeShooterProfile.coins += 20;
+      planeShooterSaveProfile();
+      if (st.stageKills >= st.stageTarget) {
+        st.stageKills = 0; st.stage += 1;
+        planeShooterProfile.mastery += 12;
+        planeShooterSaveProfile();
+        st.enemies.length = 0; st.enemyBullets.length = 0;
+        planeShooterSetStatus(`HOÀN THÀNH CHẶNG! +12 điểm thưởng thông thạo · Chặng ${st.stage} bắt đầu.`, 'text-emerald-300');
+      }
+      planeShooterRefreshHUD();
+    }
+
+    function planeShooterSpawnEnemy() {
+      const st = planeShooter;
+      if (!st || !st.running) return;
+      const r = Math.random() < .2 ? 18 : 14;
+      const hp = Math.max(1, Math.ceil(st.stage / 3) + (r > 15 ? 1 : 0));
+      st.enemies.push({
+        x:24 + Math.random() * Math.max(1, st.width - 48), y:-30,
+        r, hp, maxHp:hp, speed:65 + st.stage * 9 + Math.random() * 35,
+        drift:(Math.random()-.5) * (45 + st.stage * 2),
+        phase:Math.random()*Math.PI*2, shootAt:performance.now() + 900 + Math.random()*1300
+      });
+    }
+
+    function planeShooterRestart() {
+      planeShooterStop();
+      const canvas = document.getElementById('p17-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      planeShooter = {
+        canvas, ctx, width:canvas.clientWidth, height:canvas.clientHeight,
+        running:true, gameOver:false, rafId:0, lastTime:0, lastShot:0, nextSpawn:0,
+        stage:1, stageKills:0, stageTarget:10, totalKills:0, lives:3,
+        speed:260 + planeShooterProfile.upgrades.speed * 32,
+        radius:18 + planeShooterProfile.upgrades.radius * 12,
+        damage:1 + planeShooterProfile.upgrades.damage,
+        player:{ x:canvas.clientWidth/2, y:canvas.clientHeight-56 },
+        enemies:[], bullets:[], enemyBullets:[], explosions:[], stars:[], keys:new Set(), invulnerable:0
+      };
+      planeShooterResize();
+      planeShooterRefreshHUD();
+      planeShooterRenderShop();
+      planeShooterSetStatus('Phi cơ đã cất cánh! Hạ mỗi máy bay địch nhận +20 xu. Mở cửa hàng để đổi skin.', 'text-cyan-300');
+      window.addEventListener('keydown', planeShooterKeyDown, { passive:false });
+      window.addEventListener('keyup', planeShooterKeyUp, { passive:false });
+      window.addEventListener('blur', planeShooterClearKeys);
+      window.addEventListener('resize', planeShooterResize);
+      canvas.focus();
+      planeShooter.rafId = requestAnimationFrame(planeShooterFrame);
+    }
+
+    function planeShooterStop() {
+      if (planeShooter && planeShooter.rafId) cancelAnimationFrame(planeShooter.rafId);
+      window.removeEventListener('keydown', planeShooterKeyDown);
+      window.removeEventListener('keyup', planeShooterKeyUp);
+      window.removeEventListener('blur', planeShooterClearKeys);
+      window.removeEventListener('resize', planeShooterResize);
+      if (planeShooter) { planeShooter.running = false; planeShooter.rafId = 0; }
+      planeShooter = null;
+    }
+
+    function planeShooterFrame(timestamp) {
+      const st = planeShooter;
+      if (!st || !st.running) { if (st && st.gameOver) planeShooterDraw(); return; }
+      const dt = Math.min(.033, Math.max(.001, (timestamp - (st.lastTime || timestamp)) / 1000));
+      st.lastTime = timestamp;
+      const w = st.width, h = st.height, p = st.player;
+      st.invulnerable = Math.max(0, st.invulnerable - dt);
+
+      let dx = (st.keys.has('right') ? 1 : 0) - (st.keys.has('left') ? 1 : 0);
+      let dy = (st.keys.has('down') ? 1 : 0) - (st.keys.has('up') ? 1 : 0);
+      if (dx && dy) { dx *= .7071; dy *= .7071; }
+      p.x = Math.max(22, Math.min(w - 22, p.x + dx * st.speed * dt));
+      p.y = Math.max(28, Math.min(h - 28, p.y + dy * st.speed * dt));
+
+      if (st.keys.has('fire') && timestamp - st.lastShot > 225) {
+        st.bullets.push({ x:p.x, y:p.y-22, vy:560, r:4, color:planeShooterGetEquippedSkin().bullet });
+        st.lastShot = timestamp;
+      }
+      if (timestamp >= st.nextSpawn) {
+        planeShooterSpawnEnemy();
+        st.nextSpawn = timestamp + Math.max(360, 1050 - st.stage * 48);
+      }
+
+      for (let i=st.stars.length-1; i>=0; i--) {
+        const star=st.stars[i]; star.y += star.v * dt;
+        if (star.y > h) { star.y = -2; star.x = Math.random()*w; }
+      }
+      for (let i=st.bullets.length-1; i>=0; i--) {
+        const b=st.bullets[i]; b.y -= b.vy*dt;
+        if (b.y < -15) st.bullets.splice(i,1);
+      }
+      for (let i=st.enemies.length-1; i>=0; i--) {
+        const e=st.enemies[i];
+        e.phase += dt*2.4; e.x += (e.drift + Math.sin(e.phase)*25)*dt; e.y += e.speed*dt;
+        e.x = Math.max(18, Math.min(w-18,e.x));
+        if (timestamp > e.shootAt && e.y > 15 && e.y < h*.72) {
+          const vx=(p.x-e.x), vy=(p.y-e.y), len=Math.hypot(vx,vy)||1;
+          st.enemyBullets.push({x:e.x,y:e.y+14,vx:vx/len*175,vy:vy/len*175,r:4});
+          e.shootAt = timestamp + Math.max(850, 1900-st.stage*55) + Math.random()*400;
+        }
+        if (e.y > h+25 || Math.hypot(e.x-p.x,e.y-p.y) < e.r+15) {
+          st.enemies.splice(i,1); planeShooterDamagePlayer();
+          if (!st.running) break;
+        }
+      }
+
+      if (st.running) {
+        for (let bi=st.bullets.length-1; bi>=0; bi--) {
+          const b=st.bullets[bi]; let hitIndex=-1;
+          for (let ei=st.enemies.length-1; ei>=0; ei--) {
+            const e=st.enemies[ei];
+            if (Math.hypot(e.x-b.x,e.y-b.y) <= e.r + 5 + st.radius*.12) { hitIndex=ei; break; }
+          }
+          if (hitIndex >= 0) {
+            const hit=st.enemies[hitIndex];
+            const hx=hit.x, hy=hit.y;
+            hit.hp -= st.damage;
+            st.explosions.push({x:hx,y:hy,life:.15,max:.15,color:'#7dd3fc'});
+            if (hit.hp <= 0) planeShooterKillEnemy(hitIndex);
+            const blast=st.radius;
+            if (blast > 18) {
+              for (let ei=st.enemies.length-1; ei>=0; ei--) {
+                const other=st.enemies[ei];
+                if (Math.hypot(other.x-hx,other.y-hy) <= blast && (other.x !== hx || other.y !== hy)) {
+                  other.hp -= Math.max(1, st.damage-1);
+                  if (other.hp <= 0) planeShooterKillEnemy(ei);
+                }
+              }
+            }
+            st.bullets.splice(bi,1);
+          }
+        }
+      }
+
+      for (let i=st.enemyBullets.length-1; i>=0; i--) {
+        const b=st.enemyBullets[i]; b.x += b.vx*dt; b.y += b.vy*dt;
+        if (b.y > h+12 || b.x < -12 || b.x > w+12) { st.enemyBullets.splice(i,1); continue; }
+        if (Math.hypot(b.x-p.x,b.y-p.y) < 16 && st.invulnerable <= 0) {
+          st.enemyBullets.splice(i,1); planeShooterDamagePlayer();
+          if (!st.running) break;
+        }
+      }
+      for (let i=st.explosions.length-1; i>=0; i--) {
+        st.explosions[i].life -= dt;
+        if (st.explosions[i].life <= 0) st.explosions.splice(i,1);
+      }
+      planeShooterDraw();
+      st.rafId = requestAnimationFrame(planeShooterFrame);
+    }
+
+    function planeShooterDraw() {
+      const st=planeShooter; if (!st || !st.ctx) return;
+      const ctx=st.ctx, w=st.width, h=st.height;
+      ctx.clearRect(0,0,w,h);
+      const bg=ctx.createLinearGradient(0,0,0,h); bg.addColorStop(0,'#07152b'); bg.addColorStop(1,'#020817');
+      ctx.fillStyle=bg; ctx.fillRect(0,0,w,h);
+      ctx.strokeStyle='rgba(56,189,248,.055)'; ctx.lineWidth=1;
+      for(let x=0;x<w;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+      for(let y=0;y<h;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+      for(const star of st.stars){ctx.fillStyle=`rgba(186,230,253,${.25+star.r*.25})`;ctx.beginPath();ctx.arc(star.x,star.y,star.r,0,Math.PI*2);ctx.fill();}
+      for(const b of st.bullets){ctx.save();ctx.shadowBlur=14;ctx.shadowColor=b.color||'#38bdf8';ctx.fillStyle=b.color||'#e0f2fe';ctx.beginPath();ctx.ellipse(b.x,b.y,3.2,9,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+      for(const b of st.enemyBullets){ctx.save();ctx.shadowBlur=12;ctx.shadowColor='#fb7185';ctx.fillStyle='#fda4af';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill();ctx.restore();}
+      for(const e of st.enemies){planeShooterDrawPlane(ctx,e.x,e.y,e.r/14,true,true); if(e.maxHp>1){ctx.fillStyle='rgba(15,23,42,.9)';ctx.fillRect(e.x-13,e.y-28,26,3);ctx.fillStyle='#fb7185';ctx.fillRect(e.x-13,e.y-28,26*(e.hp/e.maxHp),3);}}
+      for(const boom of st.explosions){const t=1-boom.life/boom.max;ctx.save();ctx.globalAlpha=Math.max(0,boom.life/boom.max);ctx.strokeStyle=boom.color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(boom.x,boom.y,5+t*24,0,Math.PI*2);ctx.stroke();ctx.restore();}
+      if(st.invulnerable<=0 || Math.floor(performance.now()/90)%2===0){planeShooterDrawPlane(ctx,st.player.x,st.player.y,1,false,false,planeShooterGetEquippedSkin());}
+      if(st.invulnerable>0){ctx.save();ctx.strokeStyle='rgba(125,211,252,.65)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(st.player.x,st.player.y,27,0,Math.PI*2);ctx.stroke();ctx.restore();}
+      if(st.gameOver){ctx.fillStyle='rgba(2,6,23,.76)';ctx.fillRect(0,0,w,h);ctx.textAlign='center';ctx.fillStyle='#fda4af';ctx.font='900 30px Inter, sans-serif';ctx.fillText('PHI CƠ ĐÃ BỊ HẠ',w/2,h/2-12);ctx.fillStyle='#e2e8f0';ctx.font='600 14px Inter, sans-serif';ctx.fillText(`Đã tiêu diệt ${st.totalKills} máy bay · Chặng ${Math.max(1,st.stage-1)}`,w/2,h/2+18);}
+    }
+
+    function playPlaneShooter() {
+      const container=document.getElementById('active-game-content');
+      container.innerHTML=`
+        <div id="p17-root" class="w-full max-w-6xl mx-auto flex flex-col gap-3 pb-3">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <div class="rounded-xl border border-cyan-500/25 bg-slate-900/90 p-2 text-center"><div class="text-[9px] text-slate-400">CHẶNG</div><b id="p17-stage" class="text-xl text-cyan-300">1</b></div>
+            <div class="rounded-xl border border-rose-500/25 bg-slate-900/90 p-2 text-center"><div class="text-[9px] text-slate-400">MẠNG</div><b id="p17-lives" class="text-sm text-rose-300">♥ ♥ ♥</b></div>
+            <div class="rounded-xl border border-amber-500/25 bg-slate-900/90 p-2 text-center"><div class="text-[9px] text-slate-400">HẠ GỤC</div><b id="p17-kills" class="text-xl text-amber-300">0/10</b></div>
+            <div class="rounded-xl border border-emerald-500/25 bg-slate-900/90 p-2 text-center"><div class="text-[9px] text-slate-400">ĐIỂM THÔNG THẠO</div><b id="p17-mastery" class="text-xl text-emerald-300">0</b></div>
+            <div class="rounded-xl border border-yellow-500/30 bg-yellow-500/5 p-2 text-center"><div class="text-[9px] text-yellow-200/70">XU</div><b id="p17-coins" class="text-xl text-yellow-300">0</b></div>
+          </div>
+          <div class="h-1.5 rounded-full overflow-hidden bg-slate-800"><div id="p17-progress" class="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400" style="width:0%"></div></div>
+          <canvas id="p17-canvas" tabindex="0" aria-label="Màn chơi máy bay: dùng WASD hoặc phím mũi tên để di chuyển, giữ Space để bắn"></canvas>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p id="p17-status" class="text-[10px] sm:text-xs text-cyan-300 font-semibold">Đang chuẩn bị phi cơ...</p>
+            <button onclick="planeShooterRestart()" class="shrink-0 rounded-lg bg-slate-800 hover:bg-cyan-700 border border-slate-600 px-3 py-2 text-[10px] font-bold text-white"><i class="fa-solid fa-rotate-right mr-1"></i>CHƠI LẠI</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-700/80 bg-slate-900/70 p-2">
+            <div class="flex items-center gap-1.5">
+              <button class="p17-control" aria-label="Lên" onpointerdown="planeShooterSetControl('up',true)" onpointerup="planeShooterSetControl('up',false)" onpointerleave="planeShooterSetControl('up',false)" onpointercancel="planeShooterSetControl('up',false)"><i class="fa-solid fa-chevron-up"></i></button>
+              <button class="p17-control" aria-label="Xuống" onpointerdown="planeShooterSetControl('down',true)" onpointerup="planeShooterSetControl('down',false)" onpointerleave="planeShooterSetControl('down',false)" onpointercancel="planeShooterSetControl('down',false)"><i class="fa-solid fa-chevron-down"></i></button>
+              <button class="p17-control" aria-label="Trái" onpointerdown="planeShooterSetControl('left',true)" onpointerup="planeShooterSetControl('left',false)" onpointerleave="planeShooterSetControl('left',false)" onpointercancel="planeShooterSetControl('left',false)"><i class="fa-solid fa-chevron-left"></i></button>
+              <button class="p17-control" aria-label="Phải" onpointerdown="planeShooterSetControl('right',true)" onpointerup="planeShooterSetControl('right',false)" onpointerleave="planeShooterSetControl('right',false)" onpointercancel="planeShooterSetControl('right',false)"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <button class="p17-control p17-fire" onpointerdown="planeShooterSetControl('fire',true)" onpointerup="planeShooterSetControl('fire',false)" onpointerleave="planeShooterSetControl('fire',false)" onpointercancel="planeShooterSetControl('fire',false)"><i class="fa-solid fa-crosshairs mr-2"></i>BẮN</button>
+            <span class="text-[9px] text-slate-400">PC: WASD / ↑ ↓ ← → · Giữ SPACE để bắn</span>
+          </div>
+          <div class="rounded-xl border border-amber-400/25 bg-gradient-to-r from-amber-500/10 to-orange-500/5 p-3 flex flex-wrap items-center justify-between gap-2">
+            <div><b class="text-xs text-amber-200"><i class="fa-solid fa-coins mr-1"></i>HANGAR · CỬA HÀNG SKIN</b><p class="text-[9px] text-slate-400 mt-1">Hạ máy bay địch để tích xu, đổi diện mạo chiến cơ của bạn.</p></div>
+            <button id="p17-shop-toggle" onclick="planeShooterToggleShop()" class="rounded-lg bg-amber-600 hover:bg-amber-500 px-4 py-2 text-[10px] font-black text-white"><i class="fa-solid fa-store mr-1"></i>CỬA HÀNG SKIN</button>
+          </div>
+          <div id="p17-shop-panel" class="hidden rounded-xl border border-amber-400/25 bg-slate-950/70 p-3"></div>
+          <div class="flex items-center justify-between gap-2"><h4 class="text-xs sm:text-sm font-black tracking-wide text-white"><i class="fa-solid fa-screwdriver-wrench text-cyan-300 mr-2"></i>NÂNG CẤP PHI CƠ</h4><span class="text-[9px] text-slate-500">Mỗi lần nâng cấp sẽ được lưu lại</span></div>
+          <div id="p17-upgrades" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+          <p class="text-[9px] text-slate-500 text-center">Hạ mỗi máy bay: +3 điểm thông thạo và +20 xu · Hoàn thành một chặng: +12 điểm thưởng. Mỗi skin trong cửa hàng giá 2.000 xu. Xu, skin và nâng cấp được lưu trên trình duyệt này.</p>
+        </div>`;
+      planeShooterRestart();
+    }
+
+    // --- GAME 1: TIC TAC TOE (CỜ CARO) ---
+    let tttBoard = ['', '', '', '', '', '', '', '', ''];
+    function playTicTacToe() { tttBoard = ['', '', '', '', '', '', '', '', '']; renderTicTacToe(); }
+    function renderTicTacToe() {
+       const container = document.getElementById('active-game-content');
+       let gridHtml = tttBoard.map((cell, idx) => 
+         `<div onclick="tttMove(${idx})" class="w-20 h-20 sm:w-24 sm:h-24 bg-slate-800 border border-slate-600 rounded-xl flex items-center justify-center text-4xl font-black cursor-pointer hover:bg-slate-700 transition shadow-lg ${cell === 'X' ? 'text-blue-400' : 'text-rose-400'}">${cell}</div>`
+       ).join('');
+       container.innerHTML = `
+         <div class="flex flex-col items-center gap-6">
+           <div class="flex gap-6 bg-slate-900/80 px-6 py-2 rounded-full border border-slate-700">
+             <div class="text-white text-sm font-bold">Người: <span class="text-blue-400 text-lg">X</span></div>
+             <div class="text-white text-sm font-bold">Máy: <span class="text-rose-400 text-lg">O</span></div>
+           </div>
+           <div class="grid grid-cols-3 gap-3 bg-slate-900/50 p-4 rounded-2xl border border-slate-700/50 shadow-2xl">${gridHtml}</div>
+           <button onclick="playTicTacToe()" class="mt-2 px-6 py-3 bg-amber-600 hover:bg-amber-500 shadow-[0_0_15px_rgba(217,119,6,0.5)] text-white rounded-xl font-bold text-sm transition">Chơi Lại</button>
+         </div>
+       `;
+    }
+    function tttMove(idx) {
+       if (tttBoard[idx] !== '' || checkWinner(tttBoard)) return;
+       tttBoard[idx] = 'X'; renderTicTacToe();
+       
+       if (!checkWinner(tttBoard) && tttBoard.includes('')) {
+          setTimeout(() => {
+             let empty = tttBoard.map((v, i) => v === '' ? i : null).filter(v => v !== null);
+             tttBoard[empty[Math.floor(Math.random() * empty.length)]] = 'O'; renderTicTacToe();
+             let winner = checkWinner(tttBoard); if(winner) setTimeout(() => showToast(`Kết thúc: MÁY (${winner}) thắng!`), 100);
+          }, 400);
+       } else {
+           let winner = checkWinner(tttBoard);
+           if(winner) setTimeout(() => showToast(`Tuyệt vời: BẠN (${winner}) thắng!`), 100);
+           else if(!tttBoard.includes('')) setTimeout(() => showToast(`Hòa rồi!`), 100);
+       }
+    }
+    function checkWinner(b) {
+       const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+       for(let w of wins) if(b[w[0]] && b[w[0]] === b[w[1]] && b[w[0]] === b[w[2]]) return b[w[0]];
+       return null;
+    }
+
+    // --- GAME 2: TOÁN HỌC SIÊU TỐC ---
+    let mathScore = 0; let mathAns = 0;
+    function playMathGame() { mathScore = 0; nextMathQuestion(); }
+    function nextMathQuestion() {
+       const ops = ['+', '-', '*']; const op = ops[Math.floor(Math.random() * 3)];
+       let a = Math.floor(Math.random() * 20) + 1; let b = Math.floor(Math.random() * 20) + 1;
+       if (op === '*') { a = Math.floor(Math.random() * 10) + 1; b = Math.floor(Math.random() * 10) + 1; }
+       if (op === '-' && a < b) { let t = a; a = b; b = t; }
+       mathAns = op === '+' ? a + b : op === '-' ? a - b : a * b;
+       
+       const container = document.getElementById('active-game-content');
+       container.innerHTML = `
+         <div class="flex flex-col items-center gap-6 w-full max-w-sm">
+           <div class="bg-slate-800/80 border border-slate-600 px-6 py-2 rounded-full text-amber-400 font-black text-xl shadow-lg">ĐIỂM: ${mathScore}</div>
+           <div class="text-5xl font-black text-white bg-slate-900/80 px-10 py-6 rounded-3xl border-2 border-cyan-500/50 shadow-[0_0_30px_rgba(6,182,212,0.2)] tracking-wider">
+             ${a} ${op === '*' ? '×' : op} ${b} = ?
+           </div>
+           <div class="flex gap-3 w-full mt-4">
+             <input type="number" id="math-input" placeholder="Nhập số..." class="flex-1 bg-slate-900 border-2 border-slate-600 text-white rounded-2xl px-6 py-4 text-2xl font-bold focus:outline-none focus:border-amber-400 text-center transition" autocomplete="off"/>
+             <button onclick="checkMath()" class="bg-gradient-to-tr from-amber-500 to-orange-600 hover:brightness-110 px-8 py-4 rounded-2xl text-white font-bold transition shadow-lg text-xl"><i class="fa-solid fa-paper-plane"></i></button>
+           </div>
+           <p class="text-xs text-slate-500 mt-2">Nhấn Enter để trả lời nhanh</p>
+         </div>
+       `;
+       setTimeout(() => document.getElementById('math-input').focus(), 100);
+       document.getElementById('math-input').addEventListener('keypress', e => { if(e.key === 'Enter') checkMath(); });
+    }
+    function checkMath() {
+       const inp = parseInt(document.getElementById('math-input').value);
+       if (isNaN(inp)) return;
+       if (inp === mathAns) { mathScore++; showToast('Chính xác! +1 điểm'); nextMathQuestion(); } 
+       else { showToast(`Sai rồi! Đáp án là ${mathAns}. Chơi lại nhé!`); mathScore = 0; nextMathQuestion(); }
+    }
+
+    // --- GAME 3: LẬT THẺ TRÍ NHỚ ---
+    let memoryCards = []; let memoryFlipped = []; let memoryMatched = 0;
+    function playMemoryGame() {
+       const icons = ['fa-ghost', 'fa-dragon', 'fa-robot', 'fa-skull', 'fa-spider', 'fa-meteor', 'fa-bolt', 'fa-fire'];
+       let deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+       memoryCards = deck.map((icon, id) => ({ id, icon, flipped: false, matched: false }));
+       memoryFlipped = []; memoryMatched = 0; renderMemoryGame();
+    }
+    function renderMemoryGame() {
+       const container = document.getElementById('active-game-content');
+       if(memoryMatched === 8) {
+          container.innerHTML = `
+            <div class="flex flex-col items-center gap-6">
+              <div class="text-4xl font-black text-green-400 animate-bounce shadow-green-500/20 drop-shadow-2xl">CHIẾN THẮNG!</div>
+              <div class="text-slate-400 text-sm">Bạn đã tìm được tất cả các cặp hình.</div>
+              <button onclick="playMemoryGame()" class="px-8 py-4 mt-4 bg-gradient-to-tr from-green-500 to-emerald-600 rounded-xl text-white font-bold shadow-[0_0_20px_rgba(34,197,94,0.4)] hover:scale-105 transition">Chơi Lại Ván Mới</button>
+            </div>
+          `; return;
+       }
+
+       let gridHtml = memoryCards.map(c => {
+         let content = c.flipped || c.matched ? `<i class="fa-solid ${c.icon} text-3xl sm:text-4xl drop-shadow-md"></i>` : `<i class="fa-solid fa-question text-slate-700/50 text-2xl"></i>`;
+         let bg = 'bg-slate-800 border-slate-600 hover:bg-slate-700 hover:border-amber-400/50';
+         if(c.matched) bg = 'bg-green-500/10 border-green-500/50 text-green-400';
+         else if(c.flipped) bg = 'bg-indigo-900 border-indigo-400 text-indigo-300 shadow-[0_0_15px_rgba(99,102,241,0.4)]';
+         return `<div onclick="flipMemoryCard(${c.id})" class="w-16 h-16 sm:w-24 sm:h-24 flex items-center justify-center rounded-2xl border-2 ${bg} transition-all duration-300 cursor-pointer shadow-lg select-none ${c.flipped || c.matched ? 'scale-105 rotate-y-180' : ''}">${content}</div>`;
+       }).join('');
+       
+       container.innerHTML = `
+         <div class="flex flex-col items-center gap-6">
+           <div class="bg-slate-900/80 px-6 py-2 rounded-full border border-slate-700 text-white font-bold">
+             Đã tìm được: <span class="text-green-400">${memoryMatched}/8</span> cặp
+           </div>
+           <div class="grid grid-cols-4 gap-3 sm:gap-4 bg-slate-900/40 p-4 sm:p-6 rounded-3xl border border-slate-800/50 shadow-2xl">
+             ${gridHtml}
+           </div>
+           <button onclick="playMemoryGame()" class="mt-2 text-xs text-slate-400 hover:text-white transition underline">Khởi động lại</button>
+         </div>
+       `;
+    }
+    function flipMemoryCard(id) {
+       let card = memoryCards.find(c => c.id === id);
+       if(card.flipped || card.matched || memoryFlipped.length === 2) return;
+       
+       card.flipped = true; memoryFlipped.push(card); renderMemoryGame();
+       
+       if(memoryFlipped.length === 2) {
+          setTimeout(() => {
+             if(memoryFlipped[0].icon === memoryFlipped[1].icon) {
+                memoryFlipped[0].matched = true; memoryFlipped[1].matched = true; memoryMatched++;
+             } else {
+                memoryFlipped[0].flipped = false; memoryFlipped[1].flipped = false;
+             }
+             memoryFlipped = []; renderMemoryGame();
+             if(memoryMatched === 8) showToast('Chúc mừng! Bạn đã hoàn thành Lật Thẻ Trí Nhớ.');
+          }, 800);
+       }
+    }
+
+    // --- GAME 4: CỜ VUA (2 NGƯỜI) – Luật đầy đủ + chọn bên Trắng/Đen ---
+    let chessBoard = [];
+    let selectedChessPiece = null;
+    let chessTurn = 'white';
+    let legalMoves = []; // [{r,c}, ...]
+    let chessStatus = ''; // thông báo (chiếu, thắng...)
+    let chessPerspective = 'white'; // 'white' = trắng ở dưới; 'black' = đen ở dưới
+
+    const initialChessLayout = [
+      ['br','bn','bb','bq','bk','bb','bn','br'],
+      ['bp','bp','bp','bp','bp','bp','bp','bp'],
+      ['','','','','','','',''],
+      ['','','','','','','',''],
+      ['','','','','','','',''],
+      ['','','','','','','',''],
+      ['wp','wp','wp','wp','wp','wp','wp','wp'],
+      ['wr','wn','wb','wq','wk','wb','wn','wr']
+    ];
+
+    const CHESS_PIECE_SHAPES = {
+      // Six deliberately different silhouettes: round pawn, pointed bishop, battlement rook,
+      // horse-head knight, multi-point queen crown, and cross-topped king.
+      p: `<path class="piece-shape" d="M32 7.5c-5.1 0-9.1 4.1-9.1 9.2 0 4.5 2.6 8.1 6.5 9.4-1.2 3.2-3.4 6.1-6.4 9.1-3.2 3.2-5.4 7.1-5.4 11.1h33.0c0-4-2.2-7.9-5.4-11.1-3-3-5.2-5.9-6.4-9.1 3.9-1.3 6.5-4.9 6.5-9.4 0-5.1-4.2-9.2-9.3-9.2zM12.5 49.5h39v8h-39z"/>`,
+      b: `<path class="piece-shape" d="M32 5 43.2 20.5 39.3 28.4c5.3 4.5 8.2 10.2 8.2 16.4H16.5c0-6.2 2.9-11.9 8.2-16.4l-3.9-7.9L32 5zM13 48.5h38v8.8H13z"/><path class="piece-detail" d="m27 18 10 11M37 18 27 29"/>`,
+      r: `<path class="piece-shape" d="M12 8h10v8h7V8h7v8h7V8h9v17H12V8zM17 25h30l-3 22H20l-3-22zM12 48h40v9H12z"/><path class="piece-detail" d="M25 30v12M39 30v12"/>`,
+      n: `<path class="piece-shape" d="M15 52c2-8 5-14 11-19l-4-8 4-13 10 6 8 1 8 10-5 5-3 10 8 8H15zM21 51h33v6H17z"/><path class="piece-detail" d="m34 23 5 1m-9 8 7 4m5-12 4 4"/>`,
+      q: `<path class="piece-shape" d="m12 17 11 10 9-17 9 17 11-10-4 25H16l-4-25zM14 44h36v5H14zM11 50h42v7H11z"/><path class="piece-detail" d="M23 13v3M32 7v4M41 13v3"/>`,
+      k: `<path class="piece-shape" d="M28 5h8v9h8v7h-8v7h-8v-7h-8v-7h8V5zM18 30h28l5 15H13l5-15zM11 47h42v10H11z"/><path class="piece-detail" d="M32 29v14"/>`
+    };
+    function chessMakePieceIcon(code){
+      const color=code[0]==='w'?'white':'black';
+      const names={p:'Tốt',n:'Mã',b:'Tượng',r:'Xe',q:'Hậu',k:'Vua'};
+      const sideName=color==='white'?'trắng':'đen';
+      const type=code[1];
+      return `<svg class="chess-piece-icon chess-piece-${color}" viewBox="0 0 64 64" role="img" aria-label="${names[type]} ${sideName}" title="${names[type]} ${sideName}" focusable="false"><g stroke-linecap="round" stroke-linejoin="round">${CHESS_PIECE_SHAPES[type]||CHESS_PIECE_SHAPES.p}</g></svg>`;
+    }
+    const chessIcons = {
+      br:chessMakePieceIcon('br'), bn:chessMakePieceIcon('bn'), bb:chessMakePieceIcon('bb'),
+      bq:chessMakePieceIcon('bq'), bk:chessMakePieceIcon('bk'), bp:chessMakePieceIcon('bp'),
+      wr:chessMakePieceIcon('wr'), wn:chessMakePieceIcon('wn'), wb:chessMakePieceIcon('wb'),
+      wq:chessMakePieceIcon('wq'), wk:chessMakePieceIcon('wk'), wp:chessMakePieceIcon('wp')
+    };
+
