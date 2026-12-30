@@ -1,0 +1,1000 @@
+    let chessPlayerColor='white',chessDifficulty=1,chessBotEnabled=true,chessMatchBotEligible=false,chessMatchLevel=1,chessMatchAchievementRecorded=false,chessStarted=false,chessBotTimer=null,lastChessMove=null,chessHistory=[];
+    let chessCastlingRights={whiteKing:true,whiteQueen:true,blackKing:true,blackQueen:true};
+    // capturedPieces[color] stores the pieces captured by that color.
+    let chessCapturedPieces={white:[],black:[]};
+    // Unique trackers let the bot notice when one specific piece has captured two or more pieces.
+    let chessPieceTrackers=[],chessPieceSerial=0;
+    let chessBotChatLog=[],chessBotThinking=false,chessBotPondering=false,chessBotThoughtLine='';
+    let chessPonderTimer=null,chessBotSearchToken=0;
+    const chessLevels=[{name:'Lớp 1',desc:'Đi ngẫu nhiên, phản ứng chậm',delay:1500},{name:'Trung bình',desc:'Biết ưu tiên ăn quân',delay:1100},{name:'Khó',desc:'Biết giữ quân và chọn nước tốt',delay:850},{name:'Chuyên gia',desc:'Tính toán chiến thuật tốt hơn',delay:650},{name:'Đại kiện tướng',desc:'AI mạnh, biết tính chiến thuật nhưng có độ khó cân bằng hơn',delay:450}];
+    function playChessGame(side){
+      chessBotSearchToken++;
+      if(side==='white'||side==='black')chessPlayerColor=side;
+      if(chessBotTimer)clearTimeout(chessBotTimer);
+      chessBotTimer=null;chessStarted=false;chessPerspective=chessPlayerColor;
+      chessBoard=JSON.parse(JSON.stringify(initialChessLayout));selectedChessPiece=null;legalMoves=[];
+      chessTurn='white';chessStatus='';chessHistory=[];lastChessMove=null;
+      chessCastlingRights={whiteKing:true,whiteQueen:true,blackKing:true,blackQueen:true};
+      chessCapturedPieces={white:[],black:[]};
+      renderChessLobby();
+    }
+    function renderChessLobby(){const c=document.getElementById('active-game-content');c.innerHTML=`<div class="w-full max-w-3xl flex flex-col items-center gap-5 py-3"><div class="text-center"><div class="text-5xl mb-2">♟️</div><h2 class="text-2xl font-black text-amber-300">SẢNH CỜ VUA</h2><p class="text-xs text-slate-400 mt-1">Thiết lập trận đấu trước khi chơi</p></div><section class="w-full rounded-2xl border border-cyan-500/30 bg-slate-900/90 p-4"><div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="text-sm font-bold text-white">🤖 Chế độ đối thủ</h3><p class="text-[11px] text-slate-400 mt-1">${chessBotEnabled?'Bot đang hoạt động. Chọn cấp độ để đấu với máy.':'Bot đã tắt. Hai người sẽ thay nhau điều khiển quân Trắng và Đen.'}</p></div><button onclick="toggleChessBot()" class="px-4 py-2.5 rounded-xl font-black text-xs border ${chessBotEnabled?'bg-rose-600/20 border-rose-400 text-rose-200 hover:bg-rose-600/35':'bg-emerald-600/20 border-emerald-400 text-emerald-200 hover:bg-emerald-600/35'}">${chessBotEnabled?'⏻ TẮT BOT':'▶ BẬT BOT'}</button></div><div class="mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-[10px] font-bold ${chessBotEnabled?'bg-emerald-500/10 text-emerald-300':'bg-sky-500/10 text-sky-300'}"><span class="w-2 h-2 rounded-full ${chessBotEnabled?'bg-emerald-400':'bg-sky-400'}"></span>${chessBotEnabled?'CHẾ ĐỘ ĐẤU VỚI BOT':'CHẾ ĐỘ HAI NGƯỜI'}</div></section><section class="w-full rounded-2xl border border-slate-700 bg-slate-900/80 p-4"><h3 class="text-sm font-bold text-white mb-3">${chessBotEnabled?'1. Chọn màu quân của bạn':'1. Chọn góc nhìn ban đầu'}</h3><div class="grid grid-cols-2 gap-3"><button onclick="chooseChessSide('white')" class="rounded-xl p-4 border-2 ${chessPlayerColor==='white'?'border-emerald-400 bg-emerald-500/15':'border-slate-700 bg-slate-800'}"><div class="text-4xl text-emerald-400">♔</div><b class="text-emerald-300">QUÂN TRẮNG</b><div class="text-[10px] text-slate-400">${chessBotEnabled?'Bạn Trắng · Bot Đen':'Góc nhìn Trắng ở dưới'}</div></button><button onclick="chooseChessSide('black')" class="rounded-xl p-4 border-2 ${chessPlayerColor==='black'?'border-cyan-400 bg-cyan-500/15':'border-slate-700 bg-slate-800'}"><div class="text-4xl text-slate-300">♚</div><b class="text-white">QUÂN ĐEN</b><div class="text-[10px] text-slate-400">${chessBotEnabled?'Bạn Đen · Bot Trắng':'Góc nhìn Đen ở dưới'}</div></button></div></section>${chessBotEnabled?`<section class="w-full rounded-2xl border border-slate-700 bg-slate-900/80 p-4"><h3 class="text-sm font-bold text-white mb-3">2. Chọn cấp độ AI</h3><div class="grid grid-cols-2 sm:grid-cols-5 gap-2">${chessLevels.map((lv,i)=>`<button onclick="chooseChessLevel(${i+1})" class="rounded-xl p-3 border-2 ${chessDifficulty===i+1?'border-amber-400 bg-amber-500/15':'border-slate-700 bg-slate-800'}"><div class="text-3xl">🧠</div><b class="text-xs text-white">CẤP ${i+1}</b><div class="text-[10px] text-amber-300">${lv.name}</div></button>`).join('')}</div><p class="text-center text-xs text-slate-400 mt-3">Đã chọn: <b class="text-amber-300">${chessLevels[chessDifficulty-1].name}</b> — ${chessLevels[chessDifficulty-1].desc}</p></section>`:''}<div class="flex gap-3"><button onclick="startChessMatch()" class="px-10 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 text-white font-black">▶ CHƠI</button><button onclick="closeActiveGame()" class="px-6 py-3 rounded-xl bg-slate-700 text-white font-bold">Thoát</button></div><p class="text-[10px] text-slate-500 text-center">${chessBotEnabled?'Bot sẽ điều khiển màu đối diện với màu bạn đã chọn.':'Hai người chơi lần lượt: Trắng đi trước, sau đó Đen.'}</p></div>`;}
+    function chooseChessSide(side){chessPlayerColor=side;chessPerspective=side;renderChessLobby();}
+    function chooseChessLevel(n){chessDifficulty=n;renderChessLobby();}
+    const CHESS_BOT_PHRASES={
+      praise:['Nước đi đẹp đấy! Ta phải công nhận.','Ồ, bạn tính được nước này à? Khá lắm!','Không tệ chút nào. Bạn đang tiến bộ đấy!','Hay! Nước đi này khiến ta phải chú ý.'],
+      tease:['Haha, bạn đang định gài bẫy ta đấy à?','Úi, hơi tham quân rồi nha!','Nước này táo bạo thật… hay là liều nhỉ? 😏','Ta thấy bạn đang tự tin quá mức rồi đó!'],
+      cheer:['Cố lên! Ván cờ vẫn còn nhiều bất ngờ.','Đừng nản, chỉ cần một nước hay là thế trận đổi khác!','Bình tĩnh nào, hãy nhìn thêm vài nước nữa.','Bạn vẫn còn cơ hội. Đừng bỏ cuộc!'],
+      laugh:['Haha! Ta thích cách bạn chơi đấy!','Hehe, nước này vui thật!','Ha ha! Ván cờ bắt đầu thú vị rồi đây!'],
+      think:['Đợi chút… ta đang tính vài nước tiếp theo.','Hmm… để ta xem thế trận đang nói gì.','Cho ta suy nghĩ một chút nhé…','Ta đang cân nhắc các phương án.']
+    };
+    function chessRandomLine(lines){return lines[Math.floor(Math.random()*lines.length)];}
+    function chessPieceLabel(code){
+      const names={p:'Tốt',n:'Mã',b:'Tượng',r:'Xe',q:'Hậu',k:'Vua'};
+      return names[(code||'')[1]]||'quân cờ';
+    }
+    function chessAddBotChat(text,kind='chat'){
+      if(!text)return;
+      chessBotChatLog.push({text:String(text),kind,at:Date.now()});
+      if(chessBotChatLog.length>10)chessBotChatLog=chessBotChatLog.slice(-10);
+    }
+    function chessEscapeChatText(value){
+      return String(value).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+    }
+    function chessResetPieceTrackers(){
+      chessPieceTrackers=[];chessPieceSerial=0;
+      for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+        const code=chessBoard[r][c];
+        if(code)chessPieceTrackers.push({id:++chessPieceSerial,code,r,c,captures:0,ponderedSecond:false});
+      }
+    }
+    function chessTrackerAt(r,c){
+      return chessPieceTrackers.find(item=>item.r===r&&item.c===c)||null;
+    }
+    function chessUpdatePieceTracker(from,to,movingPiece,capturedPiece,moveState){
+      let tracker=chessTrackerAt(from.r,from.c);
+      if(!tracker){
+        tracker={id:++chessPieceSerial,code:movingPiece,r:from.r,c:from.c,captures:0,ponderedSecond:false};
+        chessPieceTrackers.push(tracker);
+      }
+      if(capturedPiece){
+        const taken=chessTrackerAt(to.r,to.c);
+        if(taken)chessPieceTrackers=chessPieceTrackers.filter(item=>item.id!==taken.id);
+        tracker.captures++;
+      }
+      tracker.r=to.r;tracker.c=to.c;
+      tracker.code=chessBoard[to.r][to.c]||movingPiece;
+      if(moveState&&moveState.rookFrom&&moveState.rookTo){
+        const rook=chessTrackerAt(moveState.rookFrom.r,moveState.rookFrom.c);
+        if(rook){rook.r=moveState.rookTo.r;rook.c=moveState.rookTo.c;}
+      }
+      return tracker;
+    }
+    function chessBeginBotPondering(tracker){
+      if(!chessBotEnabled||!tracker||tracker.captures<2||tracker.ponderedSecond)return;
+      tracker.ponderedSecond=true;
+      chessBotPondering=true;
+      const label=chessPieceLabel(tracker.code);
+      const owner=(tracker.code||'w')[0]==='w'?'white':'black';
+      const ownerLabel=owner===chessPlayerColor?'của bạn':'của ta';
+      chessBotThoughtLine=`Hmm… ${label} ${ownerLabel} đã bắt ${tracker.captures} quân. Nên hy sinh quân nào để chặn nó đây?`;
+      chessAddBotChat(`Khoan đã… ${label} ${ownerLabel} đã hạ ${tracker.captures} quân rồi! 🤔 Ta phải cân nhắc xem nên hy sinh quân nào để chặn nó.`, 'thinking');
+      if(chessPonderTimer)clearTimeout(chessPonderTimer);
+      chessPonderTimer=setTimeout(()=>{
+        chessBotPondering=false;
+        if(!chessBotThinking)chessBotThoughtLine='';
+        chessPonderTimer=null;
+        if(chessStarted)renderChessBoard();
+      },2600);
+    }
+    function chessBotCommentOnMove(moverColor,movingPiece,capturedPiece,moveState){
+      if(!chessBotEnabled)return;
+      const playerMoved=moverColor===chessPlayerColor;
+      if(chessStatus.startsWith('CHIẾU HẾT')){
+        chessAddBotChat(playerMoved?'Ồ… bạn kết thúc ván này rất gọn! Xin chúc mừng.':'Haha! Chiếu hết rồi nhé. Một ván đấu đáng nhớ!', 'chat');return;
+      }
+      if(moveState&&moveState.rookFrom){
+        chessAddBotChat(playerMoved?chessRandomLine(['Nhập thành chuẩn đấy! Vua đã có nơi trú an toàn.','Ồ, bạn đưa vua vào nơi an toàn rồi. Khá khôn ngoan!']):'Ta đã nhập thành. Vua của ta tạm thời an toàn rồi nhé!', 'chat');return;
+      }
+      if(capturedPiece){
+        const target=chessPieceLabel(capturedPiece);
+        if(playerMoved){
+          const lines=CHESS_BOT_PHRASES.praise.concat(CHESS_BOT_PHRASES.tease,[
+            `Bạn vừa bắt được ${target} của ta! Ta sẽ nhớ nước này. 😅`,
+            `Ối! Mất ${target} rồi. Bạn chơi quyết liệt ghê!`,
+            `Haha, bắt quân được đấy… nhưng đừng vội ăn mừng!`
+          ]);
+          chessAddBotChat(chessRandomLine(lines),'chat');
+        }else{
+          chessAddBotChat(chessRandomLine([
+            `Cảm ơn nhé, ta xin quân ${target} này! Haha!`,
+            `Một quân ${target} đã rời bàn. Ta đang có lợi thế đấy!`,
+            `Bắt được ${target}! Nước đi này khá ngọt. 😄`
+          ]),'chat');
+        }
+        return;
+      }
+      if(chessStatus==='CHIẾU!'){
+        chessAddBotChat(playerMoved?chessRandomLine(['Chiếu ta à? Được, để xem ta thoát thế nào!','Úi, bị chiếu rồi! Ta cần tính kỹ hơn.','Nước chiếu khá bất ngờ đấy!']):'Chiếu! Bạn nhớ bảo vệ vua nhé. 😉','chat');return;
+      }
+      if(playerMoved){
+        chessAddBotChat(chessRandomLine(CHESS_BOT_PHRASES.praise.concat(CHESS_BOT_PHRASES.cheer,CHESS_BOT_PHRASES.laugh,CHESS_BOT_PHRASES.tease)),'chat');
+      }else{
+        chessAddBotChat(chessRandomLine(['Đến lượt ta rồi!','Ta đang triển khai kế hoạch đây.','Hehe, thử đoán xem ta đang nhắm vào đâu?','Ta vẫn chưa hết ý tưởng đâu nhé!']),'chat');
+      }
+    }
+    function chessBotChatPanel(){
+      const botColor=chessPlayerColor==='white'?'black':'white';
+      const botSide=botColor==='white'?'TRẮNG':'ĐEN';
+      const entries=chessBotChatLog.slice(-8).reverse().map(item=>{
+        const label=item.kind==='thinking'?'ĐANG SUY NGHĨ':'NEXORA BOT';
+        const style=item.kind==='thinking'?'border-amber-400/35 bg-amber-500/10':'border-cyan-500/20 bg-slate-950/55';
+        return `<div class="chess-chat-message rounded-xl border ${style} px-3 py-2"><div class="text-[9px] font-black tracking-wider text-cyan-200 mb-1">${label}</div><div class="text-xs leading-relaxed text-slate-100">${chessEscapeChatText(item.text)}</div></div>`;
+      }).join('');
+      const activeThinking=chessBotThinking||chessBotPondering;
+      const thought=chessBotThoughtLine||'Ta đang phân tích những nước tiếp theo…';
+      return `<section class="chess-bot-chat-card w-full rounded-2xl border border-cyan-500/35 bg-slate-900/95 p-3 sm:p-4 shadow-xl">
+        <header class="flex items-center gap-3 pb-3 border-b border-slate-700/80">
+          <div class="chess-bot-avatar flex items-center justify-center rounded-2xl border border-cyan-400/35 bg-cyan-500/10 text-3xl shrink-0">🤖</div>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-black tracking-wide text-cyan-100">NEXORA BOT</div>
+            <div class="text-[10px] text-slate-400">Đối thủ · Quân ${botSide} · Phía bên kia bàn cờ</div>
+          </div>
+          <span class="text-[9px] font-black rounded-full px-2 py-1 ${chessBotEnabled?'bg-emerald-500/15 text-emerald-300':'bg-slate-700 text-slate-400'}">${chessBotEnabled?(activeThinking?'SUY NGHĨ':'ONLINE'):'OFFLINE'}</span>
+        </header>
+        <div class="flex items-center justify-between gap-2 py-2">
+          <b class="text-[10px] tracking-wider text-slate-300">TRÒ CHUYỆN TRONG TRẬN</b>
+          <span class="text-[9px] text-slate-500">${chessBotChatLog.length} tin nhắn</span>
+        </div>
+        <div class="chess-bot-chat-feed flex flex-col gap-2 max-h-[52vh] min-h-36 overflow-y-auto pr-1" role="log" aria-live="polite">
+          ${entries||`<div class="text-xs leading-relaxed text-slate-400 py-2">${chessBotEnabled?'Chào bạn! Ta đã sẵn sàng. Cùng chơi một ván thật hay nhé!':'Bật bot để trò chuyện và nhận phản ứng theo diễn biến trận đấu.'}</div>`}
+        </div>
+        ${activeThinking?`<div class="mt-3 rounded-xl bg-cyan-500/10 border border-cyan-400/25 px-3 py-3 text-xs text-cyan-100"><div class="text-[9px] font-black tracking-widest text-cyan-300 mb-1">BOT ĐANG TÍNH TOÁN</div><span class="inline-flex gap-1 mr-2 align-middle"><i class="w-1.5 h-1.5 rounded-full bg-cyan-300 animate-bounce"></i><i class="w-1.5 h-1.5 rounded-full bg-cyan-300 animate-bounce [animation-delay:120ms]"></i><i class="w-1.5 h-1.5 rounded-full bg-cyan-300 animate-bounce [animation-delay:240ms]"></i></span>${chessEscapeChatText(thought)}</div>`:''}
+        <div class="mt-3 text-[9px] text-slate-500">Bot phản ứng theo nước đi, ăn quân, chiếu và các tình huống đặc biệt.</div>
+      </section>`;
+    }
+    function toggleChessBot(){chessBotSearchToken++;chessBotEnabled=!chessBotEnabled;if(!chessBotEnabled){chessMatchBotEligible=false;chessBotThinking=false;chessBotPondering=false;chessBotThoughtLine='';if(chessPonderTimer){clearTimeout(chessPonderTimer);chessPonderTimer=null;}}if(chessBotTimer){clearTimeout(chessBotTimer);chessBotTimer=null;}selectedChessPiece=null;legalMoves=[];if(chessStarted){if(chessBotEnabled&&chessTurn!==chessPlayerColor&&!chessStatus.startsWith('CHIẾU HẾT')&&!chessStatus.startsWith('HÒA'))scheduleChessBot();renderChessBoard();}else renderChessLobby();showToast(chessBotEnabled?'Đã bật bot. Máy sẽ đi khi đến lượt đối thủ.':'Đã tắt bot. Chế độ chơi hai người đã bật.');}
+    function startChessMatch(){
+      chessBotSearchToken++;
+      chessMatchBotEligible=chessBotEnabled;chessMatchLevel=chessDifficulty;chessMatchAchievementRecorded=false;
+      if(chessBotEnabled&&chessDifficulty!==5&&memberChessStreak>0){memberChessStreak=0;memberWrite(PTOS_MEMBER_KEYS.chess,memberChessStreak);updateMembershipViews();}
+      if(chessBotTimer)clearTimeout(chessBotTimer);chessBotTimer=null;
+      chessStarted=true;chessBoard=JSON.parse(JSON.stringify(initialChessLayout));
+      selectedChessPiece=null;legalMoves=[];chessTurn='white';chessStatus='';chessHistory=[];lastChessMove=null;
+      chessCastlingRights={whiteKing:true,whiteQueen:true,blackKing:true,blackQueen:true};
+      chessCapturedPieces={white:[],black:[]};
+      if(chessPonderTimer)clearTimeout(chessPonderTimer);
+      chessPonderTimer=null;chessBotThinking=false;chessBotPondering=false;chessBotThoughtLine='';
+      chessBotChatLog=[];chessResetPieceTrackers();
+      if(chessBotEnabled)chessAddBotChat(chessRandomLine(['Chào bạn! Ta đã sẵn sàng. Đừng xem thường ta nhé!','Một ván mới bắt đầu! Chúc bạn may mắn… có thể bạn sẽ cần đấy. 😏','Hehe, bàn cờ đã sẵn sàng. Bạn đi trước đi!']),'chat');
+      chessPerspective=chessPlayerColor;renderChessBoard();
+      if(chessBotEnabled&&chessTurn!==chessPlayerColor)scheduleChessBot();
+    }
+    function setChessPerspective(side){if(side!=='white'&&side!=='black')return;chessPerspective=side;renderChessBoard();}
+    function scheduleChessBot(){
+      if(!chessBotEnabled||!chessStarted||chessTurn===chessPlayerColor||chessStatus.startsWith('CHIẾU HẾT')||chessStatus.startsWith('HÒA'))return;
+      if(chessBotTimer)clearTimeout(chessBotTimer);
+      chessBotThinking=true;
+      if(!chessBotPondering)chessBotThoughtLine=chessRandomLine(CHESS_BOT_PHRASES.think);
+      renderChessBoard();
+      chessBotTimer=setTimeout(()=>{chessBotTimer=null;makeChessBotMove();},chessLevels[chessDifficulty-1].delay);
+    }
+    function chessAllMoves(color){
+      const out=[];
+      for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+        const p=chessBoard[r][c];
+        if(p&&pieceColor(p)===color)for(const to of getLegalMoves(r,c))out.push({from:{r,c},to});
+      }
+      return out;
+    }
+    const CHESS_VALUE={p:100,n:320,b:335,r:500,q:900,k:20000};
+    function chessEvaluate(color){
+      let score=0, bishops={white:0,black:0};
+      for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+        const p=chessBoard[r][c]; if(!p)continue;
+        const side=pieceColor(p), sign=side===color?1:-1, type=p[1];
+        score+=sign*CHESS_VALUE[type];
+        const center=7-(Math.abs(3.5-r)+Math.abs(3.5-c));
+        if(type==='n'||type==='b')score+=sign*center*(type==='n'?7:4);
+        if(type==='p')score+=sign*(side==='white'?(6-r):(r-1))*7;
+        if(type==='b')bishops[side]++;
+        if(type==='k'){
+          const home=side==='white'?7:0;
+          score+=sign*(Math.abs(r-home)<=1?12:-18);
+        }
+      }
+      if(bishops.white>=2)score+=(color==='white'?28:-28);
+      if(bishops.black>=2)score+=(color==='black'?28:-28);
+      return score;
+    }
+    function chessSearch(depth,alpha,beta,rootColor){
+      // At a leaf, score the current position immediately. The old order generated
+      // every legal move first and threw that list away, creating needless lag.
+      if(depth<=0)return chessEvaluate(rootColor);
+      const moves=chessAllMoves(chessTurn);
+      if(!moves.length)return isInCheck(chessTurn)?(chessTurn===rootColor?-100000-depth:100000+depth):0;
+      // Capture-first ordering improves alpha-beta pruning.
+      moves.sort((a,b)=>(chessBoard[b.to.r][b.to.c]?CHESS_VALUE[chessBoard[b.to.r][b.to.c][1]]:0)-(chessBoard[a.to.r][a.to.c]?CHESS_VALUE[chessBoard[a.to.r][a.to.c][1]]:0));
+      const maximizing=chessTurn===rootColor;
+      let best=maximizing?-Infinity:Infinity;
+      for(const m of moves){
+        const oldTurn=chessTurn;
+        const moveState=makeChessBoardMove(m.from,m.to);
+        chessTurn=oldTurn==='white'?'black':'white';
+        let value;
+        try{value=chessSearch(depth-1,alpha,beta,rootColor);}
+        finally{chessTurn=oldTurn;unmakeChessBoardMove(m.from,m.to,moveState);}
+        if(maximizing){best=Math.max(best,value);alpha=Math.max(alpha,best);}
+        else{best=Math.min(best,value);beta=Math.min(beta,best);}
+        if(beta<=alpha)break;
+      }
+      return best;
+    }
+        function makeChessBotMove(){
+      if(!chessBotEnabled||!chessStarted||chessTurn===chessPlayerColor)return;
+      const token=++chessBotSearchToken;
+      const color=chessTurn;
+      chessBotThinking=true;
+      if(!chessBotPondering&&!chessBotThoughtLine)chessBotThoughtLine=chessRandomLine(CHESS_BOT_PHRASES.think);
+      const moves=chessAllMoves(color);
+      if(!moves.length){
+        chessBotThinking=false;
+        if(!chessBotPondering)chessBotThoughtLine='';
+        updateChessEndState(color);renderChessBoard();return;
+      }
+      const depth=chessDifficulty>=3?2:1;
+      // Look at captures first, then process candidates in separate frames.
+      moves.sort((a,b)=>(chessBoard[b.to.r][b.to.c]?CHESS_VALUE[chessBoard[b.to.r][b.to.c][1]]:0)-(chessBoard[a.to.r][a.to.c]?CHESS_VALUE[chessBoard[a.to.r][a.to.c][1]]:0));
+      let index=0,best=-Infinity,rootAlpha=-Infinity,choices=[];
+      const noise=chessDifficulty===5?1.4:chessDifficulty===4?2:8;
+      const batchSize=chessDifficulty<=2?2:1;
+      const scheduleNext=()=>{
+        if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>setTimeout(processBatch,0));
+        else setTimeout(processBatch,12);
+      };
+      const processBatch=()=>{
+        // New game, undo, or disabling the bot invalidates this search.
+        if(token!==chessBotSearchToken||!chessBotEnabled||!chessStarted||chessTurn!==color)return;
+        const end=Math.min(index+batchSize,moves.length);
+        while(index<end){
+          const m=moves[index++];
+          const oldTurn=chessTurn;
+          const moveState=makeChessBoardMove(m.from,m.to);
+          chessTurn=oldTurn==='white'?'black':'white';
+          let rawScore;
+          try{rawScore=chessSearch(depth-1,rootAlpha,Infinity,color);}
+          finally{chessTurn=oldTurn;unmakeChessBoardMove(m.from,m.to,moveState);}
+          const score=rawScore+(Math.random()-.5)*noise;
+          if(score>best+0.01){best=score;choices=[m];}
+          else if(Math.abs(score-best)<=0.01)choices.push(m);
+          rootAlpha=Math.max(rootAlpha,rawScore);
+        }
+        if(index<moves.length){scheduleNext();return;}
+        if(token!==chessBotSearchToken||!chessBotEnabled||!chessStarted||chessTurn!==color)return;
+        chessBotThinking=false;
+        if(!chessBotPondering)chessBotThoughtLine='';
+        const chosen=choices.length?choices[Math.floor(Math.random()*choices.length)]:moves[0];
+        applyChessMove(chosen.from,chosen.to);
+      };
+      scheduleNext();
+    }
+    function saveChessSnapshot(){
+      chessHistory.push({
+        board:JSON.parse(JSON.stringify(chessBoard)),turn:chessTurn,status:chessStatus,
+        lastMove:lastChessMove?JSON.parse(JSON.stringify(lastChessMove)):null,
+        castlingRights:{...chessCastlingRights},
+        capturedPieces:{white:[...chessCapturedPieces.white],black:[...chessCapturedPieces.black]},
+        pieceTrackers:chessPieceTrackers.map(item=>({...item})),
+        pieceSerial:chessPieceSerial,
+        botChatLog:chessBotChatLog.map(item=>({...item})),
+        botPondering:chessBotPondering,
+        botThoughtLine:chessBotThoughtLine
+      });
+    }
+    function undoChessMove(){
+      chessBotSearchToken++;
+      if(!chessStarted||!chessHistory.length){showToast('Chưa có nước đi để tua lại.');return;}
+      if(chessBotTimer){clearTimeout(chessBotTimer);chessBotTimer=null;}
+      if(chessPonderTimer){clearTimeout(chessPonderTimer);chessPonderTimer=null;}
+      chessBotThinking=false;chessBotPondering=false;chessBotThoughtLine='';
+      let target=chessBotEnabled?-1:chessHistory.length-1;
+      if(chessBotEnabled){for(let i=chessHistory.length-1;i>=0;i--){if(chessHistory[i].turn===chessPlayerColor){target=i;break;}}}
+      if(target<0)target=chessHistory.length-1;
+      const snap=chessHistory[target];
+      chessBoard=JSON.parse(JSON.stringify(snap.board));chessTurn=snap.turn;chessStatus=snap.status;
+      lastChessMove=snap.lastMove?JSON.parse(JSON.stringify(snap.lastMove)):null;
+      chessCastlingRights=snap.castlingRights?{...snap.castlingRights}:{whiteKing:true,whiteQueen:true,blackKing:true,blackQueen:true};
+      chessCapturedPieces=snap.capturedPieces?{white:[...snap.capturedPieces.white],black:[...snap.capturedPieces.black]}:{white:[],black:[]};
+      chessPieceTrackers=snap.pieceTrackers?snap.pieceTrackers.map(item=>({...item})):[];chessPieceSerial=snap.pieceSerial||chessPieceTrackers.reduce((max,item)=>Math.max(max,item.id),0);
+      chessBotChatLog=snap.botChatLog?snap.botChatLog.map(item=>({...item})):[];chessBotPondering=false;chessBotThoughtLine='';
+      chessHistory=chessHistory.slice(0,target);selectedChessPiece=null;legalMoves=[];
+      renderChessBoard();showToast('Đã tua lại. Bàn cờ, quyền nhập thành, quân đã ăn và hội thoại bot đã được khôi phục.');
+      if(chessBotEnabled&&chessTurn!==chessPlayerColor&&!chessStatus.startsWith('CHIẾU HẾT')&&!chessStatus.startsWith('HÒA'))scheduleChessBot();
+    }
+    function applyChessMove(from,to){
+      const movingPiece=chessBoard[from.r][from.c],capturedPiece=chessBoard[to.r][to.c];
+      saveChessSnapshot();
+      lastChessMove={from:{...from},to:{...to}};
+      const moveState=makeChessBoardMove(from,to);
+      const movingTracker=chessUpdatePieceTracker(from,to,movingPiece,capturedPiece,moveState);
+      if(capturedPiece)chessCapturedPieces[pieceColor(movingPiece)].push(capturedPiece);
+      chessTurn=chessTurn==='white'?'black':'white';selectedChessPiece=null;legalMoves=[];
+      updateChessEndState(chessTurn);
+      chessBotCommentOnMove(pieceColor(movingPiece),movingPiece,capturedPiece,moveState);
+      if(capturedPiece&&movingTracker&&movingTracker.captures>=2)chessBeginBotPondering(movingTracker);
+      renderChessBoard();
+      if(chessBotEnabled&&!chessStatus.startsWith('CHIẾU HẾT')&&!chessStatus.startsWith('HÒA')&&chessTurn!==chessPlayerColor)scheduleChessBot();
+    }
+    function updateChessEndState(color){if(isInCheck(color)){if(!hasAnyLegalMove(color)){chessStatus=`CHIẾU HẾT! ${color==='white'?'ĐEN':'TRẮNG'} thắng`;showToast(chessStatus);if(chessMatchBotEligible&&!chessMatchAchievementRecorded){const outcome=color===chessPlayerColor?'loss':'win';recordChessMembershipResult(outcome);chessMatchAchievementRecorded=true;if(outcome==='win'&&(chessMatchLevel===3||chessMatchLevel===4)&&typeof window.unlockNexoraAchievement==='function')window.unlockNexoraAchievement('chess34');}}else chessStatus='CHIẾU!';}else if(!hasAnyLegalMove(color)){chessStatus='HÒA (hết nước đi)';showToast(chessStatus);if(chessMatchBotEligible&&!chessMatchAchievementRecorded){recordChessMembershipResult('draw');chessMatchAchievementRecorded=true;}}else chessStatus='';}
+    function isInside(r, c) {
+      return r >= 0 && r < 8 && c >= 0 && c < 8;
+    }
+
+    function pieceColor(p) {
+      if (!p) return null;
+      return p[0] === 'w' ? 'white' : 'black';
+    }
+
+    function isOpponent(p, color) {
+      return p && pieceColor(p) !== color;
+    }
+
+    function isEmpty(r, c) {
+      return chessBoard[r][c] === '';
+    }
+
+    // Sinh các nước đi hợp lệ (chưa kiểm tra chiếu vua)
+    function getPseudoLegalMoves(r, c) {
+      const piece = chessBoard[r][c];
+      if (!piece) return [];
+      const color = pieceColor(piece);
+      const type = piece[1];
+      const moves = [];
+
+      const add = (nr, nc) => {
+        if (!isInside(nr, nc)) return;
+        const target = chessBoard[nr][nc];
+        if (!target || isOpponent(target, color)) moves.push({ r: nr, c: nc });
+      };
+
+      const ray = (dr, dc) => {
+        let nr = r + dr, nc = c + dc;
+        while (isInside(nr, nc)) {
+          if (isEmpty(nr, nc)) {
+            moves.push({ r: nr, c: nc });
+          } else {
+            if (isOpponent(chessBoard[nr][nc], color)) moves.push({ r: nr, c: nc });
+            break;
+          }
+          nr += dr; nc += dc;
+        }
+      };
+
+      if (type === 'p') { // Tốt
+        const dir = color === 'white' ? -1 : 1;
+        const startRow = color === 'white' ? 6 : 1;
+        // Đi thẳng
+        if (isInside(r + dir, c) && isEmpty(r + dir, c)) {
+          moves.push({ r: r + dir, c });
+          // Đi 2 ô từ vị trí ban đầu
+          if (r === startRow && isEmpty(r + 2 * dir, c)) {
+            moves.push({ r: r + 2 * dir, c });
+          }
+        }
+        // Ăn chéo
+        for (const dc of [-1, 1]) {
+          const nr = r + dir, nc = c + dc;
+          if (isInside(nr, nc) && isOpponent(chessBoard[nr][nc], color)) {
+            moves.push({ r: nr, c: nc });
+          }
+        }
+      } else if (type === 'r') { // Xe
+        ray(-1, 0); ray(1, 0); ray(0, -1); ray(0, 1);
+      } else if (type === 'n') { // Mã
+        const jumps = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+        jumps.forEach(([dr, dc]) => add(r + dr, c + dc));
+      } else if (type === 'b') { // Tượng
+        ray(-1, -1); ray(-1, 1); ray(1, -1); ray(1, 1);
+      } else if (type === 'q') { // Hậu
+        ray(-1, 0); ray(1, 0); ray(0, -1); ray(0, 1);
+        ray(-1, -1); ray(-1, 1); ray(1, -1); ray(1, 1);
+      } else if (type === 'k') { // Vua
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (dr === 0 && dc === 0) continue;
+            add(r + dr, c + dc);
+          }
+        }
+      }
+      return moves;
+    }
+
+    // Tìm vị trí vua
+    function findKing(color) {
+      const code = color === 'white' ? 'wk' : 'bk';
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (chessBoard[r][c] === code) return { r, c };
+        }
+      }
+      return null;
+    }
+
+    // Kiểm tra ô bị tấn công. Tốt chỉ khống chế hai ô chéo, không khống chế ô đi thẳng.
+    function isSquareAttacked(r, c, byColor) {
+      for (let i = 0; i < 8; i++) {
+        for (let j = 0; j < 8; j++) {
+          const p = chessBoard[i][j];
+          if (!p || pieceColor(p) !== byColor) continue;
+          if (p[1] === 'p') {
+            const attackRow = i + (byColor === 'white' ? -1 : 1);
+            if (attackRow === r && (j - 1 === c || j + 1 === c)) return true;
+            continue;
+          }
+          const moves = getPseudoLegalMoves(i, j);
+          if (moves.some(m => m.r === r && m.c === c)) return true;
+        }
+      }
+      return false;
+    }
+
+    function chessCastleRightKey(color,side){return color+(side==='king'?'King':'Queen');}
+    function chessCastleHomeRow(color){return color==='white'?7:0;}
+    function isChessKingTransitSafe(color,from,to){
+      const king=chessBoard[from.r][from.c],destination=chessBoard[to.r][to.c];
+      chessBoard[from.r][from.c]='';chessBoard[to.r][to.c]=king;
+      const safe=!isSquareAttacked(to.r,to.c,color==='white'?'black':'white');
+      chessBoard[from.r][from.c]=king;chessBoard[to.r][to.c]=destination;
+      return safe;
+    }
+    function chessCastleReason(color,side){
+      const row=chessCastleHomeRow(color),kingCode=color==='white'?'wk':'bk',rookCode=color==='white'?'wr':'br';
+      const rookCol=side==='king'?7:0;
+      if(!chessCastlingRights[chessCastleRightKey(color,side)])return 'Quyền nhập thành đã mất vì vua hoặc xe từng di chuyển.';
+      if(chessBoard[row][4]!==kingCode)return 'Vua không còn ở ô xuất phát e1/e8.';
+      if(chessBoard[row][rookCol]!==rookCode)return 'Xe dùng để nhập thành không còn ở góc ban đầu.';
+      const emptyCols=side==='king'?[5,6]:[1,2,3];
+      if(emptyCols.some(col=>chessBoard[row][col]!==''))return side==='king'?'Cần dọn trống hai ô f và g.':'Cần dọn trống ba ô b, c và d (bao gồm ô của Hậu).';
+      if(isInCheck(color))return 'Không thể nhập thành khi vua đang bị chiếu.';
+      const transitCols=side==='king'?[5,6]:[3,2];
+      for(const col of transitCols){if(!isChessKingTransitSafe(color,{r:row,c:4},{r:row,c:col}))return 'Vua không được đi qua hoặc dừng ở ô đang bị đối phương khống chế.';}
+      return '';
+    }
+    function canChessCastle(color,side){return chessCastleReason(color,side)==='';}
+    function getAvailableChessCastles(color=chessTurn){
+      if(!chessStarted)return [];
+      const row=chessCastleHomeRow(color),out=[];
+      for(const side of ['king','queen'])if(canChessCastle(color,side))out.push({side,from:{r:row,c:4},to:{r:row,c:side==='king'?6:2}});
+      return out;
+    }
+    function updateChessCastlingRights(from,to,piece,captured){
+      if(piece==='wk'){chessCastlingRights.whiteKing=false;chessCastlingRights.whiteQueen=false;}
+      if(piece==='bk'){chessCastlingRights.blackKing=false;chessCastlingRights.blackQueen=false;}
+      if(piece==='wr'&&from.r===7&&from.c===0)chessCastlingRights.whiteQueen=false;
+      if(piece==='wr'&&from.r===7&&from.c===7)chessCastlingRights.whiteKing=false;
+      if(piece==='br'&&from.r===0&&from.c===0)chessCastlingRights.blackQueen=false;
+      if(piece==='br'&&from.r===0&&from.c===7)chessCastlingRights.blackKing=false;
+      if(captured==='wr'&&to.r===7&&to.c===0)chessCastlingRights.whiteQueen=false;
+      if(captured==='wr'&&to.r===7&&to.c===7)chessCastlingRights.whiteKing=false;
+      if(captured==='br'&&to.r===0&&to.c===0)chessCastlingRights.blackQueen=false;
+      if(captured==='br'&&to.r===0&&to.c===7)chessCastlingRights.blackKing=false;
+    }
+    // Apply/unapply is shared by real moves and the bot's search tree.
+    function makeChessBoardMove(from,to){
+      const piece=chessBoard[from.r][from.c],captured=chessBoard[to.r][to.c];
+      const state={piece,captured,rightsBefore:{...chessCastlingRights},rookFrom:null,rookTo:null,rookPiece:''};
+      updateChessCastlingRights(from,to,piece,captured);
+      chessBoard[from.r][from.c]='';chessBoard[to.r][to.c]=piece;
+      if(piece&&piece[1]==='k'&&Math.abs(to.c-from.c)===2){
+        const row=from.r,rookFromCol=to.c===6?7:0,rookToCol=to.c===6?5:3;
+        state.rookFrom={r:row,c:rookFromCol};state.rookTo={r:row,c:rookToCol};
+        state.rookPiece=chessBoard[row][rookFromCol];
+        chessBoard[row][rookToCol]=state.rookPiece;chessBoard[row][rookFromCol]='';
+      }
+      if(piece&&piece[1]==='p'&&(to.r===0||to.r===7))chessBoard[to.r][to.c]=piece[0]+'q';
+      return state;
+    }
+    function unmakeChessBoardMove(from,to,state){
+      chessBoard[from.r][from.c]=state.piece;chessBoard[to.r][to.c]=state.captured;
+      if(state.rookFrom&&state.rookTo){chessBoard[state.rookFrom.r][state.rookFrom.c]=state.rookPiece;chessBoard[state.rookTo.r][state.rookTo.c]='';}
+      chessCastlingRights={...state.rightsBefore};
+    }
+    function performChessCastle(side){
+      if(!chessStarted|| (chessBotEnabled&&chessTurn!==chessPlayerColor))return;
+      const castle=getAvailableChessCastles(chessTurn).find(item=>item.side===side);
+      if(!castle){showToast('Hiện chưa thể nhập thành. Hãy kiểm tra vua, xe và các ô trên đường đi.');return;}
+      applyChessMove(castle.from,castle.to);
+    }
+
+    // Kiểm tra vua của color có đang bị chiếu không
+    function isInCheck(color) {
+      const king = findKing(color);
+      if (!king) return false;
+      const enemy = color === 'white' ? 'black' : 'white';
+      return isSquareAttacked(king.r, king.c, enemy);
+    }
+
+    // Nước đi hợp lệ (không để vua mình bị chiếu)
+    function getLegalMoves(r, c) {
+      const piece = chessBoard[r][c];
+      if (!piece) return [];
+      const color = pieceColor(piece);
+      const candidates = getPseudoLegalMoves(r, c);
+      const legal = [];
+
+      for (const m of candidates) {
+        // Thử nước đi thường
+        const captured = chessBoard[m.r][m.c];
+        chessBoard[m.r][m.c] = piece;
+        chessBoard[r][c] = '';
+        const stillSafe = !isInCheck(color);
+        // Hoàn tác
+        chessBoard[r][c] = piece;
+        chessBoard[m.r][m.c] = captured;
+        if (stillSafe) legal.push(m);
+      }
+      if(piece[1]==='k'&&r===chessCastleHomeRow(color)&&c===4){
+        for(const castle of getAvailableChessCastles(color))legal.push({r:castle.to.r,c:castle.to.c,castle:castle.side});
+      }
+      return legal;
+    }
+
+    function hasAnyLegalMove(color) {
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = chessBoard[r][c];
+          if (p && pieceColor(p) === color) {
+            if (getLegalMoves(r, c).length > 0) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function chessCapturedPanel(ownerColor,title){
+      const pieces=chessCapturedPieces[ownerColor]||[];
+      const pieceNames={p:'Tốt',n:'Mã',b:'Tượng',r:'Xe',q:'Hậu',k:'Vua'};
+      const icons=pieces.map((piece,index)=>`<span key="${index}" title="${pieceNames[piece[1]]||'Quân cờ'}" class="inline-flex items-center justify-center text-xl sm:text-2xl w-7 h-8">${chessIcons[piece]||''}</span>`).join('');
+      return `<section class="rounded-xl border border-slate-700 bg-slate-900/85 p-3 min-w-0"><div class="flex items-center justify-between gap-2 mb-2"><b class="text-[11px] text-slate-200">${title}</b><span class="text-[10px] font-black text-amber-300">${pieces.length} quân</span></div><div class="flex flex-wrap items-center gap-1 min-h-8">${pieces.length?icons:'<span class="text-[10px] text-slate-500">Chưa ăn được quân nào</span>'}</div></section>`;
+    }
+
+    function renderChessBoard() {
+      const container=document.getElementById('active-game-content');
+      if(!container)return;
+      const boardSize=Math.min(640,Math.max(240,(container.clientWidth||window.innerWidth)*(window.innerWidth<900?0.94:0.68)),Math.max(320,window.innerHeight*0.72));
+      const cellSize=boardSize/8;
+      const legalCells=new Set(legalMoves.map(m=>`${m.r},${m.c}`));
+      let html='<div class="chess-board-grid grid grid-cols-8 border-4 shadow-2xl select-none rounded-xl overflow-hidden" style="border-color:#0f5132;background-color:#ffffff">';
+      for(let dr=0;dr<8;dr++){
+        for(let dc=0;dc<8;dc++){
+          const r=chessPerspective==='white'?dr:7-dr;
+          const c=chessPerspective==='white'?dc:7-dc;
+          const isDark=(r+c)%2===1;
+          const piece=chessBoard[r][c];
+          const isSelected=!!(selectedChessPiece&&selectedChessPiece.r===r&&selectedChessPiece.c===c);
+          const isLegal=legalCells.has(`${r},${c}`);
+          let bg=isDark?'#0f766e':'#ffffff';
+          if(isSelected)bg='#38bdf8';
+          else if(isLegal)bg=piece?(isDark?'#be123c':'#fb7185'):(isDark?'#84cc16':'#bef264');
+          const isLastTarget=!!(lastChessMove&&lastChessMove.to.r===r&&lastChessMove.to.c===c);
+          const moveX=isLastTarget?(lastChessMove.from.c-lastChessMove.to.c)*(chessPerspective==='white'?1:-1)*cellSize:0;
+          const moveY=isLastTarget?(lastChessMove.from.r-lastChessMove.to.r)*(chessPerspective==='white'?1:-1)*cellSize:0;
+          html+=`<button type="button" aria-label="${piece?chessPieceLabel(piece)+' '+(pieceColor(piece)==='white'?'trắng':'đen'):'Ô '+String.fromCharCode(97+c)+(8-r)}" onclick="chessClick(${r},${c})" class="chess-sq flex items-center justify-center cursor-pointer relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300" style="background-color:${bg}">
+            ${piece?`<span class="${isLastTarget?'chess-piece-moving':''}" ${isLastTarget?`onanimationend="this.classList.remove('chess-piece-moving');lastChessMove=null;" style="--chess-from-x:${moveX}px;--chess-from-y:${moveY}px"`:''}>${chessIcons[piece]}</span>`:''}
+            ${isLegal&&!piece?'<span class="chess-legal-dot absolute rounded-full" aria-hidden="true"></span>':''}
+            ${isLegal&&piece?'<span class="chess-capture-ring absolute inset-1 rounded-lg pointer-events-none" aria-hidden="true"></span>':''}
+            ${dc===0?`<span class="chess-rank-label absolute top-0.5 left-1">${8-r}</span>`:''}
+            ${dr===7?`<span class="chess-file-label absolute bottom-0.5 right-1">${String.fromCharCode(97+c)}</span>`:''}
+          </button>`;
+        }
+      }
+      html+='</div>';
+
+      const turnLabel=chessTurn==='white'?'TRẮNG':'ĐEN';
+      const turnColor=chessTurn==='white'?'text-emerald-300':'text-slate-300';
+      const isWhiteView=chessPerspective==='white';
+      const isBlackView=chessPerspective==='black';
+      const canAct=chessStarted&&(!chessBotEnabled||chessTurn===chessPlayerColor)&&!chessStatus.startsWith('CHIẾU HẾT')&&!chessStatus.startsWith('HÒA');
+      const castleSides=[{side:'king',label:'NHẬP THÀNH GẦN',path:'e → g',icon:'♔'},{side:'queen',label:'NHẬP THÀNH XA',path:'e → c',icon:'♖'}];
+      const castlePanel=`<section class="w-full rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-center"><div class="text-[11px] font-black tracking-wide text-amber-200 mb-2">♜ NHẬP THÀNH</div><div class="grid grid-cols-2 gap-2">${castleSides.map(item=>{const reason=chessCastleReason(chessTurn,item.side);const available=reason==='';const enabled=canAct&&available;const note=!canAct?(chessBotEnabled&&chessTurn!==chessPlayerColor?'Đang tới lượt bot.':'Ván đấu chưa sẵn sàng.'):(available?'Đủ điều kiện nhập thành.':reason);return `<button type="button" onclick="performChessCastle('${item.side}')" ${enabled?'':'disabled'} title="${note}" class="px-2 py-3 rounded-lg text-[11px] font-black shadow-lg border transition ${enabled?'bg-amber-500 hover:bg-amber-400 text-slate-950 border-amber-300 cursor-pointer':'bg-slate-800/90 text-slate-500 border-slate-700 cursor-not-allowed opacity-75'}"><span class="block text-lg mb-1">${item.icon}</span>${item.label}<span class="block text-[9px] font-semibold opacity-75 mt-1">${item.path}</span><span class="block text-[9px] font-medium mt-1">${available?'SẴN SÀNG':'CHƯA ĐỦ ĐIỀU KIỆN'}</span></button>`;}).join('')}</div><p class="text-[9px] text-amber-100/70 mt-2">Nhập thành bằng nút hoặc bí mật chọn Vua rồi chọn Xe. Chỉ hoạt động khi đúng luật.</p></section>`;
+      const boardColumn=`
+        <main class="chess-board-column flex flex-col items-center gap-3 min-w-0">
+          <div class="bg-slate-900 px-4 py-2 rounded-full border border-slate-700 font-bold text-sm flex flex-wrap items-center justify-center gap-2 sm:gap-3 w-full">
+            <span>Lượt: <span class="${turnColor}">${turnLabel}</span></span>
+            <span class="text-[10px] ${chessBotEnabled?'text-emerald-300':'text-sky-300'}">· ${chessBotEnabled?'BOT BẬT · CẤP '+chessDifficulty:'BOT TẮT · HAI NGƯỜI'}</span>
+            ${chessStatus?`<span class="text-amber-400 text-xs font-semibold">· ${chessStatus}</span>`:''}
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] text-slate-500 uppercase tracking-wide">Góc nhìn:</span>
+            <button type="button" onclick="setChessPerspective('white')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition border ${isWhiteView?'bg-emerald-400 text-emerald-950 border-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.38)]':'bg-slate-800 text-slate-300 border-slate-600 hover:bg-slate-700'}"><i class="fa-solid fa-chess-king mr-1"></i> Trắng</button>
+            <button type="button" onclick="setChessPerspective('black')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition border ${isBlackView?'bg-slate-950 text-white border-slate-400 shadow-[0_0_12px_rgba(148,163,184,0.4)]':'bg-slate-800 text-slate-300 border-slate-600 hover:bg-slate-700'}"><i class="fa-solid fa-chess-king mr-1 text-slate-400"></i> Đen</button>
+          </div>
+          ${html}
+          <div class="grid grid-cols-2 gap-2 w-full">
+            ${chessCapturedPanel(chessBotEnabled?chessPlayerColor:'white',chessBotEnabled?'BẠN ĐÃ ĂN':'TRẮNG ĐÃ ĂN')}
+            ${chessCapturedPanel(chessBotEnabled?(chessPlayerColor==='white'?'black':'white'):'black',chessBotEnabled?'BOT ĐÃ ĂN':'ĐEN ĐÃ ĂN')}
+          </div>
+          ${castlePanel}
+          <p class="text-[11px] text-slate-400 text-center max-w-xl mt-1">Quân có sáu hình dáng riêng: Tốt đầu tròn, Tượng mũ nhọn, Xe tháp thành, Mã đầu ngựa, Hậu vương miện và Vua có thập tự. Chọn quân rồi chọn ô sáng để đi.</p>
+          <div class="flex flex-wrap justify-center gap-2 w-full">
+            <button id="chess-fullscreen-btn" onclick="toggleChessFullscreen()" class="px-4 py-2 bg-cyan-700 hover:bg-cyan-600 text-white rounded-xl text-xs font-bold">⛶ Toàn màn hình</button>
+            <button onclick="undoChessMove()" ${chessHistory.length===0?'disabled':''} class="px-4 py-2 bg-rose-700 hover:bg-rose-600 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl text-xs font-bold">↶ Tua lại</button>
+            <button onclick="toggleChessBot()" class="px-4 py-2 ${chessBotEnabled?'bg-rose-700 hover:bg-rose-600':'bg-emerald-700 hover:bg-emerald-600'} text-white rounded-xl text-xs font-bold">${chessBotEnabled?'⏻ Tắt bot':'▶ Bật bot'}</button>
+            <button onclick="playChessGame()" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold">⚙ Cấu hình lại</button>
+            <button onclick="startChessMatch()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold">Ván mới</button>
+          </div>
+        </main>`;
+      const botColumn=`<aside class="chess-bot-sidebar min-w-0">${chessBotChatPanel()}</aside>`;
+      container.innerHTML=`<div class="chess-layout-root w-full">${boardColumn}${botColumn}</div>`;
+    }
+
+        function chessClick(r,c){
+      if(!chessStarted||(chessBotEnabled&&chessTurn!==chessPlayerColor)||chessStatus.startsWith('CHIẾU HẾT')||chessStatus.startsWith('HÒA'))return;
+      const clicked=chessBoard[r][c];
+
+      // Easter egg: select your king, then click the rook on its original corner to castle.
+      if(selectedChessPiece){
+        const selected=chessBoard[selectedChessPiece.r][selectedChessPiece.c];
+        const isHomeKing=selected&&selected[1]==='k'&&pieceColor(selected)===chessTurn&&
+          selectedChessPiece.r===chessCastleHomeRow(chessTurn)&&selectedChessPiece.c===4;
+        const isCornerRook=clicked&&clicked[1]==='r'&&pieceColor(clicked)===chessTurn&&
+          r===chessCastleHomeRow(chessTurn)&&(c===0||c===7);
+        if(isHomeKing&&isCornerRook){
+          const castleSide=c===7?'king':'queen';
+          const reason=chessCastleReason(chessTurn,castleSide);
+          if(!reason)performChessCastle(castleSide);
+          else showToast('Chưa thể nhập thành: '+reason);
+          return;
+        }
+      }
+
+      if(selectedChessPiece&&legalMoves.some(m=>m.r===r&&m.c===c)){applyChessMove(selectedChessPiece,{r,c});return;}
+      if(clicked&&pieceColor(clicked)===chessTurn){selectedChessPiece={r,c};legalMoves=getLegalMoves(r,c);renderChessBoard();return;}
+      selectedChessPiece=null;legalMoves=[];renderChessBoard();
+    }
+
+    async function toggleChessFullscreen(){
+      const target=document.getElementById('active-game-content');
+      if(!target)return;
+      const isFallback=target.classList.contains('chess-fullscreen-fallback');
+      if(document.fullscreenElement===target){
+        try{await document.exitFullscreen();}catch(error){}
+        return;
+      }
+      if(isFallback){
+        target.classList.remove('chess-fullscreen-fallback');
+        document.body.classList.remove('chess-fullscreen-fallback-body');
+        updateChessFullscreenButton();
+        return;
+      }
+      if(target.requestFullscreen){
+        try{await target.requestFullscreen({navigationUI:'hide'});}
+        catch(error){
+          target.classList.add('chess-fullscreen-fallback');
+          document.body.classList.add('chess-fullscreen-fallback-body');
+        }
+      }else{
+        target.classList.add('chess-fullscreen-fallback');
+        document.body.classList.add('chess-fullscreen-fallback-body');
+      }
+      updateChessFullscreenButton();
+    }
+
+    function updateChessFullscreenButton(){
+      const target=document.getElementById('active-game-content');
+      const button=document.getElementById('chess-fullscreen-btn');
+      if(!target||!button)return;
+      const active=document.fullscreenElement===target||target.classList.contains('chess-fullscreen-fallback');
+      button.textContent=active?'⤢ Thoát toàn màn hình':'⛶ Toàn màn hình';
+    }
+
+    document.addEventListener('fullscreenchange',updateChessFullscreenButton);
+    document.addEventListener('keydown',function(event){
+      if(event.key==='Escape'){
+        const target=document.getElementById('active-game-content');
+        if(target&&target.classList.contains('chess-fullscreen-fallback')){
+          target.classList.remove('chess-fullscreen-fallback');
+          document.body.classList.remove('chess-fullscreen-fallback-body');
+          updateChessFullscreenButton();
+        }
+      }
+    });
+
+    // --- GAME 6: GIẢI ĐỐ (Logic / Riddle) ---
+    let puzzleIndex = 0;
+    const PUZZLES = [
+      { q: "Tôi có khóa nhưng không có cửa. Tôi có không gian nhưng không có phòng. Bạn có thể vào nhưng không thể ra. Tôi là gì?", a: "bàn phím", hints: ["liên quan máy tính", "bàn..."] },
+      { q: "Cái gì càng lấy đi thì càng lớn?", a: "lỗ", hints: ["trên tường", "khoét"] },
+      { q: "Có 3 công tắc, chỉ 1 cái bật bóng đèn trong phòng kín. Bạn vào phòng 1 lần. Làm sao biết công tắc nào?", a: "cảm giác nóng", hints: ["chạm bóng đèn", "nhiệt"] },
+      { q: "Số nào khi nhân với chính nó thì bằng 1, cộng với chính nó cũng bằng 1?", a: "0", hints: ["không có gì", "zero"] },
+      { q: "Trong bảng tuần hoàn, nguyên tố nào có ký hiệu giống tên tiếng Anh viết tắt?", a: "oxygen", hints: ["O", "khí thở"] },
+      { q: "Tôi bay mà không có cánh, tôi khóc mà không có mắt. Tôi là gì?", a: "mây", hints: ["trên trời", "mưa"] },
+      { q: "Con gì đi bằng 4 chân buổi sáng, 2 chân buổi trưa, 3 chân buổi tối?", a: "người", hints: ["ẩn dụ cuộc đời", "gậy"] },
+      { q: "Cái gì thuộc về bạn nhưng người khác dùng nhiều hơn bạn?", a: "tên", hints: ["gọi", "identity"] }
+    ];
+
+    function playPuzzleGame() {
+      puzzleIndex = Math.floor(Math.random() * PUZZLES.length);
+      renderPuzzle();
+    }
+
+    function renderPuzzle() {
+      const p = PUZZLES[puzzleIndex];
+      const container = document.getElementById('active-game-content');
+      container.innerHTML = `
+        <div class="flex flex-col items-center gap-5 w-full max-w-md px-4">
+          <div class="text-amber-400 font-bold text-sm bg-slate-900/80 px-4 py-1.5 rounded-full border border-slate-700">
+            Câu ${puzzleIndex + 1} / ${PUZZLES.length}
+          </div>
+          <div class="bg-slate-900/90 border border-amber-500/40 rounded-2xl p-5 text-center shadow-xl">
+            <p class="text-white text-base sm:text-lg font-medium leading-relaxed">${p.q}</p>
+          </div>
+          <input type="text" id="puzzle-ans" placeholder="Nhập đáp án..." 
+            class="w-full bg-slate-900 border-2 border-slate-600 text-white rounded-xl px-4 py-3 text-center text-lg font-semibold focus:outline-none focus:border-amber-400"
+            autocomplete="off" />
+          <div class="flex gap-3 w-full">
+            <button onclick="checkPuzzle()" class="flex-1 py-3 bg-gradient-to-r from-amber-500 to-orange-600 rounded-xl text-white font-bold text-sm shadow-lg hover:brightness-110 transition">Kiểm tra</button>
+            <button onclick="showPuzzleHint()" class="px-4 py-3 bg-slate-800 hover:bg-slate-700 rounded-xl text-slate-300 text-sm font-semibold transition">Gợi ý</button>
+          </div>
+          <p id="puzzle-feedback" class="text-sm min-h-[1.5rem] text-center"></p>
+          <button onclick="nextPuzzle()" class="text-xs text-slate-500 hover:text-amber-400 transition underline mt-2">Câu khác →</button>
+        </div>
+      `;
+      setTimeout(() => {
+        const inp = document.getElementById('puzzle-ans');
+        if (inp) {
+          inp.focus();
+          inp.addEventListener('keypress', e => { if (e.key === 'Enter') checkPuzzle(); });
+        }
+      }, 80);
+    }
+
+    function normalizeAns(s) {
+      return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    }
+
+    function checkPuzzle() {
+      const inp = document.getElementById('puzzle-ans');
+      const fb = document.getElementById('puzzle-feedback');
+      if (!inp || !fb) return;
+      const user = normalizeAns(inp.value);
+      const correct = normalizeAns(PUZZLES[puzzleIndex].a);
+      if (!user) { fb.textContent = 'Hãy nhập đáp án!'; fb.className = 'text-sm text-amber-400'; return; }
+      if (user === correct || user.includes(correct) || correct.includes(user)) {
+        fb.textContent = '✅ Chính xác!';
+        fb.className = 'text-sm text-emerald-400 font-bold';
+        showToast('Đúng rồi!');
+        setTimeout(nextPuzzle, 1200);
+      } else {
+        fb.textContent = '❌ Sai rồi, thử lại nhé!';
+        fb.className = 'text-sm text-rose-400';
+      }
+    }
+
+    function showPuzzleHint() {
+      const p = PUZZLES[puzzleIndex];
+      const fb = document.getElementById('puzzle-feedback');
+      if (fb) {
+        fb.textContent = '💡 Gợi ý: ' + (p.hints[Math.floor(Math.random() * p.hints.length)]);
+        fb.className = 'text-sm text-cyan-400';
+      }
+    }
+
+    function nextPuzzle() {
+      puzzleIndex = (puzzleIndex + 1) % PUZZLES.length;
+      renderPuzzle();
+    }
+
+    // --- GAME 7: GỠ MÌN (Minesweeper) ---
+    let msGrid = [], msRows = 9, msCols = 9, msMines = 10;
+    let msRevealed = [], msFlagged = [], msGameOver = false, msWon = false, msFirstClick = true;
+
+    function playMinesweeper() {
+      msGrid = Array.from({ length: msRows }, () => Array(msCols).fill(0));
+      msRevealed = Array.from({ length: msRows }, () => Array(msCols).fill(false));
+      msFlagged = Array.from({ length: msRows }, () => Array(msCols).fill(false));
+      msGameOver = false; msWon = false; msFirstClick = true;
+      renderMinesweeper();
+    }
+
+    function placeMines(safeR, safeC) {
+      let placed = 0;
+      while (placed < msMines) {
+        const r = Math.floor(Math.random() * msRows);
+        const c = Math.floor(Math.random() * msCols);
+        if (msGrid[r][c] === -1) continue;
+        if (Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1) continue;
+        msGrid[r][c] = -1;
+        placed++;
+      }
+      for (let r = 0; r < msRows; r++) {
+        for (let c = 0; c < msCols; c++) {
+          if (msGrid[r][c] === -1) continue;
+          let cnt = 0;
+          for (let dr = -1; dr <= 1; dr++)
+            for (let dc = -1; dc <= 1; dc++) {
+              const nr = r + dr, nc = c + dc;
+              if (nr >= 0 && nr < msRows && nc >= 0 && nc < msCols && msGrid[nr][nc] === -1) cnt++;
+            }
+          msGrid[r][c] = cnt;
+        }
+      }
+    }
+
+    function msReveal(r, c) {
+      if (r < 0 || r >= msRows || c < 0 || c >= msCols || msRevealed[r][c] || msFlagged[r][c]) return;
+      msRevealed[r][c] = true;
+      if (msGrid[r][c] === 0) {
+        for (let dr = -1; dr <= 1; dr++)
+          for (let dc = -1; dc <= 1; dc++)
+            if (dr || dc) msReveal(r + dr, c + dc);
+      }
+    }
+
+    function msCheckWin() {
+      let hidden = 0;
+      for (let r = 0; r < msRows; r++)
+        for (let c = 0; c < msCols; c++)
+          if (!msRevealed[r][c]) hidden++;
+      if (hidden === msMines) {
+        msWon = true; msGameOver = true;
+        showToast('🎉 Chiến thắng! Đã gỡ hết mìn!');
+      }
+    }
+
+    function msClick(r, c, isRight) {
+      if (msGameOver) return;
+      if (isRight) {
+        if (!msRevealed[r][c]) {
+          msFlagged[r][c] = !msFlagged[r][c];
+          renderMinesweeper();
+        }
+        return;
+      }
+      if (msFlagged[r][c]) return;
+      if (msFirstClick) {
+        placeMines(r, c);
+        msFirstClick = false;
+      }
+      if (msGrid[r][c] === -1) {
+        msRevealed[r][c] = true;
+        msGameOver = true;
+        // reveal all mines
+        for (let i = 0; i < msRows; i++)
+          for (let j = 0; j < msCols; j++)
+            if (msGrid[i][j] === -1) msRevealed[i][j] = true;
+        showToast('💥 Nổ mìn! Game Over');
+        renderMinesweeper();
+        return;
+      }
+      msReveal(r, c);
+      msCheckWin();
+      renderMinesweeper();
+    }
+
+    function renderMinesweeper() {
+      const container = document.getElementById('active-game-content');
+      const numColors = ['', 'text-blue-400', 'text-green-400', 'text-red-400', 'text-purple-400', 'text-amber-500', 'text-cyan-400', 'text-rose-300', 'text-slate-300'];
+      let cells = '';
+      for (let r = 0; r < msRows; r++) {
+        for (let c = 0; c < msCols; c++) {
+          let cls = 'w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-xs sm:text-sm font-bold rounded border cursor-pointer select-none transition ';
+          let content = '';
+          if (msRevealed[r][c]) {
+            cls += 'bg-slate-800 border-slate-600 ';
+            if (msGrid[r][c] === -1) {
+              content = '<i class="fa-solid fa-bomb text-rose-500"></i>';
+              cls += 'bg-rose-900/60 ';
+            } else if (msGrid[r][c] > 0) {
+              content = `<span class="${numColors[msGrid[r][c]]}">${msGrid[r][c]}</span>`;
+            }
+          } else {
+            cls += 'bg-slate-700 border-slate-500 hover:bg-slate-600 ';
+            if (msFlagged[r][c]) content = '<i class="fa-solid fa-flag text-amber-400 text-[10px]"></i>';
+          }
+          cells += `<div class="${cls}" onclick="msClick(${r},${c},false)" oncontextmenu="event.preventDefault();msClick(${r},${c},true)">${content}</div>`;
+        }
+      }
+      const flagsLeft = msMines - msFlagged.flat().filter(Boolean).length;
+      container.innerHTML = `
+        <div class="flex flex-col items-center gap-3">
+          <div class="flex items-center gap-4 bg-slate-900 px-4 py-2 rounded-full border border-slate-700 text-sm font-bold">
+            <span class="text-amber-400"><i class="fa-solid fa-flag"></i> ${flagsLeft}</span>
+            <span class="${msGameOver ? (msWon ? 'text-emerald-400' : 'text-rose-400') : 'text-slate-300'}">
+              ${msGameOver ? (msWon ? 'THẮNG!' : 'THUA!') : 'Gỡ mìn'}
+            </span>
+          </div>
+          <div class="grid gap-0.5 p-2 bg-slate-900/80 rounded-xl border border-slate-700" style="grid-template-columns: repeat(${msCols}, minmax(0, 1fr));">
+            ${cells}
+          </div>
+          <p class="text-[10px] text-slate-500">Click trái = mở · Click phải / giữ = cắm cờ</p>
+          <button onclick="playMinesweeper()" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold">Chơi lại</button>
+        </div>
+      `;
+    }
+
+    // --- GAME 8: XẾP HÌNH (Sliding Puzzle 3x3) ---
+    let spBoard = [], spSize = 3, spEmpty = { r: 2, c: 2 }, spMoves = 0;
+
+    function playSlidingPuzzle() {
+      spSize = 3;
+      spBoard = [];
+      let n = 1;
+      for (let r = 0; r < spSize; r++) {
+        spBoard[r] = [];
+        for (let c = 0; c < spSize; c++) {
+          spBoard[r][c] = n < spSize * spSize ? n++ : 0;
+        }
+      }
+      spEmpty = { r: spSize - 1, c: spSize - 1 };
+      spMoves = 0;
+      // Shuffle by random valid moves
+      for (let i = 0; i < 80; i++) {
+        const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+        const d = dirs[Math.floor(Math.random() * 4)];
+        const nr = spEmpty.r + d[0], nc = spEmpty.c + d[1];
+        if (nr >= 0 && nr < spSize && nc >= 0 && nc < spSize) {
+          spBoard[spEmpty.r][spEmpty.c] = spBoard[nr][nc];
+          spBoard[nr][nc] = 0;
+          spEmpty = { r: nr, c: nc };
+        }
+      }
+      renderSlidingPuzzle();
+    }
+
+    function spMove(r, c) {
+      const dr = Math.abs(r - spEmpty.r), dc = Math.abs(c - spEmpty.c);
+      if ((dr === 1 && dc === 0) || (dr === 0 && dc === 1)) {
+        spBoard[spEmpty.r][spEmpty.c] = spBoard[r][c];
+        spBoard[r][c] = 0;
+        spEmpty = { r, c };
+        spMoves++;
+        renderSlidingPuzzle();
+        // Check win
+        let ok = true, expect = 1;
+        for (let i = 0; i < spSize; i++)
+          for (let j = 0; j < spSize; j++) {
+            if (i === spSize - 1 && j === spSize - 1) continue;
+            if (spBoard[i][j] !== expect++) { ok = false; break; }
+          }
+        if (ok) {
+          showToast(`🎉 Hoàn thành sau ${spMoves} bước!`);
+        }
+      }
+    }
+
+    function renderSlidingPuzzle() {
+      const container = document.getElementById('active-game-content');
+      let cells = '';
+      for (let r = 0; r < spSize; r++) {
+        for (let c = 0; c < spSize; c++) {
+          const v = spBoard[r][c];
+          if (v === 0) {
+            cells += `<div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-slate-900/50 border border-dashed border-slate-700"></div>`;
+          } else {
+            cells += `<div onclick="spMove(${r},${c})" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-700 border border-indigo-400/50 flex items-center justify-center text-2xl sm:text-3xl font-black text-white cursor-pointer hover:scale-105 hover:brightness-110 transition shadow-lg shadow-indigo-900/40">${v}</div>`;
+          }
+        }
+      }
+      container.innerHTML = `
+        <div class="flex flex-col items-center gap-4">
+          <div class="bg-slate-900 px-5 py-2 rounded-full border border-slate-700 text-sm font-bold text-amber-400">
+            Bước: ${spMoves}
+          </div>
+          <div class="grid gap-2 p-3 bg-slate-900/60 rounded-2xl border border-slate-700" style="grid-template-columns: repeat(${spSize}, minmax(0, 1fr));">
+            ${cells}
+          </div>
+          <p class="text-[11px] text-slate-500">Bấm ô cạnh khoảng trống để trượt</p>
+          <button onclick="playSlidingPuzzle()" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold">Xáo lại</button>
+        </div>
+      `;
+    }
+
+    // --- GAME 9: MÊ CUNG (Maze) ---
+    let maze = [], mazeRows = 11, mazeCols = 15;
+    let playerPos = { r: 1, c: 1 }, mazeGoal = { r: 9, c: 13 };
+    let mazeSolved = false;
+
+    function generateMaze() {
+      // Simple recursive backtracker
+      maze = Array.from({ length: mazeRows }, () => Array(mazeCols).fill(1)); // 1 = wall
