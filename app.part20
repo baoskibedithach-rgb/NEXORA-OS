@@ -35,6 +35,7 @@
   let nexoraYoutubeLoopTimer = null;
   let nexoraYoutubeLoopConfig = null;
   let nexoraYoutubeSeekLock = false;
+  let nexoraDirectLoopTimer = null;
 
   function ensureNexoraYoutubeApi() {
     if (window.YT && typeof window.YT.Player === 'function') return Promise.resolve(window.YT);
@@ -414,10 +415,21 @@
           const currentStart = Number(data.start);
           const currentEnd = Number(data.end);
           if (!video.paused && Number.isFinite(currentStart) && Number.isFinite(currentEnd) &&
-              currentStart >= 0 && currentEnd > currentStart && video.currentTime >= currentEnd - 0.12) {
+              currentStart >= 0 && currentEnd > currentStart && video.currentTime >= currentEnd - 0.04) {
             try { video.currentTime = currentStart; } catch (_) {}
-            // Seeking while playback is active keeps the player inside the selected loop.
           }
+        };
+        video.onplay = () => {
+          if (nexoraDirectLoopTimer) clearInterval(nexoraDirectLoopTimer);
+          nexoraDirectLoopTimer = setInterval(() => {
+            if (!video.paused && video.currentTime >= Number(data.end) - 0.04) {
+              try { video.currentTime = Number(data.start); } catch (_) {}
+            }
+          }, 40);
+        };
+        video.onpause = () => {
+          if (nexoraDirectLoopTimer) clearInterval(nexoraDirectLoopTimer);
+          nexoraDirectLoopTimer = null;
         };
         video.src = data.url;
         video.load();
@@ -527,16 +539,19 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderSavedLinks, { once: true });
   else renderSavedLinks();
   setImageSourceLabel();
-  window.addEventListener('DOMContentLoaded', () => {
+  const restoreNexoraDesktopWallpaper = () => {
     setTimeout(() => {
       try {
         const saved = JSON.parse(localStorage.getItem('nexora-desktop-video-wallpaper') || 'null');
         if (!saved) return;
         if (saved.kind === 'youtube' && saved.videoId) window.nexoraSetVideoWallpaper({kind:'youtube',videoId:saved.videoId,start:saved.start,end:saved.end,persist:false});
         else if (saved.kind === 'url' && saved.src) window.nexoraSetVideoWallpaper({kind:'url',src:saved.src,start:saved.start,end:saved.end,persist:false});
+        else if (saved.kind === 'indexeddb' && typeof window.nexoraRestoreUploadedVideoWallpaper === 'function') window.nexoraRestoreUploadedVideoWallpaper();
       } catch (_) {}
     }, 1800);
-  }, { once:true });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', restoreNexoraDesktopWallpaper, { once:true });
+  else restoreNexoraDesktopWallpaper();
 })();
 </script>
 <style id="nexora-desktop-video-wallpaper-styles">
