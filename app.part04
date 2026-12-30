@@ -1,0 +1,1000 @@
+    background:
+      radial-gradient(ellipse at 50% 30%, rgba(232,189,88,.22), transparent 48%),
+      radial-gradient(ellipse at 50% 100%, rgba(144,96,20,.18), transparent 52%),
+      linear-gradient(145deg,#100d07 0%,#1b160b 52%,#090806 100%) !important;
+  }
+  html.nexora-golden-edition #nexora-welcome-screen::before {
+    background: radial-gradient(circle, rgba(232,189,88,.24) 0%, rgba(232,189,88,.065) 42%, transparent 70%) !important;
+  }
+  html.nexora-golden-edition #nexora-welcome-screen::after {
+    background: linear-gradient(115deg,transparent 25%,rgba(255,224,151,.10) 48%,transparent 68%) !important;
+  }
+  html.nexora-golden-edition #nexora-welcome-card {
+    border-color: rgba(232,189,88,.48) !important;
+    background: linear-gradient(150deg,rgba(24,19,9,.96),rgba(9,8,6,.94)) !important;
+    box-shadow: 0 30px 90px rgba(0,0,0,.58), 0 0 0 1px rgba(232,189,88,.08), 0 0 72px rgba(232,189,88,.14) !important;
+  }
+  html.nexora-golden-edition #nexora-welcome-logo {
+    color: #ffe8a3 !important;
+    background: linear-gradient(145deg,rgba(232,189,88,.20),rgba(125,83,17,.15)) !important;
+    border-color: rgba(255,224,151,.52) !important;
+    box-shadow: inset 0 0 22px rgba(232,189,88,.10), 0 0 30px rgba(232,189,88,.12) !important;
+  }
+  html.nexora-golden-edition #nexora-welcome-screen .nexora-kicker {
+    color: #f0ca70 !important;
+    text-shadow: 0 0 18px rgba(232,189,88,.26);
+  }
+  html.nexora-golden-edition #nexora-welcome-screen h1 {
+    color: #fff0c2 !important;
+    text-shadow: 0 0 28px rgba(232,189,88,.20);
+  }
+  html.nexora-golden-edition #nexora-welcome-screen p { color: #eadfbd !important; }
+  html.nexora-golden-edition #nexora-welcome-screen .nexora-subtitle { color: #b9a77d !important; }
+  html.nexora-golden-edition #nexora-welcome-continue,
+  html.nexora-golden-edition #nexora-wake-button {
+    color: #211704 !important;
+    border-color: rgba(255,232,163,.72) !important;
+    background: linear-gradient(115deg,#a8751b 0%,#e8bd58 48%,#fff0b8 100%) !important;
+    box-shadow: 0 12px 32px rgba(184,132,34,.24), inset 0 1px 0 rgba(255,255,255,.32) !important;
+  }
+  html.nexora-golden-edition #nexora-welcome-foot { color: #9a8554 !important; }
+  #nexora-golden-badge,
+  #nexora-login-golden-badge {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: fit-content;
+    margin: 0 auto 16px;
+    padding: 7px 12px;
+    border: 1px solid rgba(232,189,88,.48);
+    border-radius: 999px;
+    color: #ffe8a3;
+    background: linear-gradient(100deg,rgba(168,117,27,.18),rgba(232,189,88,.10));
+    font: 900 9px/1 Inter,system-ui,sans-serif;
+    letter-spacing: .16em;
+    text-shadow: 0 0 14px rgba(232,189,88,.25);
+    box-shadow: 0 0 24px rgba(232,189,88,.08);
+  }
+  html.nexora-golden-edition #nexora-golden-badge,
+  html.nexora-golden-edition #nexora-login-golden-badge {
+    display: flex;
+    animation: nx-golden-badge-in .8s .16s cubic-bezier(.16,1,.3,1) both;
+  }
+  @keyframes nx-golden-badge-in {
+    from { opacity: 0; transform: translateY(9px) scale(.94); filter: blur(5px); }
+    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  }
+
+  /* Login screen and its main action. */
+  html.nexora-golden-edition #auth-screen {
+    background:
+      radial-gradient(ellipse at 50% 38%,rgba(232,189,88,.16),transparent 48%),
+      rgba(7,6,4,.96) !important;
+  }
+  html.nexora-golden-edition #auth-screen > .glass-panel {
+    position: relative;
+    border-color: rgba(232,189,88,.42) !important;
+    background: linear-gradient(150deg,rgba(28,22,10,.97),rgba(7,7,5,.97)) !important;
+    box-shadow: 0 28px 90px rgba(0,0,0,.58),0 0 58px rgba(232,189,88,.12) !important;
+  }
+  html.nexora-golden-edition #auth-screen .glass-panel > div:first-of-type {
+    color: #ffe8a3 !important;
+    border-color: rgba(232,189,88,.50) !important;
+    background: rgba(168,117,27,.20) !important;
+    box-shadow: 0 0 30px rgba(232,189,88,.12) !important;
+  }
+  html.nexora-golden-edition #auth-screen h2 { color: #fff0c2 !important; }
+  html.nexora-golden-edition #auth-btn {
+    color: #211704 !important;
+    background: linear-gradient(110deg,#a8751b,#e8bd58 52%,#fff0b8) !important;
+    box-shadow: 0 10px 32px rgba(184,132,34,.24) !important;
+  }
+  html.nexora-golden-edition #forgot-password-btn,
+  html.nexora-golden-edition #password-recovery-panel > p:first-child { color: #f0ca70 !important; }
+
+  /* Keep a subtle warm grid across the workspace after login. */
+  html.nexora-golden-edition .grid-overlay {
+    background-image: linear-gradient(to right, rgba(232,189,88,.035) 1px, transparent 1px),
+                      linear-gradient(to bottom, rgba(232,189,88,.035) 1px, transparent 1px) !important;
+  }
+
+  /* Keep the rare accent visible after login and when opening apps. */
+  html.nexora-golden-edition .glass-panel {
+    border-color: rgba(205,160,62,.28) !important;
+    box-shadow: 0 18px 48px rgba(0,0,0,.28),0 0 26px rgba(205,160,62,.045);
+  }
+  html.nexora-golden-edition #dock-bar,
+  html.nexora-golden-edition #app-drawer-panel {
+    border-color: rgba(232,189,88,.44) !important;
+    box-shadow: 0 0 34px rgba(205,160,62,.12),0 18px 48px rgba(0,0,0,.42) !important;
+  }
+  html.nexora-golden-edition #dock-bar .dock-grip,
+  html.nexora-golden-edition #dock-bar #dock-swipe-handle > i {
+    color: #f0ca70 !important;
+    background-color: #c99a3c !important;
+  }
+  html.nexora-golden-edition #dock-swipe-handle { color: #e8d5a6 !important; }
+  html.nexora-golden-edition #app-drawer-panel h3,
+  html.nexora-golden-edition #app-drawer-panel .text-cyan-300,
+  html.nexora-golden-edition #app-drawer-panel .text-sky-300 {
+    color: #f0ca70 !important;
+  }
+  html.nexora-golden-edition .text-cyan-300,
+  html.nexora-golden-edition .text-cyan-400,
+  html.nexora-golden-edition .text-sky-300,
+  html.nexora-golden-edition .text-sky-200 {
+    color: #e8bd58 !important;
+  }
+  html.nexora-golden-edition .border-cyan-400\/40,
+  html.nexora-golden-edition .border-cyan-500\/30,
+  html.nexora-golden-edition .border-sky-400\/40 {
+    border-color: rgba(232,189,88,.38) !important;
+  }
+  html.nexora-golden-edition #nexora-sleep-screen {
+    background: radial-gradient(ellipse at 50% 42%,rgba(232,189,88,.16),transparent 48%),#080704 !important;
+  }
+  html.nexora-golden-edition #nexora-sleep-card {
+    border-color: rgba(232,189,88,.42) !important;
+    background: rgba(18,14,7,.94) !important;
+    box-shadow: 0 24px 72px rgba(0,0,0,.55),0 0 42px rgba(232,189,88,.10) !important;
+  }
+  html.nexora-golden-edition #nexora-sleep-card h2 { color: #fff0c2 !important; }
+
+  @media (max-width: 520px) {
+    html.nexora-golden-edition #nexora-welcome-card { box-shadow: 0 22px 62px rgba(0,0,0,.60),0 0 38px rgba(232,189,88,.12) !important; }
+    #nexora-golden-badge { font-size: 8px; letter-spacing: .11em; }
+  }
+</style>
+
+
+<style id="nexora-v136-redesigned-login">
+  /* NEXORA OS v1.4.0 — fair Golden launch cycle and achievement-unlocked editions. */
+  #auth-screen {
+    isolation: isolate !important;
+    overflow: hidden !important;
+    padding: 20px !important;
+    background:
+      radial-gradient(ellipse at 50% 20%, rgba(25,125,165,.18), transparent 42%),
+      radial-gradient(ellipse at 12% 82%, rgba(46,76,155,.12), transparent 35%),
+      linear-gradient(145deg,#06101d 0%,#080d1b 52%,#050914 100%) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  #auth-screen::before,
+  #auth-screen::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+  }
+  #auth-screen::before {
+    inset: 0;
+    opacity: .34;
+    background-image:
+      linear-gradient(rgba(111,190,220,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(111,190,220,.045) 1px, transparent 1px);
+    background-size: 58px 58px;
+    mask-image: radial-gradient(ellipse at center, black 8%, transparent 78%);
+  }
+  #auth-screen::after {
+    width: min(76vw,760px);
+    aspect-ratio: 1;
+    left: 50%; top: 50%;
+    border: 1px solid rgba(93,211,235,.09);
+    border-radius: 50%;
+    transform: translate(-50%,-50%);
+    box-shadow: 0 0 0 42px rgba(93,211,235,.018), 0 0 0 90px rgba(93,211,235,.012);
+  }
+  #auth-screen > .nx-login-shell {
+    position: relative !important;
+    z-index: 1 !important;
+    isolation: isolate;
+    overflow: hidden;
+    width: min(100%, 488px) !important;
+    max-width: 488px !important;
+    max-height: min(92vh, 860px) !important;
+    overflow-y: auto !important;
+    padding: clamp(26px,4.4vw,42px) clamp(22px,5vw,44px) 24px !important;
+    gap: 0 !important;
+    border: 1px solid rgba(112,207,232,.24) !important;
+    border-radius: 30px !important;
+    color: #eaf6ff !important;
+    background:
+      radial-gradient(ellipse at 50% -5%, rgba(29,145,181,.20), transparent 46%),
+      linear-gradient(155deg,rgba(13,28,48,.985),rgba(5,12,26,.985) 64%,rgba(7,12,24,.99)) !important;
+    box-shadow:
+      0 34px 100px rgba(0,0,0,.58),
+      0 0 70px rgba(18,158,197,.10),
+      inset 0 1px 0 rgba(255,255,255,.075) !important;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(84,190,218,.35) transparent;
+  }
+  #auth-screen > .nx-login-shell::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    top: 0; left: 13%; right: 13%; height: 1px;
+    background: linear-gradient(90deg,transparent,rgba(122,232,248,.72),transparent);
+    box-shadow: 0 0 22px rgba(67,204,232,.22);
+  }
+  #auth-screen > .nx-login-shell > * { position: relative; z-index: 1; flex-shrink: 0; }
+
+  #auth-screen .nx-login-emblem {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 18px;
+    border-radius: 23px;
+    border: 1px solid rgba(101,224,241,.42);
+    color: #baf7ff;
+    background: linear-gradient(145deg,rgba(30,174,203,.24),rgba(24,70,111,.20));
+    box-shadow: 0 12px 34px rgba(14,164,195,.16), inset 0 1px 0 rgba(255,255,255,.12);
+    position: relative;
+  }
+  #auth-screen .nx-login-emblem::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border: 1px solid rgba(90,211,234,.18);
+    border-radius: 28px;
+    transform: rotate(8deg);
+  }
+  #auth-screen .nx-login-emblem span {
+    font: 500 38px/1 Georgia,serif;
+    text-shadow: 0 0 24px rgba(95,231,246,.56);
+    transform: translateY(-1px);
+  }
+  #auth-screen #nexora-login-golden-badge { margin: 0 auto 15px; }
+  #auth-screen .nx-login-topline {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 1px 0 13px;
+  }
+  #auth-screen .nx-login-eyebrow,
+  #auth-screen .nx-login-mode {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #75dcec;
+    font: 850 9px/1.3 Inter,system-ui,sans-serif;
+    letter-spacing: .15em;
+  }
+  #auth-screen .nx-login-mode {
+    color: #71869b;
+    font-size: 8px;
+    letter-spacing: .12em;
+  }
+  #auth-screen .nx-login-live-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #54e7b1;
+    box-shadow: 0 0 10px rgba(84,231,177,.72);
+  }
+  #auth-screen .nx-login-title {
+    width: 100%;
+    margin: 0 !important;
+    color: #f5fbff !important;
+    font: 850 clamp(25px,4vw,32px)/1.15 Inter,system-ui,sans-serif !important;
+    letter-spacing: -.045em;
+    text-align: left;
+  }
+  #auth-screen .nx-login-subtitle {
+    width: 100%;
+    margin: 9px 0 19px !important;
+    color: #91a5b9 !important;
+    font: 450 12px/1.65 Inter,system-ui,sans-serif !important;
+    text-align: left;
+  }
+  #auth-screen .nx-login-attempts {
+    width: 100%;
+    margin: -8px 0 12px !important;
+    color: #a5b6c7 !important;
+    font: 650 10px/1.5 Inter,system-ui,sans-serif !important;
+    text-align: left;
+  }
+  #auth-screen .nx-login-attempts span { color: #65def0; font-weight: 900; }
+  #auth-screen .nx-login-connection {
+    width: 100%;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    margin: 0 0 17px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(63,203,158,.20);
+    color: #8ee4c5;
+    background: rgba(22,139,103,.085);
+    font: 650 10px/1.4 Inter,system-ui,sans-serif;
+    text-align: left;
+  }
+  #auth-screen .nx-login-connection i { color: #62dcb4; }
+  #auth-screen .nx-login-controls { gap: 12px !important; }
+  #auth-screen .nx-login-password-box { text-align: left; }
+  #auth-screen .nx-login-field-label {
+    display: block;
+    margin: 0 0 8px 2px;
+    color: #8ea8bc;
+    font: 850 9px/1 Inter,system-ui,sans-serif;
+    letter-spacing: .14em;
+  }
+  #auth-screen .nx-login-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  #auth-screen .nx-login-input-wrap > i {
+    position: absolute;
+    left: 16px;
+    z-index: 1;
+    color: #72c9df;
+    font-size: 13px;
+  }
+  #auth-screen #auth-password-input {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 15px 0 43px;
+    border: 1px solid rgba(118,164,190,.25);
+    border-radius: 14px;
+    outline: none;
+    color: #f1faff;
+    background: rgba(3,10,23,.78);
+    font: 550 13px/1.4 Inter,system-ui,sans-serif;
+    letter-spacing: .04em;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+  #auth-screen #auth-password-input::placeholder { color: #5e7489; }
+  #auth-screen #auth-password-input:focus {
+    border-color: rgba(85,217,239,.74);
+    background: rgba(4,15,30,.94);
+    box-shadow: 0 0 0 3px rgba(53,190,219,.11), 0 0 24px rgba(53,190,219,.08);
+  }
+  #auth-screen .nx-login-submit {
+    position: relative;
+    min-height: 54px;
+    margin-top: 2px;
+    border: 1px solid rgba(135,242,250,.42);
+    border-radius: 15px;
+    color: #03141d;
+    background: linear-gradient(112deg,#40d5e9 0%,#6be5ee 48%,#8deaf2 100%);
+    box-shadow: 0 13px 32px rgba(29,191,213,.19), inset 0 1px 0 rgba(255,255,255,.48);
+    font: 900 11px/1 Inter,system-ui,sans-serif;
+    letter-spacing: .13em;
+    transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s ease, filter .22s ease;
+  }
+  #auth-screen .nx-login-submit:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.045);
+    box-shadow: 0 17px 38px rgba(29,191,213,.25), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  #auth-screen .nx-login-submit:active { transform: translateY(0) scale(.988); }
+  #auth-screen .nx-login-submit-arrow { margin-left: 3px; font-size: 15px; line-height: .7; }
+  #auth-screen .nx-login-forgot {
+    align-self: center;
+    padding: 8px 12px;
+    border: 0;
+    color: #7fdced;
+    background: transparent;
+    font: 700 10px/1.3 Inter,system-ui,sans-serif;
+    cursor: pointer;
+    transition: color .2s ease;
+  }
+  #auth-screen .nx-login-forgot:hover { color: #e8fbff; }
+  #auth-screen .nx-login-recovery {
+    border: 1px solid rgba(72,197,222,.25);
+    border-radius: 15px;
+    color: #d8edf5;
+    background: rgba(4,13,29,.9);
+  }
+  #auth-screen .nx-login-recovery-title { margin: 0 0 6px; color: #8de8f3; font: 800 11px/1.4 Inter,system-ui,sans-serif; }
+  #auth-screen .nx-login-recovery-copy { margin: 0 0 13px; color: #8398ad; font: 450 10px/1.6 Inter,system-ui,sans-serif; }
+  #auth-screen .nx-login-error,
+  #auth-screen .nx-login-lockout {
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    text-align: left;
+    font: 650 10px/1.5 Inter,system-ui,sans-serif;
+    background: rgba(127,29,29,.13);
+    border: 1px solid rgba(248,113,113,.22);
+  }
+  #auth-screen .nx-login-lockout { color: #f5d38a; background: rgba(146,92,18,.12); border-color: rgba(245,185,82,.23); }
+  #auth-screen .nx-login-footer {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(126,164,190,.13);
+    color: #61788f;
+    font: 800 8px/1.4 Inter,system-ui,sans-serif;
+    letter-spacing: .16em;
+  }
+  #auth-screen .nx-login-footer > span:first-child { color: #5fd9ec; font-size: 12px; }
+  #auth-screen .nx-login-footer-status { color: #8193a5; font-size: 7px; }
+
+  /* Harmonized stagger: no legacy login artwork or old layout remains visible. */
+  #auth-screen.nexora-auth-enter > .nx-login-shell > .nx-login-emblem {
+    animation: nx136-emblem-reveal .78s .05s cubic-bezier(.16,1,.3,1) both !important;
+  }
+  #auth-screen.nexora-auth-enter > .nx-login-shell > .nx-login-topline {
+    animation: nx136-content-reveal .62s .13s cubic-bezier(.2,.8,.2,1) both;
+  }
+  #auth-screen.nexora-auth-enter > .nx-login-shell > .nx-login-title {
+    animation: nx136-content-reveal .68s .19s cubic-bezier(.2,.8,.2,1) both;
+  }
+  #auth-screen.nexora-auth-enter > .nx-login-shell > .nx-login-subtitle {
+    animation: nx136-content-reveal .64s .25s cubic-bezier(.2,.8,.2,1) both;
+  }
+  #auth-screen.nexora-auth-enter > .nx-login-shell > .nx-login-connection,
+  #auth-screen.nexora-auth-enter > .nx-login-shell > .nx-login-controls {
+    animation: nx136-content-reveal .68s .32s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes nx136-emblem-reveal {
+    from { opacity: 0; transform: translateY(15px) scale(.82) rotate(-8deg); }
+    to { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+  }
+  @keyframes nx136-content-reveal {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Rare Golden Edition gets the same new layout with a complete warm-metal treatment. */
+  html.nexora-golden-edition #auth-screen {
+    background:
+      radial-gradient(ellipse at 50% 20%,rgba(232,189,88,.18),transparent 43%),
+      radial-gradient(ellipse at 12% 82%,rgba(168,117,27,.12),transparent 38%),
+      linear-gradient(145deg,#100d07 0%,#151007 52%,#080705 100%) !important;
+  }
+  html.nexora-golden-edition #auth-screen::before {
+    background-image: linear-gradient(rgba(232,189,88,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(232,189,88,.05) 1px,transparent 1px);
+  }
+  html.nexora-golden-edition #auth-screen::after { border-color: rgba(232,189,88,.12); box-shadow: 0 0 0 42px rgba(232,189,88,.025),0 0 0 90px rgba(232,189,88,.016); }
+  html.nexora-golden-edition #auth-screen > .nx-login-shell {
+    border-color: rgba(232,189,88,.42) !important;
+    background: radial-gradient(ellipse at 50% -5%,rgba(232,189,88,.18),transparent 46%),linear-gradient(155deg,rgba(31,24,11,.985),rgba(10,8,5,.99) 68%) !important;
+    box-shadow: 0 34px 100px rgba(0,0,0,.62),0 0 72px rgba(232,189,88,.11),inset 0 1px 0 rgba(255,245,210,.08) !important;
+  }
+  html.nexora-golden-edition #auth-screen > .nx-login-shell::before { background: linear-gradient(90deg,transparent,rgba(255,225,156,.82),transparent); }
+  html.nexora-golden-edition #auth-screen .nx-login-emblem {
+    color: #fff0b8;
+    border-color: rgba(255,224,151,.55);
+    background: linear-gradient(145deg,rgba(168,117,27,.34),rgba(77,49,12,.35));
+    box-shadow: 0 12px 34px rgba(184,132,34,.18),inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  html.nexora-golden-edition #auth-screen .nx-login-emblem::before { border-color: rgba(232,189,88,.24); }
+  html.nexora-golden-edition #auth-screen .nx-login-emblem span { text-shadow: 0 0 26px rgba(232,189,88,.58); }
+  html.nexora-golden-edition #auth-screen .nx-login-eyebrow,
+  html.nexora-golden-edition #auth-screen .nx-login-title,
+  html.nexora-golden-edition #auth-screen .nx-login-footer > span:first-child { color: #ffe9ad !important; }
+  html.nexora-golden-edition #auth-screen .nx-login-live-dot { background: #efd080; box-shadow: 0 0 10px rgba(239,208,128,.75); }
+  html.nexora-golden-edition #auth-screen .nx-login-mode,
+  html.nexora-golden-edition #auth-screen .nx-login-subtitle { color: #b9a77d !important; }
+  html.nexora-golden-edition #auth-screen .nx-login-connection { color: #e6d19b; border-color: rgba(232,189,88,.23); background: rgba(142,100,26,.12); }
+  html.nexora-golden-edition #auth-screen .nx-login-connection i { color: #e8bd58; }
+  html.nexora-golden-edition #auth-screen #auth-password-input { border-color: rgba(232,189,88,.28); background: rgba(12,9,4,.78); }
+  html.nexora-golden-edition #auth-screen #auth-password-input:focus { border-color: rgba(255,224,151,.72); box-shadow: 0 0 0 3px rgba(232,189,88,.12),0 0 24px rgba(232,189,88,.08); }
+  html.nexora-golden-edition #auth-screen .nx-login-field-label,
+  html.nexora-golden-edition #auth-screen .nx-login-input-wrap > i { color: #d8b86c; }
+  html.nexora-golden-edition #auth-screen .nx-login-footer { border-color: rgba(232,189,88,.17); color: #8f7a4e; }
+  html.nexora-golden-edition #auth-screen .nx-login-footer-status { color: #b59a5b; }
+  html.nexora-golden-edition #auth-screen .nx-login-recovery { border-color: rgba(232,189,88,.26); background: rgba(20,15,7,.92); }
+  html.nexora-golden-edition #auth-screen .nx-login-recovery-title,
+  html.nexora-golden-edition #auth-screen .nx-login-forgot { color: #f0ca70; }
+
+  @media (max-width: 520px) {
+    #auth-screen { padding: 12px !important; }
+    #auth-screen > .nx-login-shell { width: 100% !important; max-width: 440px !important; max-height: 94vh !important; border-radius: 25px !important; padding: 26px 21px 20px !important; }
+    #auth-screen .nx-login-emblem { width: 62px; height: 62px; border-radius: 20px; margin-bottom: 15px; }
+    #auth-screen .nx-login-emblem span { font-size: 33px; }
+    #auth-screen .nx-login-topline { margin-bottom: 11px; }
+    #auth-screen .nx-login-eyebrow { font-size: 8px; letter-spacing: .11em; }
+    #auth-screen .nx-login-mode { font-size: 7px; }
+    #auth-screen .nx-login-title { font-size: 26px !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #auth-screen.nexora-auth-enter > .nx-login-shell > .nx-login-emblem,
+    #auth-screen.nexora-auth-enter > .nx-login-shell > .nx-login-topline,
+    #auth-screen.nexora-auth-enter > .nx-login-shell > .nx-login-title,
+    #auth-screen.nexora-auth-enter > .nx-login-shell > .nx-login-subtitle,
+    #auth-screen.nexora-auth-enter > .nx-login-shell > .nx-login-connection,
+    #auth-screen.nexora-auth-enter > .nx-login-shell > .nx-login-controls { animation-duration: .55s !important; }
+  }
+</style>
+
+
+<style id="nexora-v137-lock-wait-clock-styles">
+  /* v1.3.7: lock returns to a boot-like waiting scene before presenting the login card. */
+  #nexora-lock-return-screen {
+    position: fixed; inset: 0; z-index: 2147483645; display: grid; place-items: center;
+    overflow: hidden; isolation: isolate; color: #e2e8f0;
+    background:
+      radial-gradient(ellipse at 50% 42%, rgba(8,145,178,.22), transparent 42%),
+      radial-gradient(ellipse at 50% 105%, rgba(30,64,175,.16), transparent 45%),
+      linear-gradient(145deg,#030611 0%,#071226 52%,#030611 100%);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateZ(0);
+  }
+  #nexora-lock-return-screen::before {
+    content: ""; position: absolute; inset: -40%; z-index: -1; pointer-events: none;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 54px, rgba(103,232,249,.045) 55px 56px),
+      repeating-linear-gradient(90deg, transparent 0 54px, rgba(103,232,249,.045) 55px 56px);
+    transform: perspective(500px) rotateX(58deg) scale(1.6) translateY(8%);
+    transform-origin: center bottom; opacity: .5;
+  }
+  #nexora-lock-return-screen.nexora-lock-visible {
+    opacity: 1; visibility: visible; pointer-events: auto;
+    animation: nx137-lock-scene-in 520ms cubic-bezier(.2,.82,.2,1) both;
+  }
+  #nexora-lock-return-screen.nexora-lock-exit {
+    opacity:1; visibility:visible; pointer-events: none;
+    animation: nx137-lock-scene-out 420ms cubic-bezier(.55,.02,.8,.22) both;
+  }
+  #nexora-lock-return-screen .nx137-lock-content {
+    width: min(92vw,560px); display:flex; flex-direction:column; align-items:center;
+    gap:15px; text-align:center; padding:32px 20px; position:relative;
+  }
+  #nexora-lock-return-screen .nx137-lock-emblem {
+    width:88px; height:88px; display:grid; place-items:center; position:relative;
+    border:1px solid rgba(103,232,249,.42); border-radius:26px;
+    color:#cffafe; font:700 42px/1 Inter,system-ui,sans-serif;
+    background:linear-gradient(145deg,rgba(8,145,178,.25),rgba(15,23,42,.9));
+    box-shadow:0 0 48px rgba(34,211,238,.2),inset 0 0 25px rgba(34,211,238,.08);
+    opacity:0; transform:translate3d(0,18px,0) scale(.72) rotate(-12deg);
+  }
+  #nexora-lock-return-screen.nexora-lock-visible .nx137-lock-emblem {
+    animation:nx137-lock-emblem-in 700ms .06s cubic-bezier(.18,.9,.22,1) both;
+  }
+  #nexora-lock-return-screen .nx137-lock-orbit {
+    position:absolute; inset:-15px; border:1px dashed rgba(103,232,249,.3); border-radius:34px;
+  }
+  #nexora-lock-return-screen .nx137-lock-orbit::after {
+    content:""; position:absolute; width:7px; height:7px; top:9px; left:50%;
+    border-radius:50%; background:#a5f3fc; box-shadow:0 0 16px 4px rgba(34,211,238,.5);
+  }
+  #nexora-lock-return-screen.nexora-lock-visible .nx137-lock-orbit { animation:nx137-lock-orbit 5s linear infinite; }
+  #nexora-lock-return-screen .nx137-lock-brand {
+    color:#f8fafc; font:900 clamp(28px,5vw,42px)/1 Inter,system-ui,sans-serif;
+    letter-spacing:.16em; opacity:0; transform:translate3d(0,12px,0);
+  }
+  #nexora-lock-return-screen .nx137-lock-brand span { color:#67e8f9; }
+  #nexora-lock-return-screen.nexora-lock-visible .nx137-lock-brand {
+    animation:nx137-lock-copy-in 570ms .18s cubic-bezier(.2,.8,.2,1) both;
+  }
+  #nexora-lock-return-screen .nx137-lock-caption {
+    color:#67e8f9; font:800 9px/1.5 Inter,system-ui,sans-serif; letter-spacing:.28em;
+    opacity:0; transform:translate3d(0,10px,0);
+  }
+  #nexora-lock-return-screen.nexora-lock-visible .nx137-lock-caption {
+    animation:nx137-lock-copy-in 520ms .29s ease-out both;
+  }
+  #nexora-lock-return-screen .nx137-lock-status {
+    min-height:16px; margin-top:4px; color:#a5f3fc;
+    font:700 10px/1.5 Inter,system-ui,sans-serif; letter-spacing:.19em;
+    opacity:0; transform:translate3d(0,8px,0);
+  }
+  #nexora-lock-return-screen.nexora-lock-visible .nx137-lock-status {
+    animation:nx137-lock-copy-in 480ms .4s ease-out both;
+  }
+  #nexora-lock-return-screen .nx137-lock-track {
+    width:min(68vw,320px); height:5px; overflow:hidden; margin-top:7px;
+    border:1px solid rgba(103,232,249,.19); border-radius:99px;
+    background:rgba(148,163,184,.13); box-shadow:0 0 24px rgba(34,211,238,.07);
+  }
+  #nexora-lock-return-screen .nx137-lock-track i {
+    display:block; width:100%; height:100%; border-radius:inherit;
+    background:linear-gradient(90deg,#0891b2,#67e8f9,#e0f2fe);
+    box-shadow:0 0 15px rgba(103,232,249,.65);
+    transform:scaleX(0); transform-origin:left center;
+  }
+  #nexora-lock-return-screen .nx137-lock-hint {
+    color:#64748b; font:700 9px/1.5 Inter,system-ui,sans-serif; letter-spacing:.2em;
+  }
+  /* Clickable clock: appears at bottom-left only while the device is locked. */
+  #nexora-lock-clock {
+    position:fixed; left:max(22px,env(safe-area-inset-left)); bottom:max(22px,env(safe-area-inset-bottom));
+    z-index:2147483647; display:none; align-items:flex-end; flex-direction:column; gap:10px;
+    color:#e2e8f0; font-family:Inter,system-ui,sans-serif;
+  }
+  #nexora-lock-clock.nexora-clock-visible { display:flex; animation:nx137-clock-in 420ms cubic-bezier(.2,.82,.2,1) both; }
+  #nexora-lock-clock .nx137-clock-trigger {
+    min-height:42px; display:flex; align-items:center; gap:9px; padding:0 15px;
+    border:1px solid rgba(103,232,249,.25); border-radius:14px;
+    color:#cbd5e1; background:rgba(5,15,31,.82); cursor:pointer;
+    box-shadow:0 10px 32px rgba(0,0,0,.28); backdrop-filter:blur(14px);
+    transition:transform .22s ease,border-color .22s ease,background .22s ease;
+    font-size:11px; font-weight:800; letter-spacing:.08em;
+  }
+  #nexora-lock-clock .nx137-clock-trigger:hover { transform:translateY(-2px); border-color:rgba(103,232,249,.65); background:rgba(8,35,53,.94); }
+  #nexora-lock-clock .nx137-clock-trigger:focus-visible { outline:2px solid #67e8f9; outline-offset:3px; }
+  #nexora-lock-clock .nx137-clock-trigger-icon { font-size:18px; color:#67e8f9; }
+  #nexora-lock-clock .nx137-clock-panel {
+    display:none; width:min(270px,calc(100vw - 36px)); padding:18px 20px;
+    border:1px solid rgba(103,232,249,.28); border-radius:18px;
+    background:linear-gradient(145deg,rgba(8,20,38,.97),rgba(3,9,22,.97));
+    box-shadow:0 22px 65px rgba(0,0,0,.48),0 0 36px rgba(34,211,238,.09);
+    backdrop-filter:blur(18px); transform-origin:bottom left;
+  }
+  #nexora-lock-clock.nexora-clock-open .nx137-clock-panel { display:block; animation:nx137-clock-panel-in 260ms cubic-bezier(.18,.9,.24,1) both; }
+  #nexora-lock-clock .nx137-clock-eyebrow { color:#67e8f9; font-size:9px; font-weight:900; letter-spacing:.2em; }
+  #nexora-lock-clock .nx137-clock-time { margin-top:8px; color:#f8fafc; font-size:38px; line-height:1.05; font-weight:800; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+  #nexora-lock-clock .nx137-clock-date { margin-top:8px; color:#cbd5e1; font-size:12px; line-height:1.5; }
+  #nexora-lock-clock .nx137-clock-zone { margin-top:12px; padding-top:10px; border-top:1px solid rgba(148,163,184,.16); color:#64748b; font-size:9px; font-weight:800; letter-spacing:.14em; }
+  @keyframes nx137-lock-scene-in { from{opacity:0;transform:scale(1.025)} to{opacity:1;transform:scale(1)} }
+  @keyframes nx137-lock-scene-out { from{opacity:1;transform:scale(1)} to{opacity:0;transform:scale(1.025)} }
+  @keyframes nx137-lock-emblem-in { 0%{opacity:0;transform:translate3d(0,18px,0) scale(.72) rotate(-12deg)} 72%{opacity:1;transform:translate3d(0,-2px,0) scale(1.05) rotate(3deg)} 100%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0)} }
+  @keyframes nx137-lock-orbit { to{transform:rotate(360deg)} }
+  @keyframes nx137-lock-copy-in { from{opacity:0;transform:translate3d(0,10px,0)} to{opacity:1;transform:translate3d(0,0,0)} }
+  @keyframes nx137-clock-in { from{opacity:0;transform:translate3d(-12px,10px,0)} to{opacity:1;transform:translate3d(0,0,0)} }
+  @keyframes nx137-clock-panel-in { from{opacity:0;transform:translate3d(0,8px,0) scale(.96)} to{opacity:1;transform:translate3d(0,0,0) scale(1)} }
+  html.nexora-golden-edition #nexora-lock-return-screen {
+    background:radial-gradient(ellipse at 50% 42%,rgba(180,126,30,.2),transparent 42%),
+      radial-gradient(ellipse at 50% 105%,rgba(120,82,20,.15),transparent 45%),
+      linear-gradient(145deg,#080705 0%,#171105 52%,#080705 100%);
+  }
+  html.nexora-golden-edition #nexora-lock-return-screen .nx137-lock-emblem {
+    color:#fff0b8; border-color:rgba(232,189,88,.48);
+    background:linear-gradient(145deg,rgba(154,104,27,.34),rgba(20,15,7,.92));
+    box-shadow:0 0 48px rgba(232,189,88,.2),inset 0 0 25px rgba(232,189,88,.08);
+  }
+  html.nexora-golden-edition #nexora-lock-return-screen .nx137-lock-brand span,
+  html.nexora-golden-edition #nexora-lock-return-screen .nx137-lock-caption,
+  html.nexora-golden-edition #nexora-lock-return-screen .nx137-lock-status { color:#e8bd58; }
+  html.nexora-golden-edition #nexora-lock-return-screen .nx137-lock-track i { background:linear-gradient(90deg,#9a681b,#e8bd58 55%,#fff0b8); }
+  html.nexora-golden-edition #nexora-lock-clock .nx137-clock-trigger,
+  html.nexora-golden-edition #nexora-lock-clock .nx137-clock-panel { border-color:rgba(232,189,88,.35); }
+  html.nexora-golden-edition #nexora-lock-clock .nx137-clock-trigger-icon,
+  html.nexora-golden-edition #nexora-lock-clock .nx137-clock-eyebrow { color:#e8bd58; }
+  @media (max-width:520px) {
+    #nexora-lock-clock { left:14px; bottom:max(14px,env(safe-area-inset-bottom)); }
+    #nexora-lock-clock .nx137-clock-trigger { min-height:40px; padding:0 12px; }
+    #nexora-lock-return-screen .nx137-lock-emblem { width:76px;height:76px;border-radius:22px; }
+  }
+</style>
+
+<style id="nexora-ruby-edition-theme">
+
+  /* Rare NEXORA Golden Edition: applied to one in four fresh launches. */
+  html.nexora-ruby-edition {
+    --nexora-gold-bright: #ffc5cf;
+    --nexora-gold: #e34b66;
+    --nexora-gold-deep: #922b42;
+    --nexora-gold-glow: rgba(227,75,102,.25);
+    color-scheme: dark;
+  }
+
+  /* Boot screen: gold orbit, emblem and progress line. */
+  html.nexora-ruby-edition #nexora-boot-sequence {
+    color: #ffe7eb !important;
+    background:
+      radial-gradient(ellipse at 50% 42%, rgba(227,75,102,.23), transparent 43%),
+      radial-gradient(ellipse at 50% 105%, rgba(117,32,54,.18), transparent 48%),
+      linear-gradient(145deg,#090609 0%,#1a1408 52%,#070705 100%) !important;
+  }
+  html.nexora-ruby-edition #nexora-boot-sequence::before {
+    background: repeating-linear-gradient(0deg, transparent 0 54px, rgba(255,183,196,.055) 55px 56px),
+                repeating-linear-gradient(90deg, transparent 0 54px, rgba(255,183,196,.055) 55px 56px) !important;
+  }
+  html.nexora-ruby-edition #nexora-boot-sequence .nexora-boot-emblem::before,
+  html.nexora-ruby-edition #nexora-boot-sequence .nexora-boot-emblem::after {
+    border-color: rgba(255,183,196,.64) !important;
+    box-shadow: 0 0 26px rgba(227,75,102,.16);
+  }
+  html.nexora-ruby-edition #nexora-boot-sequence .nexora-boot-orbit {
+    border-color: rgba(227,75,102,.46) !important;
+  }
+  html.nexora-ruby-edition #nexora-boot-sequence .nexora-boot-orbit::after {
+    background: #ffc5cf !important;
+    box-shadow: 0 0 18px 4px rgba(227,75,102,.65) !important;
+  }
+  html.nexora-ruby-edition #nexora-boot-sequence .nexora-boot-symbol,
+  html.nexora-ruby-edition #nexora-boot-sequence .nexora-boot-name,
+  html.nexora-ruby-edition #nexora-boot-sequence .nexora-boot-name span,
+  html.nexora-ruby-edition #nexora-boot-sequence .nexora-boot-percent,
+  html.nexora-ruby-edition #nexora-boot-sequence .nexora-boot-caption,
+  html.nexora-ruby-edition #nexora-boot-sequence .nexora-boot-status {
+    color: #ffc0cb !important;
+    text-shadow: 0 0 22px rgba(227,75,102,.22);
+  }
+  html.nexora-ruby-edition #nexora-boot-sequence .nexora-boot-track {
+    border-color: rgba(227,75,102,.38) !important;
+    background: rgba(70,20,34,.38) !important;
+    box-shadow: 0 0 26px rgba(227,75,102,.10) !important;
+  }
+  html.nexora-ruby-edition #nexora-boot-sequence .nexora-boot-track i {
+    background: linear-gradient(90deg,#7b2438,#e34b66 55%,#ffe0e5) !important;
+    box-shadow: 0 0 18px rgba(227,75,102,.55) !important;
+  }
+
+  /* Welcome screen: unmistakable dark-gold luxury treatment. */
+  html.nexora-ruby-edition #nexora-welcome-screen {
+    color: #fff0f2 !important;
+    background:
+      radial-gradient(ellipse at 50% 30%, rgba(227,75,102,.22), transparent 48%),
+      radial-gradient(ellipse at 50% 100%, rgba(110,28,49,.18), transparent 52%),
+      linear-gradient(145deg,#13080d 0%,#210a12 52%,#090609 100%) !important;
+  }
+  html.nexora-ruby-edition #nexora-welcome-screen::before {
+    background: radial-gradient(circle, rgba(227,75,102,.24) 0%, rgba(227,75,102,.065) 42%, transparent 70%) !important;
+  }
+  html.nexora-ruby-edition #nexora-welcome-screen::after {
+    background: linear-gradient(115deg,transparent 25%,rgba(255,183,196,.10) 48%,transparent 68%) !important;
+  }
+  html.nexora-ruby-edition #nexora-welcome-card {
+    border-color: rgba(227,75,102,.48) !important;
+    background: linear-gradient(150deg,rgba(24,19,9,.96),rgba(9,8,6,.94)) !important;
+    box-shadow: 0 30px 90px rgba(0,0,0,.58), 0 0 0 1px rgba(227,75,102,.08), 0 0 72px rgba(227,75,102,.14) !important;
+  }
+  html.nexora-ruby-edition #nexora-welcome-logo {
+    color: #ffc5cf !important;
+    background: linear-gradient(145deg,rgba(227,75,102,.20),rgba(125,83,17,.15)) !important;
+    border-color: rgba(255,183,196,.52) !important;
+    box-shadow: inset 0 0 22px rgba(227,75,102,.10), 0 0 30px rgba(227,75,102,.12) !important;
+  }
+  html.nexora-ruby-edition #nexora-welcome-screen .nexora-kicker {
+    color: #ff8fa4 !important;
+    text-shadow: 0 0 18px rgba(227,75,102,.26);
+  }
+  html.nexora-ruby-edition #nexora-welcome-screen h1 {
+    color: #ffe2e7 !important;
+    text-shadow: 0 0 28px rgba(227,75,102,.20);
+  }
+  html.nexora-ruby-edition #nexora-welcome-screen p { color: #efd4d9 !important; }
+  html.nexora-ruby-edition #nexora-welcome-screen .nexora-subtitle { color: #b98f99 !important; }
+  html.nexora-ruby-edition #nexora-welcome-continue,
+  html.nexora-ruby-edition #nexora-wake-button {
+    color: #250b12 !important;
+    border-color: rgba(255,197,207,.72) !important;
+    background: linear-gradient(115deg,#922b42 0%,#e34b66 48%,#ffe0e5 100%) !important;
+    box-shadow: 0 12px 32px rgba(190,48,78,.24), inset 0 1px 0 rgba(255,255,255,.32) !important;
+  }
+  html.nexora-ruby-edition #nexora-welcome-foot { color: #986a76 !important; }
+  #nexora-golden-badge,
+  #nexora-login-golden-badge {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: fit-content;
+    margin: 0 auto 16px;
+    padding: 7px 12px;
+    border: 1px solid rgba(227,75,102,.48);
+    border-radius: 999px;
+    color: #ffc5cf;
+    background: linear-gradient(100deg,rgba(139,31,57,.18),rgba(227,75,102,.10));
+    font: 900 9px/1 Inter,system-ui,sans-serif;
+    letter-spacing: .16em;
+    text-shadow: 0 0 14px rgba(227,75,102,.25);
+    box-shadow: 0 0 24px rgba(227,75,102,.08);
+  }
+  html.nexora-ruby-edition #nexora-golden-badge,
+  html.nexora-ruby-edition #nexora-login-golden-badge {
+    display: flex;
+    animation: nx-golden-badge-in .8s .16s cubic-bezier(.16,1,.3,1) both;
+  }
+  @keyframes nx-golden-badge-in {
+    from { opacity: 0; transform: translateY(9px) scale(.94); filter: blur(5px); }
+    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  }
+
+  /* Login screen and its main action. */
+  html.nexora-ruby-edition #auth-screen {
+    background:
+      radial-gradient(ellipse at 50% 38%,rgba(227,75,102,.16),transparent 48%),
+      rgba(7,6,4,.96) !important;
+  }
+  html.nexora-ruby-edition #auth-screen > .glass-panel {
+    position: relative;
+    border-color: rgba(227,75,102,.42) !important;
+    background: linear-gradient(150deg,rgba(28,22,10,.97),rgba(7,7,5,.97)) !important;
+    box-shadow: 0 28px 90px rgba(0,0,0,.58),0 0 58px rgba(227,75,102,.12) !important;
+  }
+  html.nexora-ruby-edition #auth-screen .glass-panel > div:first-of-type {
+    color: #ffc5cf !important;
+    border-color: rgba(227,75,102,.50) !important;
+    background: rgba(139,31,57,.20) !important;
+    box-shadow: 0 0 30px rgba(227,75,102,.12) !important;
+  }
+  html.nexora-ruby-edition #auth-screen h2 { color: #ffe2e7 !important; }
+  html.nexora-ruby-edition #auth-btn {
+    color: #250b12 !important;
+    background: linear-gradient(110deg,#922b42,#e34b66 52%,#ffe0e5) !important;
+    box-shadow: 0 10px 32px rgba(190,48,78,.24) !important;
+  }
+  html.nexora-ruby-edition #forgot-password-btn,
+  html.nexora-ruby-edition #password-recovery-panel > p:first-child { color: #ff8fa4 !important; }
+
+  /* Keep a subtle warm grid across the workspace after login. */
+  html.nexora-ruby-edition .grid-overlay {
+    background-image: linear-gradient(to right, rgba(227,75,102,.035) 1px, transparent 1px),
+                      linear-gradient(to bottom, rgba(227,75,102,.035) 1px, transparent 1px) !important;
+  }
+
+  /* Keep the rare accent visible after login and when opening apps. */
+  html.nexora-ruby-edition .glass-panel {
+    border-color: rgba(194,65,89,.28) !important;
+    box-shadow: 0 18px 48px rgba(0,0,0,.28),0 0 26px rgba(194,65,89,.045);
+  }
+  html.nexora-ruby-edition #dock-bar,
+  html.nexora-ruby-edition #app-drawer-panel {
+    border-color: rgba(227,75,102,.44) !important;
+    box-shadow: 0 0 34px rgba(194,65,89,.12),0 18px 48px rgba(0,0,0,.42) !important;
+  }
+  html.nexora-ruby-edition #dock-bar .dock-grip,
+  html.nexora-ruby-edition #dock-bar #dock-swipe-handle > i {
+    color: #ff8fa4 !important;
+    background-color: #d74663 !important;
+  }
+  html.nexora-ruby-edition #dock-swipe-handle { color: #f0c2cb !important; }
+  html.nexora-ruby-edition #app-drawer-panel h3,
+  html.nexora-ruby-edition #app-drawer-panel .text-cyan-300,
+  html.nexora-ruby-edition #app-drawer-panel .text-sky-300 {
+    color: #ff8fa4 !important;
+  }
+  html.nexora-ruby-edition .text-cyan-300,
+  html.nexora-ruby-edition .text-cyan-400,
+  html.nexora-ruby-edition .text-sky-300,
+  html.nexora-ruby-edition .text-sky-200 {
+    color: #e34b66 !important;
+  }
+  html.nexora-ruby-edition .border-cyan-400\/40,
+  html.nexora-ruby-edition .border-cyan-500\/30,
+  html.nexora-ruby-edition .border-sky-400\/40 {
+    border-color: rgba(227,75,102,.38) !important;
+  }
+  html.nexora-ruby-edition #nexora-sleep-screen {
+    background: radial-gradient(ellipse at 50% 42%,rgba(227,75,102,.16),transparent 48%),#080704 !important;
+  }
+  html.nexora-ruby-edition #nexora-sleep-card {
+    border-color: rgba(227,75,102,.42) !important;
+    background: rgba(18,14,7,.94) !important;
+    box-shadow: 0 24px 72px rgba(0,0,0,.55),0 0 42px rgba(227,75,102,.10) !important;
+  }
+  html.nexora-ruby-edition #nexora-sleep-card h2 { color: #ffe2e7 !important; }
+
+  @media (max-width: 520px) {
+    html.nexora-ruby-edition #nexora-welcome-card { box-shadow: 0 22px 62px rgba(0,0,0,.60),0 0 38px rgba(227,75,102,.12) !important; }
+    #nexora-golden-badge { font-size: 8px; letter-spacing: .11em; }
+  }
+
+  /* Rare Golden Edition gets the same new layout with a complete warm-metal treatment. */
+  html.nexora-ruby-edition #auth-screen {
+    background:
+      radial-gradient(ellipse at 50% 20%,rgba(227,75,102,.18),transparent 43%),
+      radial-gradient(ellipse at 12% 82%,rgba(139,31,57,.12),transparent 38%),
+      linear-gradient(145deg,#13080d 0%,#151007 52%,#080705 100%) !important;
+  }
+  html.nexora-ruby-edition #auth-screen::before {
+    background-image: linear-gradient(rgba(227,75,102,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(227,75,102,.05) 1px,transparent 1px);
+  }
+  html.nexora-ruby-edition #auth-screen::after { border-color: rgba(227,75,102,.12); box-shadow: 0 0 0 42px rgba(227,75,102,.025),0 0 0 90px rgba(227,75,102,.016); }
+  html.nexora-ruby-edition #auth-screen > .nx-login-shell {
+    border-color: rgba(227,75,102,.42) !important;
+    background: radial-gradient(ellipse at 50% -5%,rgba(227,75,102,.18),transparent 46%),linear-gradient(155deg,rgba(31,24,11,.985),rgba(10,8,5,.99) 68%) !important;
+    box-shadow: 0 34px 100px rgba(0,0,0,.62),0 0 72px rgba(227,75,102,.11),inset 0 1px 0 rgba(255,235,239,.08) !important;
+  }
+  html.nexora-ruby-edition #auth-screen > .nx-login-shell::before { background: linear-gradient(90deg,transparent,rgba(255,225,156,.82),transparent); }
+  html.nexora-ruby-edition #auth-screen .nx-login-emblem {
+    color: #ffe0e5;
+    border-color: rgba(255,183,196,.55);
+    background: linear-gradient(145deg,rgba(139,31,57,.34),rgba(68,18,32,.35));
+    box-shadow: 0 12px 34px rgba(190,48,78,.18),inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  html.nexora-ruby-edition #auth-screen .nx-login-emblem::before { border-color: rgba(227,75,102,.24); }
+  html.nexora-ruby-edition #auth-screen .nx-login-emblem span { text-shadow: 0 0 26px rgba(227,75,102,.58); }
+  html.nexora-ruby-edition #auth-screen .nx-login-eyebrow,
+  html.nexora-ruby-edition #auth-screen .nx-login-title,
+  html.nexora-ruby-edition #auth-screen .nx-login-footer > span:first-child { color: #ffe9ad !important; }
+  html.nexora-ruby-edition #auth-screen .nx-login-live-dot { background: #efd080; box-shadow: 0 0 10px rgba(255,143,164,.75); }
+  html.nexora-ruby-edition #auth-screen .nx-login-mode,
+  html.nexora-ruby-edition #auth-screen .nx-login-subtitle { color: #b98f99 !important; }
+  html.nexora-ruby-edition #auth-screen .nx-login-connection { color: #e6c0c7; border-color: rgba(227,75,102,.23); background: rgba(112,27,48,.12); }
+  html.nexora-ruby-edition #auth-screen .nx-login-connection i { color: #e34b66; }
+  html.nexora-ruby-edition #auth-screen #auth-password-input { border-color: rgba(227,75,102,.28); background: rgba(12,9,4,.78); }
+  html.nexora-ruby-edition #auth-screen #auth-password-input:focus { border-color: rgba(255,183,196,.72); box-shadow: 0 0 0 3px rgba(227,75,102,.12),0 0 24px rgba(227,75,102,.08); }
+  html.nexora-ruby-edition #auth-screen .nx-login-field-label,
+  html.nexora-ruby-edition #auth-screen .nx-login-input-wrap > i { color: #e38a9d; }
+  html.nexora-ruby-edition #auth-screen .nx-login-footer { border-color: rgba(227,75,102,.17); color: #8a5b66; }
+  html.nexora-ruby-edition #auth-screen .nx-login-footer-status { color: #c07b8a; }
+  html.nexora-ruby-edition #auth-screen .nx-login-recovery { border-color: rgba(227,75,102,.26); background: rgba(20,15,7,.92); }
+  html.nexora-ruby-edition #auth-screen .nx-login-recovery-title,
+  html.nexora-ruby-edition #auth-screen .nx-login-forgot { color: #ff8fa4; }
+
+
+  html.nexora-ruby-edition #nexora-lock-return-screen {
+    background:radial-gradient(ellipse at 50% 42%,rgba(120,30,52,.2),transparent 42%),
+      radial-gradient(ellipse at 50% 105%,rgba(80,21,37,.15),transparent 45%),
+      linear-gradient(145deg,#080705 0%,#171105 52%,#080705 100%);
+  }
+  html.nexora-ruby-edition #nexora-lock-return-screen .nx137-lock-emblem {
+    color:#ffe0e5; border-color:rgba(227,75,102,.48);
+    background:linear-gradient(145deg,rgba(154,104,27,.34),rgba(20,15,7,.92));
+    box-shadow:0 0 48px rgba(227,75,102,.2),inset 0 0 25px rgba(227,75,102,.08);
+  }
+  html.nexora-ruby-edition #nexora-lock-return-screen .nx137-lock-brand span,
+  html.nexora-ruby-edition #nexora-lock-return-screen .nx137-lock-caption,
+  html.nexora-ruby-edition #nexora-lock-return-screen .nx137-lock-status { color:#e34b66; }
+  html.nexora-ruby-edition #nexora-lock-return-screen .nx137-lock-track i { background:linear-gradient(90deg,#7b2438,#e34b66 55%,#ffe0e5); }
+  html.nexora-ruby-edition #nexora-lock-clock .nx137-clock-trigger,
+  html.nexora-ruby-edition #nexora-lock-clock .nx137-clock-panel { border-color:rgba(227,75,102,.35); }
+  html.nexora-ruby-edition #nexora-lock-clock .nx137-clock-trigger-icon,
+  html.nexora-ruby-edition #nexora-lock-clock .nx137-clock-eyebrow { color:#e34b66; }
+
+</style>
+<style id="nexora-amethyst-edition-theme">
+
+  /* Rare NEXORA Golden Edition: applied to one in four fresh launches. */
+  html.nexora-amethyst-edition {
+    --nexora-gold-bright: #e2ccff;
+    --nexora-gold: #a879e8;
+    --nexora-gold-deep: #56358f;
+    --nexora-gold-glow: rgba(168,121,232,.25);
+    color-scheme: dark;
+  }
+
+  /* Boot screen: gold orbit, emblem and progress line. */
+  html.nexora-amethyst-edition #nexora-boot-sequence {
+    color: #f4edff !important;
+    background:
+      radial-gradient(ellipse at 50% 42%, rgba(168,121,232,.23), transparent 43%),
+      radial-gradient(ellipse at 50% 105%, rgba(82,53,139,.18), transparent 48%),
+      linear-gradient(145deg,#08060d 0%,#1a1408 52%,#070705 100%) !important;
+  }
+  html.nexora-amethyst-edition #nexora-boot-sequence::before {
+    background: repeating-linear-gradient(0deg, transparent 0 54px, rgba(218,194,255,.055) 55px 56px),
+                repeating-linear-gradient(90deg, transparent 0 54px, rgba(218,194,255,.055) 55px 56px) !important;
+  }
+  html.nexora-amethyst-edition #nexora-boot-sequence .nexora-boot-emblem::before,
+  html.nexora-amethyst-edition #nexora-boot-sequence .nexora-boot-emblem::after {
+    border-color: rgba(218,194,255,.64) !important;
+    box-shadow: 0 0 26px rgba(168,121,232,.16);
+  }
+  html.nexora-amethyst-edition #nexora-boot-sequence .nexora-boot-orbit {
+    border-color: rgba(168,121,232,.46) !important;
+  }
+  html.nexora-amethyst-edition #nexora-boot-sequence .nexora-boot-orbit::after {
+    background: #e2ccff !important;
+    box-shadow: 0 0 18px 4px rgba(168,121,232,.65) !important;
+  }
+  html.nexora-amethyst-edition #nexora-boot-sequence .nexora-boot-symbol,
+  html.nexora-amethyst-edition #nexora-boot-sequence .nexora-boot-name,
+  html.nexora-amethyst-edition #nexora-boot-sequence .nexora-boot-name span,
+  html.nexora-amethyst-edition #nexora-boot-sequence .nexora-boot-percent,
+  html.nexora-amethyst-edition #nexora-boot-sequence .nexora-boot-caption,
+  html.nexora-amethyst-edition #nexora-boot-sequence .nexora-boot-status {
+    color: #d7c0ff !important;
+    text-shadow: 0 0 22px rgba(168,121,232,.22);
+  }
+  html.nexora-amethyst-edition #nexora-boot-sequence .nexora-boot-track {
+    border-color: rgba(168,121,232,.38) !important;
+    background: rgba(48,31,80,.38) !important;
+    box-shadow: 0 0 26px rgba(168,121,232,.10) !important;
+  }
+  html.nexora-amethyst-edition #nexora-boot-sequence .nexora-boot-track i {
+    background: linear-gradient(90deg,#4e2d82,#a879e8 55%,#f0e2ff) !important;
+    box-shadow: 0 0 18px rgba(168,121,232,.55) !important;
+  }
+
+  /* Welcome screen: unmistakable dark-gold luxury treatment. */
+  html.nexora-amethyst-edition #nexora-welcome-screen {
+    color: #f5f0ff !important;
+    background:
+      radial-gradient(ellipse at 50% 30%, rgba(168,121,232,.22), transparent 48%),
+      radial-gradient(ellipse at 50% 100%, rgba(66,43,109,.18), transparent 52%),
+      linear-gradient(145deg,#0d0916 0%,#17102a 52%,#08060d 100%) !important;
+  }
+  html.nexora-amethyst-edition #nexora-welcome-screen::before {
