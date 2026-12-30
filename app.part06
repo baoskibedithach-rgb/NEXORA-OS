@@ -256,25 +256,29 @@
         <section class="rounded-2xl border border-red-400/30 bg-[#120b14] p-3 sm:p-4 space-y-3">
           <div class="flex items-center gap-2"><span class="w-9 h-9 rounded-xl bg-red-600/20 grid place-items-center text-red-300"><i class="fa-brands fa-youtube text-xl"></i></span><div><h3 class="text-xs font-black text-red-200">KẾT NỐI YOUTUBE / LIÊN KẾT VIDEO</h3><p class="text-[9px] text-slate-400 mt-1">Dán link YouTube hoặc URL trực tiếp đến MP4 / WebM / video công khai.</p></div></div>
           <label class="block text-[10px] text-slate-300">Liên kết video
-            <input id="nexora-video-link-input" class="ptos-video-control-input mt-1 w-full" type="url" inputmode="url" placeholder="Dán link YouTube hoặc liên kết video tại đây" autocomplete="url">
+            <input id="nexora-video-link-input" class="ptos-video-control-input mt-1 w-full" type="url" inputmode="url" placeholder="Dán link YouTube hoặc liên kết video tại đây" autocomplete="url" onchange="nexoraConnectVideoLink('video', true)" onkeydown="if(event.key==='Enter'){event.preventDefault();nexoraConnectVideoLink('video', true)}">
           </label>
           <div class="grid grid-cols-2 gap-2">
             <label class="text-[10px] text-slate-300">Thời điểm bắt đầu (giây)<input id="nexora-video-link-start" class="ptos-video-control-input mt-1" type="number" min="0" step="0.1" value="0"></label>
             <label class="text-[10px] text-slate-300">Thời điểm kết thúc (giây)<input id="nexora-video-link-end" class="ptos-video-control-input mt-1" type="number" min="0.1" step="0.1" value="10"></label>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="nexoraConnectVideoLink('video', false)" class="rounded-xl bg-red-600 hover:bg-red-500 px-4 py-2.5 text-[10px] font-black text-white"><i class="fa-solid fa-link mr-1"></i>Kết nối video</button>
+            <button type="button" onclick="nexoraConnectVideoLink('video', true)" class="rounded-xl bg-red-600 hover:bg-red-500 px-4 py-2.5 text-[10px] font-black text-white"><i class="fa-solid fa-play mr-1"></i>Kết nối & phát lặp</button>
             <button type="button" onclick="nexoraConnectVideoLink('video', true)" class="rounded-xl bg-slate-700 hover:bg-slate-600 px-4 py-2.5 text-[10px] font-bold text-white"><i class="fa-solid fa-play mr-1"></i>Xem đoạn đã chọn</button>
             <button type="button" onclick="nexoraSaveVideoLinkFromVideoLibrary()" class="rounded-xl border border-emerald-400/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-4 py-2.5 text-[10px] font-bold text-emerald-200"><i class="fa-solid fa-bookmark mr-1"></i>Lưu liên kết</button>
             <a id="nexora-video-link-open-external" href="#" target="_blank" rel="noopener noreferrer" class="hidden rounded-xl border border-sky-400/40 bg-sky-500/10 px-4 py-2.5 text-[10px] font-bold text-sky-200"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Mở video gốc</a>
           </div>
-          <div class="rounded-xl border border-slate-700 bg-black p-2">
+          <div id="nexora-video-link-screen" class="rounded-xl border border-slate-700 bg-black p-2">
+            <div class="flex items-center justify-between gap-2 pb-2">
+              <span class="text-[9px] text-emerald-200"><i class="fa-solid fa-repeat mr-1"></i>Phát lặp liên tục</span>
+              <button type="button" onclick="nexoraToggleVideoFullscreen()" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-2 text-[9px] font-bold text-white"><i class="fa-solid fa-expand mr-1"></i>Toàn màn hình</button>
+            </div>
             <div id="nexora-video-link-frame-wrap" class="hidden aspect-video w-full overflow-hidden rounded-lg"><iframe id="nexora-video-link-frame" class="h-full w-full" title="Trình phát video liên kết" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
             <video id="nexora-video-link-player" class="hidden w-full max-h-[42vh] rounded-lg bg-black" controls playsinline preload="metadata"></video>
             <div id="nexora-video-link-empty" class="flex min-h-28 items-center justify-center text-center text-[10px] text-slate-500"><span><i class="fa-solid fa-circle-play text-2xl block mb-2 text-sky-300/70"></i>Trình phát sẽ xuất hiện sau khi bạn kết nối liên kết.</span></div>
           </div>
-          <p id="nexora-video-link-status" class="text-[10px] text-slate-400" aria-live="polite">YouTube sẽ phát trong khung nhúng. Với URL video trực tiếp, NEXORA sẽ dùng trình phát video của trình duyệt.</p>
-          <p class="text-[9px] text-amber-200/80">YouTube cần nhận diện trang nhúng qua HTTP Referer. Hãy mở NEXORA từ website HTTPS (ví dụ GitHub Pages), không mở tệp HTML bằng file:// nếu muốn phát YouTube ngay trong cửa sổ. Một số video có thể chặn nhúng; khi đó dùng nút “Mở video gốc”. NEXORA không tải hoặc trích xuất tệp video từ YouTube. Mốc YouTube được làm tròn đến giây nguyên.</p>
+          <p id="nexora-video-link-status" class="text-[10px] text-slate-400" aria-live="polite">Khi dán link hoặc nhấn Enter, NEXORA tự kết nối và phát lặp đoạn đã chọn. Có nút Toàn màn hình để phóng lớn trình phát.</p>
+          <p class="text-[9px] text-amber-200/80">YouTube cần nhận diện trang nhúng qua HTTP Referer. Hãy mở NEXORA từ website HTTPS (ví dụ GitHub Pages), không mở tệp HTML bằng file:// nếu muốn phát YouTube ngay trong cửa sổ. Một số video có thể chặn nhúng; khi đó dùng nút “Mở video gốc”. NEXORA không tải hoặc trích xuất tệp video từ YouTube. Mốc YouTube được làm tròn đến giây nguyên. Phát lặp cần video cho phép nhúng; nút Toàn màn hình mở rộng khung phát.</p>
           <div class="border-t border-slate-700/70 pt-3"><div class="flex items-center justify-between gap-2 mb-2"><b class="text-[10px] text-emerald-200">CÁC LIÊN KẾT ĐÃ LƯU</b><button type="button" onclick="nexoraRenderSavedVideoLinks()" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-[9px] font-bold text-white"><i class="fa-solid fa-rotate mr-1"></i>Làm mới</button></div><div id="nexora-saved-video-links-list" class="space-y-2"><p class="text-[10px] text-slate-500">Đang tải liên kết đã lưu…</p></div></div>
         </section>
         <section class="rounded-2xl border border-fuchsia-400/25 bg-[#090f20] p-3 sm:p-4 space-y-3">
