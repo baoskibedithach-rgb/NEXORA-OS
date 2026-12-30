@@ -575,9 +575,19 @@
         const record={id:'active',blob:file,name:file.name||ptosWallpaperRecord?.name||'NEXORA-video',type:file.type||ptosWallpaperRecord?.type||'video/mp4',size:file.size||ptosWallpaperRecord?.size||0,duration:clip.duration,start:clip.start,end:clip.end,savedAt:Date.now()};
         await ptosWallpaperDBRequest('readwrite',record);
         ptosWallpaperRecord=record;
+        try{localStorage.setItem('nexora-desktop-video-wallpaper',JSON.stringify({kind:'indexeddb'}));}catch(_){}
         const ok=await window.nexoraSetVideoWallpaper({kind:'file',blob:file,start:clip.start,end:clip.end,name:record.name,persist:false});
         if(ok){ptosSetWallpaperStatus('Đã thay màn hình chính bằng video đã chọn. Video sẽ lặp đúng đoạn '+ptosFormatClock(clip.start)+' → '+ptosFormatClock(clip.end)+'.');showToast('Đã thay màn hình bằng video.');}
       }catch(error){ptosSetWallpaperStatus('Không thể thay màn hình: '+(error?.message||'lỗi không xác định'),true);}
+    };
+
+    window.nexoraRestoreUploadedVideoWallpaper = async function(){
+      try{
+        const record=await ptosWallpaperDBRequest('readonly');
+        if(!record?.blob)return false;
+        ptosWallpaperRecord=record;
+        return await window.nexoraSetVideoWallpaper({kind:'file',blob:record.blob,start:record.start,end:record.end,name:record.name,persist:false});
+      }catch(error){console.warn('Không khôi phục được hình nền video:',error);return false;}
     };
 
     function ptosPreviewWallpaperClip(){
