@@ -1,0 +1,1000 @@
+        bloxTray[idx] = null;
+        const cells = piece.cells.length;
+        const cleared = bloxClearLines();
+        if (cleared > 0) {
+          bloxCombo++;
+          const pts = cleared * 50 * bloxCombo + cells * 5;
+          bloxScore += pts;
+          showToast('Xóa ' + cleared + ' · +' + pts + (bloxCombo > 1 ? ' (x' + bloxCombo + ')' : ''));
+        } else {
+          bloxCombo = 0;
+          bloxScore += cells * 5;
+        }
+        if (bloxTray.every(function(x){ return !x; })) bloxRefillTray();
+        if (!bloxAnyMoveLeft()) {
+          bloxOver = true;
+          showToast('Hết nước đi! Điểm: ' + bloxScore);
+        }
+      } else if (hover) {
+        showToast('Không đặt được ở đây');
+      }
+
+      bloxHoverCell = null;
+      bloxRender();
+    }
+
+    function playBloxGame() {
+      if (activeGameLoop) { clearInterval(activeGameLoop); activeGameLoop = null; }
+      if (bloxAnimId) { cancelAnimationFrame(bloxAnimId); bloxAnimId = null; }
+      // cleanup drag
+      window.removeEventListener('pointermove', bloxOnPointerMove);
+      window.removeEventListener('pointerup', bloxOnPointerUp);
+      window.removeEventListener('pointercancel', bloxOnPointerUp);
+      bloxRemoveGhost();
+      bloxDrag = null;
+      bloxHoverCell = null;
+
+      bloxGrid = Array.from({ length: BLOX_N }, function(){ return Array(BLOX_N).fill(null); });
+      bloxTray = [null, null, null];
+      bloxRefillTray();
+      bloxScore = 0;
+      bloxCombo = 0;
+      bloxOver = false;
+
+      const container = document.getElementById('active-game-content');
+      container.innerHTML = [
+        '<div class="flex flex-col items-center gap-3 select-none w-full max-w-md" id="blox-root">',
+        '  <div class="flex items-center gap-3 bg-slate-900 px-5 py-2 rounded-full border border-slate-700 text-sm font-bold">',
+        '    <span class="text-amber-400">Điểm: <span id="blox-score">0</span></span>',
+        '    <span id="blox-over" class="hidden text-rose-400">HẾT NƯỚC ĐI</span>',
+        '  </div>',
+        '  <div id="blox-board" class="rounded-xl bg-slate-950 border-2 border-slate-700 shadow-2xl"></div>',
+        '  <p class="text-[11px] text-slate-400 text-center px-2">Giữ chuột (hoặc ngón tay) trên khối → kéo lên bàn → <b class="text-cyan-400">thả</b> để đặt</p>',
+        '  <div class="w-full max-w-sm rounded-2xl bg-slate-900/80 border border-slate-600 px-3 py-3">',
+        '    <div class="text-[10px] text-slate-500 uppercase tracking-wide mb-2 text-center">Thanh khối · kéo thả</div>',
+        '    <div id="blox-tray" class="flex items-center justify-center gap-3"></div>',
+        '  </div>',
+        '  <button type="button" onclick="playBloxGame()" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold mt-1">Chơi lại</button>',
+        '</div>'
+      ].join('\n');
+
+      bloxRender();
+    }
+
+    // --- GAME 5: RẮN SĂN MỒI ---
+    let snake = []; let food = {}; let snakeDir = 'right'; let snakeScore = 0; 
+    const GRID_SIZE = 20;
+
+    function playSnakeGame() {
+        if(activeGameLoop) clearInterval(activeGameLoop);
+        snake = [{x: 10, y: 10}, {x: 9, y: 10}, {x: 8, y: 10}];
+        snakeDir = 'right'; snakeScore = 0; spawnFood();
+        
+        const container = document.getElementById('active-game-content');
+        container.innerHTML = `
+            <div class="flex flex-col items-center gap-4 outline-none" id="snake-container" tabindex="0">
+                <div class="text-amber-400 font-bold text-xl">ĐIỂM: <span id="snake-score">0</span></div>
+                <div id="snake-board" class="w-[300px] h-[300px] bg-slate-900 border-2 border-slate-700 relative overflow-hidden shadow-2xl rounded-lg"></div>
+                <div class="flex flex-col items-center gap-2 mt-2">
+                    <button onclick="snakeChangeDir('up')" class="w-12 h-12 bg-slate-800 rounded text-white"><i class="fa-solid fa-caret-up"></i></button>
+                    <div class="flex gap-2">
+                        <button onclick="snakeChangeDir('left')" class="w-12 h-12 bg-slate-800 rounded text-white"><i class="fa-solid fa-caret-left"></i></button>
+                        <button onclick="snakeChangeDir('down')" class="w-12 h-12 bg-slate-800 rounded text-white"><i class="fa-solid fa-caret-down"></i></button>
+                        <button onclick="snakeChangeDir('right')" class="w-12 h-12 bg-slate-800 rounded text-white"><i class="fa-solid fa-caret-right"></i></button>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">Có thể dùng phím mũi tên hoặc WASD trên bàn phím.</p>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('active-game-content').focus();
+        document.getElementById('active-game-content').onkeydown = (e) => {
+            if(['ArrowUp', 'w', 'W'].includes(e.key)) snakeChangeDir('up');
+            if(['ArrowDown', 's', 'S'].includes(e.key)) snakeChangeDir('down');
+            if(['ArrowLeft', 'a', 'A'].includes(e.key)) snakeChangeDir('left');
+            if(['ArrowRight', 'd', 'D'].includes(e.key)) snakeChangeDir('right');
+            if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault(); // chặn cuộn trang
+        };
+
+        activeGameLoop = setInterval(gameLoopSnake, 150);
+    }
+    
+    function spawnFood() {
+        food = { x: Math.floor(Math.random() * GRID_SIZE), y: Math.floor(Math.random() * GRID_SIZE) };
+        // Đảm bảo không trùng vào thân rắn
+        if(snake.some(s => s.x === food.x && s.y === food.y)) spawnFood();
+    }
+    
+    function snakeChangeDir(newDir) {
+        if(newDir === 'up' && snakeDir !== 'down') snakeDir = 'up';
+        if(newDir === 'down' && snakeDir !== 'up') snakeDir = 'down';
+        if(newDir === 'left' && snakeDir !== 'right') snakeDir = 'left';
+        if(newDir === 'right' && snakeDir !== 'left') snakeDir = 'right';
+    }
+
+    function gameLoopSnake() {
+        let head = { ...snake[0] };
+        if(snakeDir === 'up') head.y -= 1;
+        if(snakeDir === 'down') head.y += 1;
+        if(snakeDir === 'left') head.x -= 1;
+        if(snakeDir === 'right') head.x += 1;
+
+        // Check đâm tường
+        if(head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE) return gameOverSnake();
+        // Check đâm vào chính mình
+        if(snake.some(s => s.x === head.x && s.y === head.y)) return gameOverSnake();
+
+        snake.unshift(head); // Thêm đầu mới
+
+        // Ăn mồi
+        if(head.x === food.x && head.y === food.y) {
+            snakeScore += 10;
+            document.getElementById('snake-score').innerText = snakeScore;
+            spawnFood();
+        } else {
+            snake.pop(); // Không ăn thì cắt đuôi
+        }
+        
+        drawSnake();
+    }
+
+    function drawSnake() {
+        const board = document.getElementById('snake-board');
+        if(!board) return;
+        board.innerHTML = '';
+        
+        const cellSize = 300 / GRID_SIZE; // px
+
+        // Vẽ rắn
+        snake.forEach((segment, idx) => {
+            const el = document.createElement('div');
+            el.style.position = 'absolute';
+            el.style.width = `${cellSize}px`; el.style.height = `${cellSize}px`;
+            el.style.left = `${segment.x * cellSize}px`; el.style.top = `${segment.y * cellSize}px`;
+            el.className = idx === 0 ? 'bg-green-400 rounded-sm z-10' : 'bg-green-600 rounded-sm';
+            board.appendChild(el);
+        });
+
+        // Vẽ mồi
+        const foodEl = document.createElement('div');
+        foodEl.style.position = 'absolute';
+        foodEl.style.width = `${cellSize}px`; foodEl.style.height = `${cellSize}px`;
+        foodEl.style.left = `${food.x * cellSize}px`; foodEl.style.top = `${food.y * cellSize}px`;
+        foodEl.className = 'bg-rose-500 rounded-full shadow-[0_0_10px_rgba(244,63,94,0.8)]';
+        board.appendChild(foodEl);
+    }
+
+    function gameOverSnake() {
+        clearInterval(activeGameLoop); activeGameLoop = null;
+        const board = document.getElementById('snake-board');
+        board.innerHTML += `
+            <div class="absolute inset-0 bg-black/80 flex flex-col items-center justify-center z-20">
+                <div class="text-rose-500 font-bold text-2xl mb-2">GAME OVER</div>
+                <button onclick="playSnakeGame()" class="px-4 py-2 bg-amber-500 text-white rounded font-bold text-sm">Chơi Lại</button>
+            </div>
+        `;
+    }
+
+    // ----- APP 3: QUẢN LÝ TỆP TIN + DOCK ỨNG DỤNG -----
+    let ptosFiles = (() => {
+      try {
+        const stored = JSON.parse(window.__PTOS_SAFE_STORAGE__.getItem('ptos_files') || '[]');
+        return Array.isArray(stored) ? stored : [];
+      } catch (error) {
+        console.warn('Kho ứng dụng PTOS không hợp lệ; bắt đầu với kho trống.', error);
+        return [];
+      }
+    })();
+    let currentFileAppId = null;
+    const DOCK_VISIBLE_MAX = 4; // từ 4 app trở lên → hiện Kho ứng dụng
+
+    const SYSTEM_APPS = [
+      { id: 'sys-chem', kind: 'system', name: 'Thí nghiệm', icon: 'fa-flask-vial', gradient: 'from-emerald-500 to-teal-600', action: () => toggleApp('app-chem') },
+      { id: 'sys-games', kind: 'system', name: 'Thư viện 20 trò chơi', icon: 'fa-gamepad', gradient: 'from-amber-500 to-orange-600', action: () => toggleApp('app-games') },
+      { id: 'sys-files', kind: 'system', name: 'Tệp PTOS', icon: 'fa-folder-open', gradient: 'from-blue-500 to-indigo-600', action: () => toggleApp('app-files') }
+    ];
+
+    const FILE_APP_GRADIENTS = [
+      'from-violet-500 to-purple-700',
+      'from-pink-500 to-rose-600',
+      'from-cyan-500 to-blue-600',
+      'from-lime-500 to-green-600',
+      'from-orange-500 to-amber-600',
+      'from-fuchsia-500 to-pink-700',
+      'from-sky-500 to-indigo-600',
+      'from-amber-400 to-orange-600'
+    ];
+
+    function fileAppMeta(type, name) {
+      const t = (type || '').toLowerCase();
+      const n = (name || '').toLowerCase();
+      if (t === 'application/x-ptos-app' || n.endsWith('.ptosapp'))
+        return { icon:'fa-window-maximize', color:'from-cyan-400 to-blue-700', kind:'application' };
+      if (t.startsWith('image/') || n.match(/\.(png|jpe?g|gif|webp|bmp|svg)$/))
+        return { icon: 'fa-image', color: 'from-sky-400 to-blue-600', kind: 'image' };
+      if (t.startsWith('audio/') || n.match(/\.(mp3|wav|ogg|m4a|flac)$/))
+        return { icon: 'fa-music', color: 'from-pink-500 to-rose-600', kind: 'audio' };
+      if (t.startsWith('video/') || n.match(/\.(mp4|webm|mov|mkv)$/))
+        return { icon: 'fa-film', color: 'from-orange-500 to-red-600', kind: 'video' };
+      if (t.includes('pdf') || n.endsWith('.pdf'))
+        return { icon: 'fa-file-pdf', color: 'from-red-500 to-rose-700', kind: 'pdf' };
+      if (t.includes('json') || n.endsWith('.json'))
+        return { icon: 'fa-code', color: 'from-amber-400 to-orange-600', kind: 'code' };
+      if (t.includes('html') || n.match(/\.(html?|css|js|ts)$/))
+        return { icon: 'fa-code', color: 'from-emerald-400 to-teal-600', kind: 'code' };
+      if (t.includes('zip') || n.match(/\.(zip|rar|7z|tar|gz)$/))
+        return { icon: 'fa-file-zipper', color: 'from-yellow-500 to-amber-700', kind: 'archive' };
+      if (t.includes('text') || n.match(/\.(txt|md|csv|log)$/))
+        return { icon: 'fa-file-lines', color: 'from-slate-400 to-slate-600', kind: 'text' };
+      return { icon: 'fa-cube', color: 'from-violet-500 to-purple-700', kind: 'other' };
+    }
+
+    function fileAppIcon(type, name) {
+      return fileAppMeta(type, name).icon;
+    }
+
+    // ----- PTOS APP STORE CATALOGUE: ban đầu chỉ Cửa hàng được cài sẵn -----
+    const PTOS_INSTALLED_APPS_KEY = 'ptos_novaos_installed_app_ids_v3';
+    const PTOS_STORE_APP = {
+      id:'ptos-app-store', name:'Cửa hàng tải app', icon:'fa-cloud-arrow-down',
+      gradient:'from-cyan-400 to-blue-700', kind:'store'
+    };
+    const PTOS_DOWNLOAD_CATALOG = [
+      {id:'nexora-achievements',name:'Thành tựu NEXORA',icon:'fa-trophy',gradient:'from-amber-400 to-orange-700',target:'app-achievements',builtIn:true},
+      {id:'nexora-theme-changer',name:'Đổi màu màn hình',icon:'fa-palette',gradient:'from-rose-500 to-violet-700',target:'app-theme-changer',builtIn:true,achievementRequired:'mystery'},
+      {id:'nexora-color-studio',name:'Chỉnh màu màn hình',icon:'fa-swatchbook',gradient:'from-emerald-500 to-cyan-700',target:'app-color-studio',builtIn:true,achievementRequired:'vietnam'},
+      {id:'nexora-color-vision',name:'Mù màu · Kiểm tra & mô phỏng',icon:'fa-eye',gradient:'from-rose-500 to-emerald-600',target:'app-color-vision'},
+      {id:'nexora-settings',name:'Cài đặt',icon:'fa-gear',gradient:'from-slate-500 to-slate-800',target:'app-settings',builtIn:true},
+      {id:'sys-chem',name:'Thí nghiệm',icon:'fa-flask-vial',gradient:'from-emerald-500 to-teal-700',target:'app-chem'},
+      {id:'sys-games',name:'Thư viện 20 trò chơi',icon:'fa-gamepad',gradient:'from-amber-500 to-orange-700',target:'app-games'},
+      {id:'sys-files',name:'Tệp PTOS',icon:'fa-folder-open',gradient:'from-blue-500 to-indigo-700',target:'app-files'},
+      {id:'antivirus',name:'Antivirus',icon:'fa-shield-virus',gradient:'from-emerald-500 to-green-700',target:'app-antivirus'},
+      {id:'storage',name:'Dung lượng',icon:'fa-hard-drive',gradient:'from-cyan-500 to-blue-700',target:'app-storage'},
+      {id:'image-switcher',name:'Thư viện ảnh',icon:'fa-images',gradient:'from-fuchsia-500 to-violet-700',target:'app-image-switcher'},
+      {id:'video-wallpaper',name:'Thư viện video',icon:'fa-film',gradient:'from-sky-400 to-indigo-700',target:'app-video-wallpaper'},
+      {id:'video-recorder',name:'Quay Video',icon:'fa-video',gradient:'from-rose-500 to-red-700',target:'app-video-recorder'},
+      {id:'security',name:'Bảo mật',icon:'fa-shield-halved',gradient:'from-cyan-500 to-blue-700',target:'app-security'},
+      {id:'connectivity',name:'Kết nối',icon:'fa-wifi',gradient:'from-emerald-500 to-teal-700',target:'app-connectivity'},
+      {id:'device',name:'Thiết bị',icon:'fa-laptop',gradient:'from-indigo-500 to-cyan-700',target:'app-device'},
+      {id:'weather',name:'Thời tiết MAX',icon:'fa-cloud-sun-rain',gradient:'from-sky-400 to-blue-700',target:'app-weather',builtIn:true},
+      {id:'world-map',name:'Bản đồ thế giới',icon:'fa-earth-americas',gradient:'from-cyan-400 to-blue-700',target:'app-world-map'},
+      {id:'world-sim',name:'Mô phỏng thế giới',icon:'fa-globe',gradient:'from-violet-500 to-fuchsia-700',target:'app-world-sim'},
+      {id:'programming',name:'Lập trình',icon:'fa-code',gradient:'from-emerald-500 to-teal-700',target:'app-programming'},
+      {id:'ai',name:'PTOS AI',icon:'fa-brain',gradient:'from-cyan-500 to-indigo-700',target:'app-ai',required:'plus'},
+      {id:'animation-draw',name:'Vẽ Animation',icon:'fa-palette',gradient:'from-fuchsia-500 to-violet-700',target:'app-animation-draw',required:'pro'},
+      {id:'animator',name:'Animator',icon:'fa-film',gradient:'from-violet-500 to-purple-800',target:'app-animator',required:'pro'},
+      {id:'premium',name:'Premium',icon:'fa-crown',gradient:'from-amber-400 to-yellow-700',tier:'premium'},
+      {id:'plus',name:'Plus',icon:'fa-bolt',gradient:'from-cyan-400 to-blue-700',tier:'plus'},
+      {id:'pro',name:'Pro',icon:'fa-rocket',gradient:'from-violet-500 to-fuchsia-700',tier:'pro'}
+    ];
+
+    // Từ khóa liên quan để PTOS tìm được ứng dụng kể cả khi người dùng không nhớ đúng tên.
+    const PTOS_STORE_SEARCH_META = {
+      'nexora-color-vision': {category:'Sức khỏe · Hỗ trợ thị giác',description:'Luyện nhận biết màu, mô phỏng Protan/Deutan, kiểm tra độ tương phản và xem hướng dẫn dễ hiểu.',keywords:'mu mau mù màu color vision colorblind color blindness protan protanopia deutan deuteranopia đỏ xanh lá red green color contrast tuong phan wcag accessibility thị giác màu sắc mắt'},
+      'nexora-settings': {category:'Hệ thống · Cài đặt',description:'Bật hoặc tắt hiệu ứng chuyển động khi mở và đóng ứng dụng.',keywords:'setting settings cài đặt thiết lập tùy chỉnh animation hoạt ảnh chuyển động mở đóng fps giao diện'},
+      'sys-chem': {category:'Học tập · Khoa học',description:'Khám phá và thực hiện các thí nghiệm khoa học.',keywords:'khoa học hóa học vat ly sinh hoc lab experiment chemistry science hoc tap'},
+      'sys-games': {category:'Giải trí · Trò chơi',description:'Mở thư viện trò chơi để giải trí.',keywords:'game games trò chơi chơi game giải trí snake rắn gamepad entertainment'},
+      'sys-files': {category:'Hệ thống · Tệp',description:'Quản lý tệp đã tải lên và xuất ứng dụng thành HTML đầy đủ mã nguồn.',keywords:'file files tệp tập tin thư mục quản lý tệp tải xuống download folder app package html mã nguồn'},
+      'antivirus': {category:'Bảo vệ · An toàn',description:'Quét tệp và theo dõi ứng dụng đáng ngờ.',keywords:'virus malware quét virus diệt virus bảo vệ an toàn shield security scan'},
+      'storage': {category:'Hệ thống · Bộ nhớ',description:'Xem dung lượng đã dùng và phần còn trống.',keywords:'bộ nhớ memory storage ổ cứng dung lượng lưu trữ đầy mb gb'},
+      'image-switcher': {category:'Ảnh · Hình ảnh',description:'Thêm ảnh, xem trước và chuyển nhanh giữa các ảnh trong thư viện.',keywords:'ảnh hình ảnh photo picture image gallery xem ảnh đổi ảnh'},
+      'video-wallpaper': {category:'Media · Video',description:'Chọn, cắt, xem thử và lưu clip video trên thiết bị. Không thay hoạt ảnh liên tục của màn hình chính.',keywords:'video clip thư viện xem video cắt video lưu video mp4 webm media'},
+      'video-recorder': {category:'Video · Camera',description:'Ghi hình và quay video trên thiết bị.',keywords:'video quay phim quay video camera ghi hình record recorder clip'},
+      'security': {category:'Bảo mật · Quyền riêng tư',description:'Cài đặt bảo vệ và bảo mật thiết bị.',keywords:'security privacy bảo mật mật khẩu khóa quyền riêng tư an ninh'},
+      'connectivity': {category:'Kết nối · Mạng',description:'Truy cập các tùy chọn kết nối của thiết bị.',keywords:'wifi wi-fi internet bluetooth mạng kết nối network connection'},
+      'device': {category:'Thiết bị · Phần cứng',description:'Xem thông tin và trạng thái thiết bị.',keywords:'device hardware máy tính laptop thông tin thiết bị phần cứng system'},
+      'weather': {category:'Thời tiết · Dự báo',description:'Tra cứu thời tiết và dự báo theo địa điểm.',keywords:'weather forecast mưa nắng nhiệt độ dự báo khí hậu thời tiết hôm nay'},
+      'world-map': {category:'Bản đồ · Địa lý',description:'Khám phá bản đồ và các quốc gia trên thế giới.',keywords:'map maps geography country quốc gia địa lý trái đất bản đồ thế giới'},
+      'world-sim': {category:'Mô phỏng · Thế giới',description:'Mô phỏng các tình huống và dữ liệu thế giới.',keywords:'simulation simulator mô phỏng trái đất quốc gia thế giới world'},
+      'programming': {category:'Lập trình · Công cụ',description:'Không gian làm việc cho mã và lập trình.',keywords:'code coding developer development html css javascript python lập trình viết code'},
+      'ai': {category:'Trí tuệ nhân tạo · Chatbot',description:'Trò chuyện và hỗ trợ bằng PTOS AI.',keywords:'ai artificial intelligence chatbot chat trợ lý trí tuệ nhân tạo hỏi đáp'},
+      'animation-draw': {category:'Sáng tạo · Vẽ',description:'Vẽ và tạo hoạt ảnh theo từng khung hình.',keywords:'draw drawing paint vẽ hoạt hình animation frame sáng tạo'},
+      'animator': {category:'Sáng tạo · Hoạt ảnh',description:'Biên tập và xem trước hoạt ảnh.',keywords:'animator animation hoạt ảnh hoạt hình video chuyển động film biên tập'},
+      'premium': {category:'Tài khoản · Thành viên',description:'Thông tin và quyền lợi gói Premium.',keywords:'premium thành viên membership nâng cấp gói tài khoản'},
+      'plus': {category:'Tài khoản · Thành viên',description:'Thông tin và quyền lợi gói Plus.',keywords:'plus thành viên membership nâng cấp gói tài khoản'},
+      'pro': {category:'Tài khoản · Thành viên',description:'Thông tin và quyền lợi gói Pro.',keywords:'pro thành viên membership nâng cấp gói tài khoản'}
+    };
+
+    function normalizePTOSStoreSearch(value) {
+      return String(value ?? '').toLocaleLowerCase('vi-VN').normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9.]+/g, ' ').trim();
+    }
+
+    function getPTOSStoreSearchMeta(app) {
+      const base = PTOS_STORE_SEARCH_META[app.id] || {};
+      if (app.kind === 'file') {
+        return {
+          category:'Ứng dụng từ tệp',
+          description:'Ứng dụng được thêm từ Tệp PTOS.',
+          keywords:`file app application ${app.type || ''} ${app.name || ''}`
+        };
+      }
+      return {category:base.category || 'Ứng dụng NovaOS',description:base.description || '',keywords:base.keywords || ''};
+    }
+
+    function getPTOSStoreSearchMatches(query, catalog = getPTOSStoreCatalog()) {
+      const normalized = normalizePTOSStoreSearch(query);
+      if (!normalized) return catalog.map(app => ({app,score:0}));
+      const tokens = normalized.split(/\s+/).filter(Boolean);
+      return catalog.map(app => {
+        const meta = getPTOSStoreSearchMeta(app);
+        const name = normalizePTOSStoreSearch(app.name);
+        const fields = normalizePTOSStoreSearch([app.name,app.id,meta.category,meta.description,meta.keywords,app.type].join(' '));
+        let score = 0;
+        for (const token of tokens) {
+          if (name === token) score += 100;
+          else if (name.startsWith(token)) score += 42;
+          else if (name.includes(token)) score += 30;
+          else if (fields.includes(token)) score += 12;
+          else return null;
+        }
+        if (name === normalized) score += 80;
+        else if (name.includes(normalized)) score += 35;
+        return {app,score};
+      }).filter(Boolean).sort((a,b) => b.score - a.score || String(a.app.name).localeCompare(String(b.app.name),'vi'));
+    }
+
+    let ptosInstalledAppIds = (() => {
+      try {
+        const saved = JSON.parse(window.__PTOS_SAFE_STORAGE__.getItem(PTOS_INSTALLED_APPS_KEY) || '[]');
+        return new Set(Array.isArray(saved) ? saved.filter(id => typeof id === 'string') : []);
+      } catch (_) { return new Set(); }
+    })();
+    // Mỗi ứng dụng có một tác vụ riêng, cho phép tải đồng thời không giới hạn.
+    const ptosDownloadTasks = new Map();
+
+    function ptosStoreEscape(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+    function getPTOSStoreCatalog() {
+      const customFiles = (typeof getAllApps === 'function' ? getAllApps() : [])
+        .filter(app => app.kind === 'file' && !app.ptosAppPackage)
+        .map(app => ({
+          id:'file-' + String(app.fileId), name:app.name || 'Ứng dụng đã thêm',
+          icon:app.icon || 'fa-file', gradient:app.gradient || 'from-slate-500 to-slate-700',
+          kind:'file', fileId:app.fileId
+        }));
+      const unlockedCatalogue = PTOS_DOWNLOAD_CATALOG.filter(app => !app.achievementRequired || (typeof window.isNexoraAchievementUnlocked === 'function' && window.isNexoraAchievementUnlocked(app.achievementRequired)));
+      return [...unlockedCatalogue, ...customFiles];
+    }
+    function getPTOSInstalledCatalog() {
+      const catalog = getPTOSStoreCatalog();
+      // Ứng dụng tích hợp như Cài đặt luôn có sẵn, không cần tải/cài.
+      return catalog.filter(app => app.builtIn === true || ptosInstalledAppIds.has(String(app.id)));
+    }
+    function savePTOSInstalledApps() {
+      try {
+        window.__PTOS_SAFE_STORAGE__.setItem(PTOS_INSTALLED_APPS_KEY, JSON.stringify([...ptosInstalledAppIds]));
+        return true;
+      } catch (_) {
+        showToast('Không thể lưu danh sách ứng dụng đã cài trên thiết bị này.');
+        return false;
+      }
+    }
+    // v1.4.5: Mù màu là ứng dụng tải từ Cửa hàng, không phải ứng dụng cài sẵn.
+    if (ptosInstalledAppIds.has('nexora-color-vision')) { ptosInstalledAppIds.delete('nexora-color-vision'); savePTOSInstalledApps(); }
+    function getPTOSDownloadSeconds() { const baseSeconds = hasMembership('pro') ? 15 : 30; return baseSeconds / 1.9; }
+
+    function makePTOSInstalledTile(app) {
+      const id = ptosStoreEscape(app.id);
+      const name = ptosStoreEscape(app.name);
+      return `<button type="button" onclick="launchPTOSInstalledApp('${id}')" title="${name}" class="drawer-app-tile relative flex flex-col items-center justify-center gap-2 p-2 rounded-xl hover:bg-slate-800/80 transition border border-transparent hover:border-cyan-500/40">
+        <div class="drawer-app-icon bg-gradient-to-tr ${app.gradient}"><i class="fa-solid ${app.icon} text-white text-lg"></i></div>
+        <span class="drawer-app-label text-[10px] text-slate-200 text-center leading-tight w-full px-0.5">${name}</span>
+      </button>`;
+    }
+
+    function makePTOSStoreCard(app) {
+      const id = String(app.id);
+      const name = ptosStoreEscape(app.name);
+      const task = ptosDownloadTasks.get(id);
+      const installed = ptosInstalledAppIds.has(id);
+      const meta = getPTOSStoreSearchMeta(app);
+      let action = '';
+      // Ứng dụng cốt lõi được cài sẵn trong NEXORA OS: mở trực tiếp, không tải và không gỡ cài đặt.
+      if (app.builtIn) {
+        action = `<div class="w-full space-y-2"><span class="block text-[10px] font-bold text-emerald-300"><i class="fa-solid fa-circle-check mr-1"></i>Có sẵn trong NEXORA OS</span><button type="button" class="ptos-store-btn w-full" data-store-open="${ptosStoreEscape(id)}"><i class="fa-solid ${app.icon} mr-1"></i>Mở ứng dụng</button></div>`;
+      } else if (app.tier) {
+        action = `<button type="button" class="ptos-store-btn w-full" data-store-open="${ptosStoreEscape(id)}"><i class="fa-solid fa-crown mr-1"></i>Xem gói thành viên</button><span class="block text-[9px] text-amber-200">Gói quyền lợi PTOS</span>`;
+      } else if (app.kind === 'file') {
+        action = `<button type="button" class="ptos-store-btn w-full" data-store-open="${ptosStoreEscape(id)}"><i class="fa-solid fa-folder-open mr-1"></i>Mở tệp</button><span class="block text-[9px] text-emerald-300">Tệp đã thêm vào PTOS</span>`;
+      } else if (installed) {
+        action = `<div class="w-full space-y-2"><span class="block text-[10px] font-bold text-emerald-300"><i class="fa-solid fa-circle-check mr-1"></i>Đã cài đặt</span><button type="button" class="ptos-store-btn w-full" data-store-open="${ptosStoreEscape(id)}"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Mở ứng dụng</button><button type="button" class="ptos-store-uninstall-btn" data-store-uninstall="${ptosStoreEscape(id)}"><i class="fa-solid fa-trash-can mr-1"></i>Gỡ cài đặt</button></div>`;
+      } else if (task) {
+        const pct = Math.max(0, Math.min(100, task.progress));
+        action = `<div class="w-full space-y-2" data-task-ui>
+          <div class="flex items-center justify-between gap-2"><span class="text-[10px] font-bold text-cyan-200">Đang tải và cài đặt...</span><span class="ptos-store-remaining text-[10px] tabular-nums text-white">${task.remaining}s</span></div>
+          <div class="ptos-store-progress"><span class="ptos-store-progress-fill" style="width:${pct}%"></span></div>
+        </div>`;
+      } else {
+        action = `<button type="button" class="ptos-store-btn w-full" data-store-download="${ptosStoreEscape(id)}"><i class="fa-solid fa-download mr-1"></i>${id === 'nexora-color-vision' ? 'Tải về & cài đặt' : 'Tải về'}</button>`;
+      }
+      return `<article class="ptos-store-card p-3 sm:p-4 flex flex-col items-center gap-3 text-center" data-app-id="${ptosStoreEscape(id)}">
+        <div class="ptos-store-icon bg-gradient-to-br ${app.gradient}"><i class="fa-solid ${app.icon} text-white text-lg"></i></div>
+        <h3 class="text-[11px] sm:text-xs font-bold text-white leading-snug min-h-[2.2em] flex items-center justify-center">${name}</h3>
+        <p class="text-[9px] text-slate-400 leading-relaxed min-h-[2.7em]">${ptosStoreEscape(meta.description || meta.category)}</p>
+        ${action}
+      </article>`;
+    }
+
+    function updatePTOSStoreCard(id) {
+      const grid = document.getElementById('ptos-store-grid');
+      if (!grid) return;
+      const current = Array.from(grid.children).find(node => node.dataset.appId === String(id));
+      if (!current) return;
+      const app = getPTOSStoreCatalog().find(item => String(item.id) === String(id));
+      if (app) current.outerHTML = makePTOSStoreCard(app);
+    }
+
+    function renderPTOSStoreSuggestions(query, matches) {
+      const panel = document.getElementById('ptos-store-suggestions');
+      if (!panel) return;
+      if (!String(query || '').trim()) {
+        panel.classList.add('hidden');
+        panel.innerHTML = '';
+        return;
+      }
+      const suggestions = matches.slice(0,5);
+      if (!suggestions.length) {
+        panel.innerHTML = `<div class="px-3 py-3 text-[10px] text-slate-400">Chưa có ứng dụng phù hợp. Thử từ khóa như “game”, “ảnh”, “thời tiết”, “wifi” hoặc “dịch”.</div>`;
+        panel.classList.remove('hidden');
+        return;
+      }
+      panel.innerHTML = suggestions.map(({app}) => {
+        const meta = getPTOSStoreSearchMeta(app);
+        return `<button type="button" class="ptos-store-suggestion" role="option" data-store-suggest="${ptosStoreEscape(app.id)}">
+          <span class="ptos-store-suggestion-icon bg-gradient-to-br ${app.gradient}"><i class="fa-solid ${app.icon}"></i></span>
+          <span class="min-w-0 flex-1"><span class="ptos-store-suggestion-name">${ptosStoreEscape(app.name)}</span><span class="ptos-store-suggestion-detail">${ptosStoreEscape(meta.category)} · ${ptosStoreEscape(meta.description || 'Ứng dụng NovaOS')}</span></span>
+          <i class="fa-solid fa-arrow-turn-down text-[10px] text-slate-500"></i>
+        </button>`;
+      }).join('');
+      panel.classList.remove('hidden');
+    }
+
+    const PTOS_STORE_EASTER_EGG_QUERY = 'bao nghien cafe';
+
+    function renderPTOSDownloadStore() {
+      const grid = document.getElementById('ptos-store-grid');
+      if (!grid) return;
+      const query = document.getElementById('ptos-store-search')?.value || '';
+      const catalog = getPTOSStoreCatalog();
+      const normalizedQuery = normalizePTOSStoreSearch(query);
+      const eggPanel = document.getElementById('ptos-store-easter-egg');
+      const suggestionsPanel = document.getElementById('ptos-store-suggestions');
+      const empty = document.getElementById('ptos-store-empty');
+      const status = document.getElementById('ptos-store-search-status');
+      const sonCollabEgg = document.getElementById('ptos-son-collab-easter-egg');
+      const vietnamEgg = document.getElementById('ptos-vietnam-easter-egg');
+      if (normalizedQuery === 'vietnam') {
+        if (typeof window.unlockNexoraAchievement === 'function' && !(window.isNexoraAchievementUnlocked && window.isNexoraAchievementUnlocked('vietnam'))) window.unlockNexoraAchievement('vietnam');
+        grid.classList.add('hidden');
+        if (empty) empty.classList.add('hidden');
+        if (suggestionsPanel) { suggestionsPanel.classList.add('hidden'); suggestionsPanel.innerHTML = ''; }
+        if (eggPanel) eggPanel.classList.add('hidden');
+        if (sonCollabEgg) sonCollabEgg.classList.add('hidden');
+        if (vietnamEgg) vietnamEgg.classList.remove('hidden');
+        if (status) status.textContent = 'Đã xác nhận tín hiệu VIETNAM. Thành tựu thứ ba đã mở.';
+        const count = document.getElementById('ptos-store-count');
+        if (count) count.textContent = 'VIETNAM SIGNAL · COLOR STUDIO UNLOCKED';
+        return;
+      }
+      if (vietnamEgg) vietnamEgg.classList.add('hidden');
+      if (normalizedQuery === 'son cuoi') {
+        if (typeof window.unlockNexoraAchievement === 'function') window.unlockNexoraAchievement('mystery');
+        grid.classList.add('hidden');
+        if (empty) empty.classList.add('hidden');
+        if (suggestionsPanel) { suggestionsPanel.classList.add('hidden'); suggestionsPanel.innerHTML = ''; }
+        if (eggPanel) eggPanel.classList.add('hidden');
+        if (sonCollabEgg) sonCollabEgg.classList.remove('hidden');
+        if (status) status.textContent = 'Đã tìm thấy tín hiệu bí mật: PTOS hợp tác NOVAOS.';
+        const count = document.getElementById('ptos-store-count');
+        if (count) count.textContent = 'SECRET TRANSMISSION · PTOS × NOVAOS';
+        return;
+      }
+      if (normalizedQuery === PTOS_STORE_EASTER_EGG_QUERY) {
+        if (typeof window.unlockNexoraAchievement === 'function') window.unlockNexoraAchievement('mystery');
+        if (sonCollabEgg) sonCollabEgg.classList.add('hidden');
+        grid.classList.add('hidden');
+        if (empty) empty.classList.add('hidden');
+        if (suggestionsPanel) { suggestionsPanel.classList.add('hidden'); suggestionsPanel.innerHTML = ''; }
+        renderPTOSStoreEasterEgg(catalog);
+        if (status) status.textContent = 'Đã mở chế độ bí mật PTOS. Hãy chọn ứng dụng để xuất thành tệp HTML đầy đủ mã nguồn.';
+        const count = document.getElementById('ptos-store-count');
+        if (count) count.textContent = 'PTOS Secret Lab · Chế độ xuất HTML đầy đủ';
+        return;
+      }
+      if (eggPanel) eggPanel.classList.add('hidden');
+      if (sonCollabEgg) sonCollabEgg.classList.add('hidden');
+      grid.classList.remove('hidden');
+      const matches = getPTOSStoreSearchMatches(query, catalog);
+      const visible = String(query).trim() ? matches.map(item => item.app) : catalog;
+      grid.innerHTML = visible.map(makePTOSStoreCard).join('');
+      if (empty) empty.classList.toggle('hidden', visible.length > 0);
+      if (status) status.textContent = String(query).trim()
+        ? (visible.length ? `PTOS tìm thấy ${visible.length} ứng dụng liên quan đến “${query.trim()}”.` : `Không tìm thấy ứng dụng liên quan đến “${query.trim()}”.`)
+        : 'Bấm Tải về để bắt đầu tải và cài tự động. Khi hoàn tất, app sẽ xuất hiện trong Ứng dụng của tôi.';
+      renderPTOSStoreSuggestions(query, matches);
+      const count = document.getElementById('ptos-store-count');
+      if (count) {
+        const active = ptosDownloadTasks.size;
+        const builtIn = PTOS_DOWNLOAD_CATALOG.length;
+        const imported = catalog.filter(app => app.kind === 'file').length;
+        const memberships = PTOS_DOWNLOAD_CATALOG.filter(app => app.tier).length;
+        const nativeApps = PTOS_DOWNLOAD_CATALOG.filter(app => app.target).length;
+        count.textContent = `${catalog.length} mục · ${nativeApps} ứng dụng tích hợp sẵn · ${memberships} gói thành viên · ${imported} tệp đã thêm${active ? ` · ${active} tác vụ tải` : ''}`;
+      }
+    }
+
+    function launchPTOSInstalledApp(id) {
+      const app = getPTOSStoreCatalog().find(item => String(item.id) === String(id));
+      if (!app || (!app.builtIn && !ptosInstalledAppIds.has(String(id)))) return;
+      closeAppDrawer();
+      if (app.kind === 'file') { openFileApp(Number(app.fileId)); return; }
+      if (app.target) { toggleApp(app.target); return; }
+      if (app.tier) { openMembershipApp(app.tier); return; }
+    }
+
+    // Mỗi lượt tải có nhịp riêng: có đoạn chậm/khựng ngắn xen kẽ các đoạn tăng nhanh.
+    // Thời gian mô phỏng đã tăng tốc x1,9: gói thường khoảng 15,8s, PRO khoảng 7,9s.
+    function createPTOSDownloadProfile(durationMs) {
+      const modes = ['stall','normal','fast','normal','slow','fast','stall','normal','slow','fast','normal','normal'];
+      for (let i = modes.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [modes[i], modes[j]] = [modes[j], modes[i]];
+      }
+      const segments = modes.map(mode => {
+        const timeWeight = 0.65 + Math.random() * 0.9;
+        let progressWeight;
+        if (mode === 'stall') progressWeight = 0.015 + Math.random() * 0.075;
+        else if (mode === 'slow') progressWeight = 0.22 + Math.random() * 0.35;
+        else if (mode === 'fast') progressWeight = 1.8 + Math.random() * 1.45;
+        else progressWeight = 0.62 + Math.random() * 0.82;
+        return { mode, timeWeight, progressWeight };
+      });
+      const totalTimeWeight = segments.reduce((sum, part) => sum + part.timeWeight, 0);
+      const totalProgressWeight = segments.reduce((sum, part) => sum + part.progressWeight, 0);
+      let elapsedCursor = 0;
+      let progressCursor = 0;
+      return segments.map((part, index) => {
+        const timeStart = elapsedCursor;
+        elapsedCursor += index === segments.length - 1
+          ? durationMs - elapsedCursor
+          : durationMs * part.timeWeight / totalTimeWeight;
+        const progressStart = progressCursor;
+        progressCursor += index === segments.length - 1
+          ? 100 - progressCursor
+          : 100 * part.progressWeight / totalProgressWeight;
+        return {
+          mode: part.mode,
+          startMs: timeStart,
+          endMs: elapsedCursor,
+          startProgress: progressStart,
+          endProgress: progressCursor
+        };
+      });
+    }
+
+    function getPTOSProfileProgress(profile, elapsedMs) {
+      if (!profile || !profile.length) return 0;
+      for (const segment of profile) {
+        if (elapsedMs <= segment.endMs) {
+          const span = Math.max(1, segment.endMs - segment.startMs);
+          const local = Math.max(0, Math.min(1, (elapsedMs - segment.startMs) / span));
+          // Ease nhẹ giúp chuyển nhịp có cảm giác tải thật, nhưng không làm thanh lùi lại.
+          const eased = local * local * (3 - 2 * local);
+          return segment.startProgress + (segment.endProgress - segment.startProgress) * eased;
+        }
+      }
+      return 100;
+    }
+
+    // Gói .ptosapp chỉ chứa manifest trỏ tới ứng dụng đã tích hợp trong NovaOS;
+    // không nhúng mã thực thi tùy ý và chỉ mở được ứng dụng có ID nằm trong catalog.
+    function buildPTOSAppManifest(app) {
+      return {
+        format:'PTOS-APP-PACKAGE',
+        formatVersion:1,
+        appId:String(app.id),
+        name:String(app.name || 'PTOS Application'),
+        icon:String(app.icon || 'fa-window-maximize'),
+        createdAt:new Date().toISOString(),
+        platform:'PTOS NovaOS'
+      };
+    }
+
+    function getPTOSAppPackageFilename(app) {
+      const baseName = String(app?.name || 'PTOS-App').replace(/[\\/:*?"<>|]/g,'-').trim().slice(0,80) || 'PTOS-App';
+      return `${baseName}.ptosapp`;
+    }
+
+    // Tạo một bản HTML hoàn chỉnh từ toàn bộ mã PTOS đang chạy.
+    // Tệp xuất có đầy đủ markup, CSS và JavaScript; nó giữ màn hình đăng nhập
+    // và tự mở ứng dụng được chọn sau khi người dùng đăng nhập thành công.
+    function buildPTOSStandaloneHTML(app) {
+      if (!app || app.kind === 'file') throw new Error('Ứng dụng không hợp lệ để xuất HTML.');
+      const clone = document.documentElement.cloneNode(true);
+      const title = clone.querySelector('title');
+      if (title) title.textContent = `${app.name || 'PTOS App'} — PTOS NovaOS HTML`;
+
+      // Khôi phục màn hình đăng nhập và đóng các cửa sổ đang mở trong bản sao.
+      const auth = clone.querySelector('#auth-screen');
+      if (auth) {
+        auth.classList.remove('hidden');
+        auth.classList.remove('ptos-window-open', 'ptos-window-overlay', 'ptos-window-closing');
+        auth.style.removeProperty('display');
+        auth.style.zIndex = '99999';
+      }
+      clone.querySelectorAll('[id^="app-"]').forEach(node => {
+        if (node.id === 'app-drawer-grid') return;
+        node.classList.add('hidden');
+        node.classList.remove('ptos-window-open', 'ptos-window-overlay', 'ptos-window-closing', 'ptos-app-minimized');
+        node.style.removeProperty('z-index');
+      });
+
+      // Không mang nội dung phiên cá nhân, khóa API hoặc tệp đang xem vào bản xuất.
+      clone.querySelectorAll('input').forEach(input => {
+        if (input.type === 'file') return;
+        if (input.type === 'checkbox' || input.type === 'radio') input.checked = input.defaultChecked;
+        else {
+          input.value = input.type === 'password' ? '' : input.defaultValue;
+          if (input.type === 'password') input.removeAttribute('value');
+        }
+      });
+      clone.querySelectorAll('textarea').forEach(area => { area.textContent = area.defaultValue || ''; });
+      clone.querySelectorAll('select').forEach(select => {
+        Array.from(select.options).forEach(option => { option.selected = option.defaultSelected; });
+      });
+      [
+        '#ai-chat-history', '#ai-chat-messages',
+        '#worldsim-history', '#chem-history', '#conn-log-list', '#file-list',
+        '#storage-details', '#antivirus-results', '#animator-library',
+        '#animation-filmstrip', '#file-app-body'
+      ].forEach(selector => clone.querySelectorAll(selector).forEach(node => node.replaceChildren()));
+      clone.querySelectorAll('[src^="blob:"], [href^="blob:"]').forEach(node => {
+        node.removeAttribute('src');
+        node.removeAttribute('href');
+      });
+      clone.querySelectorAll('[contenteditable="true"]').forEach(node => { node.textContent = ''; });
+
+      const launchTarget = String(app.target || '');
+      const launchTier = String(app.tier || '');
+      const bootCode = `(function(){
+        var targetId=${JSON.stringify(launchTarget)};
+        var tier=${JSON.stringify(launchTier)};
+        var started=false;
+        function launchSelectedApp(){
+          if(started)return; started=true;
+          window.setTimeout(function(){
+            try{
+              if(tier && typeof openMembershipApp==='function') openMembershipApp(tier);
+              else if(targetId && typeof toggleApp==='function') toggleApp(targetId);
+            }catch(error){console.error('PTOS exported app launch failed:',error);}
+          },350);
+        }
+        function waitForLogin(){
+          var authScreen=document.getElementById('auth-screen');
+          if(!authScreen || authScreen.classList.contains('hidden')){launchSelectedApp();return;}
+          var observer=new MutationObserver(function(){
+            if(authScreen.classList.contains('hidden')){observer.disconnect();launchSelectedApp();}
+          });
+          observer.observe(authScreen,{attributes:true,attributeFilter:['class']});
+        }
+        if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',waitForLogin,{once:true});
+        else waitForLogin();
+      })();`;
+      const body = clone.querySelector('body');
+      if (!body) throw new Error('Không tìm thấy phần body để tạo tệp HTML.');
+      const bootTag = '<script id="ptos-exported-app-bootstrap">' + bootCode + '<' + '/script>';
+      body.insertAdjacentHTML('beforeend', bootTag);
+      return '<!DOCTYPE html>\n' + clone.outerHTML;
+    }
+
+    function downloadPTOSAppHTMLToDevice(id) {
+      const app = getPTOSStoreCatalog().find(item => String(item.id) === String(id));
+      if (!app || app.kind === 'file') {
+        showToast('Không tìm thấy ứng dụng hợp lệ để xuất HTML.');
+        return false;
+      }
+      try {
+        const html = buildPTOSStandaloneHTML(app);
+        const baseName = String(app.name || 'PTOS-App').replace(/[\\/:*?"<>|]/g,'-').trim().slice(0,80) || 'PTOS-App';
+        const filename = `${baseName}.html`;
+        const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+        const exportFile = {name:filename,type:'text/html',bytes:blob.size};
+        if (typeof checkPTOSFileSize === 'function' && !checkPTOSFileSize(exportFile, 'xuất ứng dụng HTML')) return false;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+        const status = document.getElementById('ptos-store-egg-status');
+        if (status) status.textContent = `Đã xuất ${filename} (${formatBytes(blob.size)}). Tệp chứa mã HTML/CSS/JavaScript và sẽ mở ${app.name} sau khi đăng nhập.`;
+        showToast(`Đã xuất ${app.name} thành tệp HTML đầy đủ mã nguồn.`);
+        return true;
+      } catch (error) {
+        console.error('PTOS HTML app export failed:', error);
+        showToast('Không thể xuất HTML ứng dụng. Hãy thử lại trong trình duyệt.');
+        return false;
+      }
+    }
+
+    // Giữ tên hàm cũ để tương thích với các nút/phiên bản đã gắn sự kiện.
+    function downloadPTOSAppPackageToDevice(id) {
+      return downloadPTOSAppHTMLToDevice(id);
+    }
+
+    function renderPTOSStoreEasterEgg(catalog) {
+      const panel = document.getElementById('ptos-store-easter-egg');
+      const select = document.getElementById('ptos-store-egg-app');
+      if (!panel || !select) return;
+      const previous = select.value;
+      const apps = PTOS_DOWNLOAD_CATALOG.filter(app => app && app.id && app.kind !== 'file');
+      select.innerHTML = apps.map(app => `<option value="${ptosStoreEscape(app.id)}">${ptosStoreEscape(app.name)}</option>`).join('');
+      if (apps.some(app => String(app.id) === previous)) select.value = previous;
+      panel.classList.remove('hidden');
+    }
+
+    function createPTOSAppPackageFile(app) {
+      if (!app || app.kind === 'file') return true;
+      const existing = ptosFiles.find(file => file.ptosAppPackage && String(file.ptosAppId) === String(app.id));
+      if (existing) return true;
+
+      const manifest = buildPTOSAppManifest(app);
+      const json = JSON.stringify(manifest, null, 2);
+      const payload = btoa(unescape(encodeURIComponent(json)));
+      const data = `data:application/x-ptos-app;base64,${payload}`;
+      const bytes = Math.max(1, Math.floor(payload.length * 3 / 4));
+      const baseName = String(app.name || 'PTOS-App').replace(/[\\/:*?"<>|]/g,'-').trim().slice(0,80) || 'PTOS-App';
+      const packageFile = {
+        id:Date.now() + Math.floor(Math.random() * 1000),
+        name:`${baseName}.ptosapp`,
+        type:'application/x-ptos-app',
+        size:formatBytes(bytes),
+        bytes,
+        data,
+        ptosAppPackage:true,
+        ptosAppId:String(app.id),
+        appPackageVersion:1
+      };
+
+      if (!checkPTOSFileSize(packageFile, 'cài gói ứng dụng') || !checkPTOSStorageCapacity(packageFile, 'lưu gói ứng dụng')) return false;
+      const scan = scanFileSafety(packageFile);
+      if (!scan.safe) {
+        showToast(`PTOS Shield không thể xác nhận gói ${packageFile.name}.`);
+        return false;
+      }
+      ptosFiles.unshift(packageFile);
+      if (!saveInstalledFiles()) {
+        ptosFiles = ptosFiles.filter(file => String(file.id) !== String(packageFile.id));
+        return false;
+      }
+      renderFileList();
+      renderDock();
+      refreshStorageApp();
+      return true;
+    }
+
+    function ensurePTOSAppPackagesForInstalled() {
+      const catalog = getPTOSStoreCatalog();
+      let changed = false;
+      for (const app of catalog) {
+        if (app.kind !== 'file' && ptosInstalledAppIds.has(String(app.id))) {
+          const before = ptosFiles.length;
+          if (createPTOSAppPackageFile(app) && ptosFiles.length > before) changed = true;
+        }
+      }
+      if (changed) {
+        renderFileList();
+        renderDock();
+        refreshStorageApp();
+      }
+    }
+
+    function startPTOSAppDownload(id) {
+      const key = String(id);
+      const app = getPTOSStoreCatalog().find(item => String(item.id) === key);
+      if (!app || app.builtIn || ptosInstalledAppIds.has(key) || ptosDownloadTasks.has(key)) return;
+      const seconds = getPTOSDownloadSeconds();
+      const durationMs = seconds * 1000;
+      const task = {
+        startedAt:Date.now(), durationMs, remaining:Math.ceil(seconds), progress:0, timer:null,
+        profile:createPTOSDownloadProfile(durationMs)
+      };
+      ptosDownloadTasks.set(key, task);
+      updatePTOSStoreCard(key);
+      task.timer = window.setInterval(() => {
+        const current = ptosDownloadTasks.get(key);
+        if (!current) return;
+        const elapsed = Math.max(0, Date.now() - current.startedAt);
+        current.progress = elapsed >= current.durationMs
+          ? 100
+          : getPTOSProfileProgress(current.profile, elapsed);
+        current.remaining = Math.max(0, Math.ceil((current.durationMs - elapsed) / 1000));
+        if (elapsed >= current.durationMs) {
+          window.clearInterval(current.timer);
+          ptosDownloadTasks.delete(key);
+          if (!createPTOSAppPackageFile(app)) {
+            updatePTOSStoreCard(key);
+            renderPTOSDownloadStore();
+            showToast(`Chưa thể cài ${app.name}: không lưu được gói ứng dụng vào Tệp PTOS.`);
+            return;
+          }
+          ptosInstalledAppIds.add(key);
+          if (!savePTOSInstalledApps()) {
+            ptosInstalledAppIds.delete(key);
+            const generatedPackage = ptosFiles.find(file => file.ptosAppPackage && String(file.ptosAppId) === key);
+            if (generatedPackage) deleteFile(generatedPackage.id);
+            updatePTOSStoreCard(key);
+            renderPTOSDownloadStore();
+            showToast(`Chưa thể cài ${app.name}: không lưu được trạng thái cài đặt.`);
+            return;
+          }
+          updatePTOSStoreCard(key);
+          renderAppDrawerGrid();
+          renderDock();
+          showToast(`Đã tải và cài ${app.name}. Mở app từ Kho ứng dụng của tôi.`);
+        } else {
+          const card = Array.from(document.querySelectorAll('#ptos-store-grid [data-app-id]')).find(node => node.dataset.appId === key);
+          if (card) {
+            const fill = card.querySelector('.ptos-store-progress-fill');
+            const remaining = card.querySelector('.ptos-store-remaining');
+            if (fill) fill.style.width = `${current.progress.toFixed(1)}%`;
+            if (remaining) remaining.textContent = `${current.remaining}s`;
+            const status = card.querySelector('[data-task-ui] > div > span:first-child');
+            if (status) {
+              status.textContent = current.progress < 8 ? 'Đang kết nối...' :
+                current.progress < 22 ? 'Đang tải chậm...' :
+                current.progress > 78 ? 'Đang hoàn tất...' : 'Đang tải...';
+            }
+          }
+        }
+        const count = document.getElementById('ptos-store-count');
+        if (count) count.textContent = `${getPTOSStoreCatalog().length} ứng dụng · ${ptosInstalledAppIds.size} đã cài · ${ptosDownloadTasks.size} đang tải`;
+      }, 90);
+      const count = document.getElementById('ptos-store-count');
+      if (count) count.textContent = `${getPTOSStoreCatalog().length} ứng dụng · ${ptosInstalledAppIds.size} đã cài · ${ptosDownloadTasks.size} đang tải`;
+    }
+
+    function uninstallPTOSStoreApp(id) {
+      const key = String(id);
+      const app = getPTOSStoreCatalog().find(item => String(item.id) === key);
+      if (!app || !ptosInstalledAppIds.has(key)) return false;
+      if (!confirm(`Bạn có chắc muốn gỡ cài đặt “${app.name}” khỏi NovaOS?`)) return false;
+
+      const previousFiles = ptosFiles;
+      const nextFiles = previousFiles.filter(file => !(file.ptosAppPackage && String(file.ptosAppId) === key));
+      const removedPackageIds = new Set(previousFiles.filter(file => file.ptosAppPackage && String(file.ptosAppId) === key).map(file => String(file.id)));
+
+      if (nextFiles.length !== previousFiles.length) {
+        ptosFiles = nextFiles;
+        if (!saveInstalledFiles()) {
+          ptosFiles = previousFiles;
+          return false;
+        }
+      }
+
+      ptosInstalledAppIds.delete(key);
+      if (!savePTOSInstalledApps()) {
+        ptosInstalledAppIds.add(key);
+        if (nextFiles.length !== previousFiles.length) {
+          ptosFiles = previousFiles;
+          saveInstalledFiles();
+        }
+        return false;
+      }
+
+      if (currentFileAppId != null && removedPackageIds.has(String(currentFileAppId))) closeFileApp();
+      lastAntivirusReport = lastAntivirusReport.filter(report => !removedPackageIds.has(String(report.id)));
+      renderFileList();
+      renderAppDrawerGrid();
+      renderDock();
+      refreshStorageApp();
+      renderPTOSDownloadStore();
+      showToast(`Đã gỡ cài đặt ${app.name}.`);
+      return true;
+    }
+
+    function initializePTOSDownloadStore() {
+      const grid = document.getElementById('ptos-store-grid');
+      if (grid && !grid.dataset.bound) {
+        grid.dataset.bound = '1';
+        grid.addEventListener('click', event => {
+          const openButton = event.target.closest('[data-store-open]');
+          if (openButton) {
+            const app = getPTOSStoreCatalog().find(item => String(item.id) === String(openButton.dataset.storeOpen));
+            if (!app) return;
+            if (app.kind === 'file') { openFileApp(Number(app.fileId)); return; }
+            if (app.target) { toggleApp(app.target); return; }
+            if (app.tier) { openMembershipApp(app.tier); return; }
+          }
+          const uninstallButton = event.target.closest('[data-store-uninstall]');
+          if (uninstallButton) {
+            uninstallPTOSStoreApp(uninstallButton.dataset.storeUninstall);
+            return;
+          }
+          const button = event.target.closest('[data-store-download]');
+          if (!button) return;
+          startPTOSAppDownload(button.dataset.storeDownload);
+        });
+      }
+      const search = document.getElementById('ptos-store-search');
+      if (search && !search.dataset.bound) {
+        search.dataset.bound = '1';
+        search.addEventListener('input', renderPTOSDownloadStore);
+        search.addEventListener('keydown', event => {
+          if (event.key === 'Escape') {
+            const panel = document.getElementById('ptos-store-suggestions');
+            if (panel) panel.classList.add('hidden');
+          } else if (event.key === 'Enter') {
+            const first = document.querySelector('#ptos-store-suggestions [data-store-suggest]');
+            if (first) {
+              const app = getPTOSStoreCatalog().find(item => String(item.id) === String(first.dataset.storeSuggest));
+              if (app) { search.value = app.name; renderPTOSDownloadStore(); }
+            }
+          }
+        });
+      }
+      const eggExport = document.getElementById('ptos-store-egg-export');
+      if (eggExport && !eggExport.dataset.bound) {
+        eggExport.dataset.bound = '1';
+        eggExport.addEventListener('click', () => {
+          const select = document.getElementById('ptos-store-egg-app');
+          if (select) downloadPTOSAppPackageToDevice(select.value);
+        });
+      }
+      const suggestions = document.getElementById('ptos-store-suggestions');
+      if (suggestions && !suggestions.dataset.bound) {
+        suggestions.dataset.bound = '1';
+        suggestions.addEventListener('click', event => {
+          const button = event.target.closest('[data-store-suggest]');
+          if (!button) return;
+          const app = getPTOSStoreCatalog().find(item => String(item.id) === String(button.dataset.storeSuggest));
+          if (!app) return;
+          if (search) { search.value = app.name; search.focus(); }
+          renderPTOSDownloadStore();
+        });
+      }
+      ensurePTOSAppPackagesForInstalled();
+      renderPTOSDownloadStore();
+    }
+
+    function getAllApps() {
+      const userApps = ptosFiles.map((f, i) => {
+        const meta = fileAppMeta(f.type || '', f.name);
+        return {
+          id: 'file-' + f.id,
+          kind: 'file',
+          fileId: f.id,
+          name: f.name,
+          icon: meta.icon,
+          metaKind: meta.kind,
+          gradient: meta.color || FILE_APP_GRADIENTS[i % FILE_APP_GRADIENTS.length],
+          type: f.type,
+          size: f.size,
+          data: f.data,
+          ptosAppPackage:!!f.ptosAppPackage,
+          ptosAppId:f.ptosAppId || null,
+          action: () => openFileApp(f.id)
+        };
+      });
+      return [...SYSTEM_APPS, ...userApps];
+    }
+
+    function appVisualHtml(app, sizeClass) {
+      // Ảnh thật làm icon nếu là image; còn lại icon FA trên nền gradient
+      if (app.kind === 'file' && app.metaKind === 'image' && app.data) {
+        return `<img class="dock-thumb" src="${app.data}" alt="" draggable="false" />`;
+      }
+      return `<i class="fa-solid ${app.icon} dock-icon-glyph"></i>`;
+    }
+
+    function renderDock() {
+      const dock = document.getElementById('dock-apps');
+      if (!dock) return;
+      const installedCount = getPTOSInstalledCatalog().length;
+      dock.innerHTML = `
+        <button type="button" onclick="toggleApp('app-settings')" class="dock-icon bg-gradient-to-br from-slate-500 to-slate-800" title="Cài đặt" aria-label="Mở Cài đặt NEXORA OS">
