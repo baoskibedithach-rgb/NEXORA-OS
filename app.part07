@@ -1,0 +1,1000 @@
+    function verifyRecoveryHumanChoice(index, event) {
+      if (checkLockout()) return;
+      if (!event || !event.isTrusted) {
+        recordRecoveryFailure('Yêu cầu không đến từ thao tác người dùng hợp lệ.', true);
+        return;
+      }
+      if (performance.now() - recoveryPanelOpenedAt < 900) {
+        recordRecoveryFailure('Thao tác quá nhanh. PTOS đã ghi nhận dấu hiệu tự động hóa.');
+        return;
+      }
+      const buttons = [...document.querySelectorAll('#recovery-challenge-grid button')];
+      const chosen = buttons[index];
+      if (!chosen) return;
+      if (chosen.textContent !== recoveryCorrectSymbol) {
+        recordRecoveryFailure('Xác minh không thành công. Hãy thử lại sau khi tạo yêu cầu mới.');
+        buttons.forEach(button => button.disabled = true);
+        return;
+      }
+      recoveryHumanVerified = true;
+      document.getElementById('recovery-human-step').classList.add('hidden');
+      document.getElementById('recovery-key-step').classList.remove('hidden');
+      document.getElementById('recovery-key-status').textContent = 'Đã qua bước kiểm tra tương tác. Tiếp tục xác minh mã khôi phục của chủ hệ thống.';
+    }
+
+    async function completePasswordRecovery() {
+      if (checkLockout()) return;
+      if (!recoveryHumanVerified) {
+        recordRecoveryFailure('Chưa hoàn tất xác minh người dùng.');
+        return;
+      }
+      const honeypot = document.getElementById('recovery-website');
+      if (honeypot && honeypot.value.trim()) {
+        recordRecoveryFailure('PTOS phát hiện trường bẫy bị điền; yêu cầu bị chặn.', true);
+        return;
+      }
+      if (performance.now() - recoveryPanelOpenedAt < 1800) {
+        recordRecoveryFailure('Yêu cầu khôi phục được gửi quá nhanh; PTOS tạm từ chối.');
+        return;
+      }
+      const key = document.getElementById('recovery-key-input').value.trim();
+      const newPassword = document.getElementById('recovery-new-password').value;
+      const status = document.getElementById('recovery-key-status');
+      if (!key || newPassword.length < 10) {
+        status.textContent = 'Nhập mã khôi phục và mật khẩu mới có ít nhất 10 ký tự.';
+        return;
+      }
+      try {
+        const suppliedHash = await sha256(key);
+        if (checkLockout()) return;
+        if (suppliedHash !== RECOVERY_CODE_HASH) {
+          document.getElementById('recovery-key-input').value = '';
+          recordRecoveryFailure('Mã khôi phục không hợp lệ. Sai 3 lần sẽ khóa đăng nhập 60 giây.');
+          return;
+        }
+        const newHash = await sha256(newPassword);
+        window.__PTOS_SAFE_STORAGE__.setItem(CUSTOM_PASSWORD_HASH_KEY, newHash);
+        failedAttempts = 0;
+        recoveryFailures = 0;
+        isLockedOut = false;
+        lockoutUntil = 0;
+        persistAuthSecurityState();
+        document.getElementById('auth-password-input').value = '';
+        document.getElementById('password-recovery-panel').classList.add('hidden');
+        document.getElementById('auth-error').classList.add('hidden');
+        document.getElementById('lockout-msg').classList.add('hidden');
+        recoveryHumanVerified = false;
+        updateAttemptsDisplay();
+        const button = document.getElementById('auth-btn');
+        button.disabled = false;
+        button.classList.remove('opacity-50', 'cursor-not-allowed');
+        showToast('Đã đặt mật khẩu mới. Hãy đăng nhập bằng mật khẩu vừa tạo.');
+      } catch (error) {
+        status.textContent = 'Không thể hoàn tất khôi phục trên trình duyệt này.';
+      }
+    }
+
+    function scanLoginSession() {
+      // Quét dấu hiệu phiên đăng nhập trong phạm vi trình duyệt; không thu thập mật khẩu hay dữ liệu cá nhân.
+      const flags = [];
+      try { if (navigator.webdriver === true) flags.push('Trình duyệt có cờ tự động hóa'); } catch (_) {}
+      try { if (!window.crypto || !crypto.subtle) flags.push('Thiếu Web Crypto API'); } catch (_) { flags.push('Không đọc được trạng thái Web Crypto'); }
+      try { const key='ptos_login_scan_probe'; window.__PTOS_SAFE_STORAGE__.setItem(key,'1'); window.__PTOS_SAFE_STORAGE__.removeItem(key); } catch (_) { flags.push('Bộ nhớ trình duyệt bị hạn chế'); }
+      if (failedAttempts >= 3) flags.push('Có nhiều lần đăng nhập sai gần đây');
+      const result = flags.length ? 'Cần chú ý: ' + flags.join('; ') : 'Phiên đăng nhập đạt kiểm tra cơ bản';
+      try { window.__PTOS_SAFE_STORAGE__.setItem('ptos_last_login_security_scan_v1', JSON.stringify({at:Date.now(), result, flags})); } catch (_) {}
+      const status = document.getElementById('antivirus-status');
+      if (status) status.textContent = 'Quét phiên đăng nhập: ' + result + '. PTOS chỉ kiểm tra tín hiệu trình duyệt cơ bản, không xác minh danh tính thật.';
+      return {safe: flags.length===0, flags, result};
+    }
+
+    function showAuthScreenAnimated() {
+      const screen = document.getElementById('auth-screen');
+      if (!screen) return;
+      if (screen.__nexoraExitTimer) {
+        window.clearTimeout(screen.__nexoraExitTimer);
+        screen.__nexoraExitTimer = null;
+      }
+      if (screen.__nexoraEnterTimer) {
+        window.clearTimeout(screen.__nexoraEnterTimer);
+        screen.__nexoraEnterTimer = null;
+      }
+      screen.dataset.nexoraLeaving = '0';
+      screen.classList.remove('hidden', 'nexora-auth-exit', 'nexora-auth-enter');
+      screen.setAttribute('aria-hidden', 'false');
+      // Reflow guarantees a fresh opening transition on every lock/unlock cycle.
+      void screen.offsetWidth;
+      screen.classList.add('nexora-auth-enter');
+      screen.__nexoraEnterTimer = window.setTimeout(() => {
+        screen.classList.remove('nexora-auth-enter');
+        screen.__nexoraEnterTimer = null;
+      }, 1120);
+    }
+
+    function hideAuthScreenAnimated() {
+      const screen = document.getElementById('auth-screen');
+      if (!screen || screen.dataset.nexoraLeaving === '1') return;
+      if (screen.__nexoraEnterTimer) {
+        window.clearTimeout(screen.__nexoraEnterTimer);
+        screen.__nexoraEnterTimer = null;
+      }
+      screen.dataset.nexoraLeaving = '1';
+      screen.classList.remove('nexora-auth-enter');
+      void screen.offsetWidth;
+      screen.classList.add('nexora-auth-exit');
+      if (screen.__nexoraExitTimer) window.clearTimeout(screen.__nexoraExitTimer);
+      screen.__nexoraExitTimer = window.setTimeout(() => {
+        screen.classList.add('hidden');
+        screen.classList.remove('nexora-auth-exit');
+        screen.setAttribute('aria-hidden', 'true');
+        screen.dataset.nexoraLeaving = '0';
+        screen.__nexoraExitTimer = null;
+      }, 790);
+    }
+
+    let nexoraWorkspaceEntryTimer = null;
+    let nexoraWorkspaceExitTimer = null;
+    function revealWorkspaceAfterLogin() {
+      const pageBody = document.body;
+      if (!pageBody) return;
+      if (nexoraWorkspaceEntryTimer !== null) window.clearTimeout(nexoraWorkspaceEntryTimer);
+      if (nexoraWorkspaceExitTimer !== null) window.clearTimeout(nexoraWorkspaceExitTimer);
+      nexoraWorkspaceEntryTimer = null;
+      nexoraWorkspaceExitTimer = null;
+      pageBody.classList.remove('nexora-session-exit', 'nexora-session-enter');
+      // Auth has succeeded: unlock the workspace in the same frame as its entrance animation.
+      pageBody.classList.remove('nexora-workspace-locked');
+      void pageBody.offsetWidth;
+      pageBody.classList.add('nexora-session-enter');
+      nexoraWorkspaceEntryTimer = window.setTimeout(function () {
+        pageBody.classList.remove('nexora-session-enter');
+        nexoraWorkspaceEntryTimer = null;
+      }, 1180);
+    }
+
+    async function verifyPassword() {
+      if (isVerifying) return;
+      const errEl = document.getElementById('auth-error');
+      if (!isPTOSPasswordRequired()) {
+        if (typeof checkPTOSConnectivityNow === 'function') checkPTOSConnectivityNow(false);
+        const loginScan = scanLoginSession();
+        revealWorkspaceAfterLogin();
+        hideAuthScreenAnimated();
+        if (errEl) errEl.classList.add('hidden');
+        if (!isTableRendered) { renderPeriodicTable(); isTableRendered = true; }
+        showToast('Đăng nhập thành công! PTOS sẵn sàng.');
+        if (typeof monitorInstalledFiles === 'function') setTimeout(()=>monitorInstalledFiles(true), 250);
+        return;
+      }
+      if (checkLockout()) return;
+      const inputEl = document.getElementById('auth-password-input');
+      const inputVal = inputEl.value.trim();
+      
+      if (!inputVal) { errEl.textContent = 'Vui lòng nhập mật khẩu!'; errEl.classList.remove('hidden'); return; }
+
+      isVerifying = true;
+      document.getElementById('auth-btn-text').classList.add('hidden');
+      document.getElementById('auth-spinner').classList.remove('hidden');
+      errEl.classList.add('hidden');
+
+      try {
+        const inputHash = await sha256(inputVal);
+        // Một lệnh khóa từ PTOS Shield có thể được kích hoạt trong lúc đang băm mật khẩu.
+        if (checkLockout()) return;
+        if (inputHash === getActivePasswordHash()) {
+          const loginScan = scanLoginSession();
+          revealWorkspaceAfterLogin();
+          hideAuthScreenAnimated();
+          inputEl.value = ''; failedAttempts = 0; isLockedOut = false; lockoutUntil = 0;
+          persistAuthSecurityState(); updateAttemptsDisplay();
+          if (!isTableRendered) { renderPeriodicTable(); isTableRendered = true; }
+          showToast(loginScan.safe ? 'Xác thực thành công! Phiên đăng nhập đã qua quét cơ bản.' : 'Đăng nhập thành công, nhưng phiên có dấu hiệu cần chú ý.');
+          if (typeof monitorInstalledFiles === 'function') setTimeout(()=>monitorInstalledFiles(true), 250);
+        } else {
+          failedAttempts++; updateAttemptsDisplay(); inputEl.value = '';
+          persistAuthSecurityState();
+          if (failedAttempts >= MAX_ATTEMPTS) {
+            errEl.classList.add('hidden');
+            activateAuthLockout('Đã nhập sai mật khẩu quá 5 lần.');
+          } else {
+            errEl.textContent = `Mật khẩu sai! Còn ${MAX_ATTEMPTS - failedAttempts} lần thử.`;
+            errEl.classList.remove('hidden');
+          }
+        }
+      } catch (e) {
+        errEl.textContent = 'Lỗi hệ thống xác thực.'; errEl.classList.remove('hidden');
+      } finally {
+        isVerifying = false;
+        document.getElementById('auth-btn-text').classList.remove('hidden');
+        document.getElementById('auth-spinner').classList.add('hidden');
+      }
+    }
+
+    function lockSystem() {
+      const pageBody = document.body;
+      if (pageBody) {
+        if (nexoraWorkspaceEntryTimer !== null) window.clearTimeout(nexoraWorkspaceEntryTimer);
+        if (nexoraWorkspaceExitTimer !== null) window.clearTimeout(nexoraWorkspaceExitTimer);
+        nexoraWorkspaceEntryTimer = null;
+        nexoraWorkspaceExitTimer = null;
+        pageBody.classList.remove('nexora-session-enter', 'nexora-session-exit');
+        void pageBody.offsetWidth;
+        pageBody.classList.add('nexora-session-exit');
+        nexoraWorkspaceExitTimer = window.setTimeout(function () {
+          pageBody.classList.remove('nexora-session-exit');
+          nexoraWorkspaceExitTimer = null;
+        }, 980);
+      }
+      const passwordInput = document.getElementById('auth-password-input');
+      const authError = document.getElementById('auth-error');
+      if (passwordInput) passwordInput.value = '';
+      if (authError) authError.classList.add('hidden');
+      syncAuthScreenMode();
+      if (!checkLockout()) {
+        const lockoutMessage = document.getElementById('lockout-msg');
+        if (lockoutMessage) lockoutMessage.classList.add('hidden');
+      }
+      closeElementModal();
+      // Let the workspace begin its close motion before the login panel glides back in.
+      window.setTimeout(showAuthScreenAnimated, 110);
+      showToast('Đã khóa hệ thống.');
+    }
+
+    document.getElementById('auth-password-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyPassword(); });
+    setInterval(() => { if (!document.getElementById('auth-screen').classList.contains('hidden')) checkLockout(); }, 1000);
+
+    const ELEMENTS_DATA = [
+      { z: 1, s: "H", n: "Hydrogen", m: 1.008, type: "nonmetal", col: 1, row: 1, cfg: "1s¹", shells: [1] },
+      { z: 2, s: "He", n: "Helium", m: 4.0026, type: "noble", col: 18, row: 1, cfg: "1s²", shells: [2] },
+      { z: 3, s: "Li", n: "Lithium", m: 6.94, type: "metal-regular", col: 1, row: 2, cfg: "[He] 2s¹", shells: [2, 1] },
+      { z: 4, s: "Be", n: "Beryllium", m: 9.0122, type: "metal-regular", col: 2, row: 2, cfg: "[He] 2s²", shells: [2, 2] },
+      { z: 5, s: "B", n: "Boron", m: 10.81, type: "nonmetal", col: 13, row: 2, cfg: "[He] 2s² 2p¹", shells: [2, 3] },
+      { z: 6, s: "C", n: "Carbon", m: 12.011, type: "nonmetal", col: 14, row: 2, cfg: "[He] 2s² 2p²", shells: [2, 4] },
+      { z: 7, s: "N", n: "Nitrogen", m: 14.007, type: "nonmetal", col: 15, row: 2, cfg: "[He] 2s² 2p³", shells: [2, 5] },
+      { z: 8, s: "O", n: "Oxygen", m: 15.999, type: "nonmetal", col: 16, row: 2, cfg: "[He] 2s² 2p⁴", shells: [2, 6] },
+      { z: 9, s: "F", n: "Fluorine", m: 18.998, type: "nonmetal", col: 17, row: 2, cfg: "[He] 2s² 2p⁵", shells: [2, 7] },
+      { z: 10, s: "Ne", n: "Neon", m: 20.180, type: "noble", col: 18, row: 2, cfg: "[He] 2s² 2p⁶", shells: [2, 8] },
+      { z: 11, s: "Na", n: "Sodium", m: 22.990, type: "metal-regular", col: 1, row: 3, cfg: "[Ne] 3s¹", shells: [2, 8, 1] },
+      { z: 12, s: "Mg", n: "Magnesium", m: 24.305, type: "metal-regular", col: 2, row: 3, cfg: "[Ne] 3s²", shells: [2, 8, 2] },
+      { z: 13, s: "Al", n: "Aluminium", m: 26.982, type: "metal-regular", col: 13, row: 3, cfg: "[Ne] 3s² 3p¹", shells: [2, 8, 3] },
+      { z: 14, s: "Si", n: "Silicon", m: 28.085, type: "nonmetal", col: 14, row: 3, cfg: "[Ne] 3s² 3p²", shells: [2, 8, 4] },
+      { z: 15, s: "P", n: "Phosphorus", m: 30.974, type: "nonmetal", col: 15, row: 3, cfg: "[Ne] 3s² 3p³", shells: [2, 8, 5] },
+      { z: 16, s: "S", n: "Sulfur", m: 32.06, type: "nonmetal", col: 16, row: 3, cfg: "[Ne] 3s² 3p⁴", shells: [2, 8, 6] },
+      { z: 17, s: "Cl", n: "Chlorine", m: 35.45, type: "nonmetal", col: 17, row: 3, cfg: "[Ne] 3s² 3p⁵", shells: [2, 8, 7] },
+      { z: 18, s: "Ar", n: "Argon", m: 39.948, type: "noble", col: 18, row: 3, cfg: "[Ne] 3s² 3p⁶", shells: [2, 8, 8] },
+      { z: 19, s: "K", n: "Potassium", m: 39.098, type: "metal-regular", col: 1, row: 4, cfg: "[Ar] 4s¹", shells: [2, 8, 8, 1] },
+      { z: 20, s: "Ca", n: "Calcium", m: 40.078, type: "metal-regular", col: 2, row: 4, cfg: "[Ar] 4s²", shells: [2, 8, 8, 2] },
+      { z: 21, s: "Sc", n: "Scandium", m: 44.956, type: "metal-regular", col: 3, row: 4, cfg: "[Ar] 3d¹ 4s²", shells: [2, 8, 9, 2] },
+      { z: 22, s: "Ti", n: "Titanium", m: 47.867, type: "metal-regular", col: 4, row: 4, cfg: "[Ar] 3d² 4s²", shells: [2, 8, 10, 2] },
+      { z: 23, s: "V", n: "Vanadium", m: 50.942, type: "metal-regular", col: 5, row: 4, cfg: "[Ar] 3d³ 4s²", shells: [2, 8, 11, 2] },
+      { z: 24, s: "Cr", n: "Chromium", m: 51.996, type: "metal-regular", col: 6, row: 4, cfg: "[Ar] 3d⁵ 4s¹", shells: [2, 8, 13, 1] },
+      { z: 25, s: "Mn", n: "Manganese", m: 54.938, type: "metal-regular", col: 7, row: 4, cfg: "[Ar] 3d⁵ 4s²", shells: [2, 8, 13, 2] },
+      { z: 26, s: "Fe", n: "Iron", m: 55.845, type: "metal-regular", col: 8, row: 4, cfg: "[Ar] 3d⁶ 4s²", shells: [2, 8, 14, 2] },
+      { z: 27, s: "Co", n: "Cobalt", m: 58.933, type: "metal-regular", col: 9, row: 4, cfg: "[Ar] 3d⁷ 4s²", shells: [2, 8, 15, 2] },
+      { z: 28, s: "Ni", n: "Nickel", m: 58.693, type: "metal-regular", col: 10, row: 4, cfg: "[Ar] 3d⁸ 4s²", shells: [2, 8, 16, 2] },
+      { z: 29, s: "Cu", n: "Copper", m: 63.546, type: "metal-regular", col: 11, row: 4, cfg: "[Ar] 3d¹⁰ 4s¹", shells: [2, 8, 18, 1] },
+      { z: 30, s: "Zn", n: "Zinc", m: 65.38, type: "metal-regular", col: 12, row: 4, cfg: "[Ar] 3d¹⁰ 4s²", shells: [2, 8, 18, 2] },
+      { z: 31, s: "Ga", n: "Gallium", m: 69.723, type: "metal-regular", col: 13, row: 4, cfg: "[Ar] 3d¹⁰ 4s² 4p¹", shells: [2, 8, 18, 3] },
+      { z: 32, s: "Ge", n: "Germanium", m: 72.630, type: "nonmetal", col: 14, row: 4, cfg: "[Ar] 3d¹⁰ 4s² 4p²", shells: [2, 8, 18, 4] },
+      { z: 33, s: "As", n: "Arsenic", m: 74.922, type: "nonmetal", col: 15, row: 4, cfg: "[Ar] 3d¹⁰ 4s² 4p³", shells: [2, 8, 18, 5] },
+      { z: 34, s: "Se", n: "Selenium", m: 78.971, type: "nonmetal", col: 16, row: 4, cfg: "[Ar] 3d¹⁰ 4s² 4p⁴", shells: [2, 8, 18, 6] },
+      { z: 35, s: "Br", n: "Bromine", m: 79.904, type: "nonmetal", col: 17, row: 4, cfg: "[Ar] 3d¹⁰ 4s² 4p⁵", shells: [2, 8, 18, 7] },
+      { z: 36, s: "Kr", n: "Krypton", m: 83.798, type: "noble", col: 18, row: 4, cfg: "[Ar] 3d¹⁰ 4s² 4p⁶", shells: [2, 8, 18, 8] },
+      { z: 37, s: "Rb", n: "Rubidium", m: 85.468, type: "metal-regular", col: 1, row: 5, cfg: "[Kr] 5s¹", shells: [2, 8, 18, 8, 1] },
+      { z: 38, s: "Sr", n: "Strontium", m: 87.62, type: "metal-regular", col: 2, row: 5, cfg: "[Kr] 5s²", shells: [2, 8, 18, 8, 2] },
+      { z: 39, s: "Y", n: "Yttrium", m: 88.906, type: "metal-regular", col: 3, row: 5, cfg: "[Kr] 4d¹ 5s²", shells: [2, 8, 18, 9, 2] },
+      { z: 40, s: "Zr", n: "Zirconium", m: 91.224, type: "metal-regular", col: 4, row: 5, cfg: "[Kr] 4d² 5s²", shells: [2, 8, 18, 10, 2] },
+      { z: 41, s: "Nb", n: "Niobium", m: 92.906, type: "metal-regular", col: 5, row: 5, cfg: "[Kr] 4d⁴ 5s¹", shells: [2, 8, 18, 12, 1] },
+      { z: 42, s: "Mo", n: "Molybdenum", m: 95.95, type: "metal-regular", col: 6, row: 5, cfg: "[Kr] 4d⁵ 5s¹", shells: [2, 8, 18, 13, 1] },
+      { z: 43, s: "Tc", n: "Technetium", m: 98, type: "metal-radioactive", col: 7, row: 5, cfg: "[Kr] 4d⁵ 5s²", shells: [2, 8, 18, 13, 2] },
+      { z: 44, s: "Ru", n: "Ruthenium", m: 101.07, type: "metal-regular", col: 8, row: 5, cfg: "[Kr] 4d⁷ 5s¹", shells: [2, 8, 18, 15, 1] },
+      { z: 45, s: "Rh", n: "Rhodium", m: 102.91, type: "metal-regular", col: 9, row: 5, cfg: "[Kr] 4d⁸ 5s¹", shells: [2, 8, 18, 16, 1] },
+      { z: 46, s: "Pd", n: "Palladium", m: 106.42, type: "metal-regular", col: 10, row: 5, cfg: "[Kr] 4d¹⁰", shells: [2, 8, 18, 18] },
+      { z: 47, s: "Ag", n: "Silver", m: 107.87, type: "metal-regular", col: 11, row: 5, cfg: "[Kr] 4d¹⁰ 5s¹", shells: [2, 8, 18, 18, 1] },
+      { z: 48, s: "Cd", n: "Cadmium", m: 112.41, type: "metal-regular", col: 12, row: 5, cfg: "[Kr] 4d¹⁰ 5s²", shells: [2, 8, 18, 18, 2] },
+      { z: 49, s: "In", n: "Indium", m: 114.82, type: "metal-regular", col: 13, row: 5, cfg: "[Kr] 4d¹⁰ 5s² 5p¹", shells: [2, 8, 18, 18, 3] },
+      { z: 50, s: "Sn", n: "Tin", m: 118.71, type: "metal-regular", col: 14, row: 5, cfg: "[Kr] 4d¹⁰ 5s² 5p²", shells: [2, 8, 18, 18, 4] },
+      { z: 51, s: "Sb", n: "Antimony", m: 121.76, type: "nonmetal", col: 15, row: 5, cfg: "[Kr] 4d¹⁰ 5s² 5p³", shells: [2, 8, 18, 18, 5] },
+      { z: 52, s: "Te", n: "Tellurium", m: 127.60, type: "nonmetal", col: 16, row: 5, cfg: "[Kr] 4d¹⁰ 5s² 5p⁴", shells: [2, 8, 18, 18, 6] },
+      { z: 53, s: "I", n: "Iodine", m: 126.90, type: "nonmetal", col: 17, row: 5, cfg: "[Kr] 4d¹⁰ 5s² 5p⁵", shells: [2, 8, 18, 18, 7] },
+      { z: 54, s: "Xe", n: "Xenon", m: 131.29, type: "noble", col: 18, row: 5, cfg: "[Kr] 4d¹⁰ 5s² 5p⁶", shells: [2, 8, 18, 18, 8] },
+      { z: 55, s: "Cs", n: "Caesium", m: 132.91, type: "metal-regular", col: 1, row: 6, cfg: "[Xe] 6s¹", shells: [2, 8, 18, 18, 8, 1] },
+      { z: 56, s: "Ba", n: "Barium", m: 137.33, type: "metal-regular", col: 2, row: 6, cfg: "[Xe] 6s²", shells: [2, 8, 18, 18, 8, 2] },
+      { z: 57, s: "La", n: "Lanthanum", m: 138.91, type: "metal-regular", col: 3, row: 6, cfg: "[Xe] 5d¹ 6s²", shells: [2, 8, 18, 18, 9, 2] },
+      { z: 58, s: "Ce", n: "Cerium", m: 140.12, type: "metal-regular", cfg: "[Xe] 4f¹ 5d¹ 6s²", shells: [2, 8, 18, 19, 9, 2] },
+      { z: 59, s: "Pr", n: "Praseodymium", m: 140.91, type: "metal-regular", cfg: "[Xe] 4f³ 6s²", shells: [2, 8, 18, 21, 8, 2] },
+      { z: 60, s: "Nd", n: "Neodymium", m: 144.24, type: "metal-regular", cfg: "[Xe] 4f⁴ 6s²", shells: [2, 8, 18, 22, 8, 2] },
+      { z: 61, s: "Pm", n: "Promethium", m: 145, type: "metal-radioactive", cfg: "[Xe] 4f⁵ 6s²", shells: [2, 8, 18, 23, 8, 2] },
+      { z: 62, s: "Sm", n: "Samarium", m: 150.36, type: "metal-regular", cfg: "[Xe] 4f⁶ 6s²", shells: [2, 8, 18, 24, 8, 2] },
+      { z: 63, s: "Eu", n: "Europium", m: 151.96, type: "metal-regular", cfg: "[Xe] 4f⁷ 6s²", shells: [2, 8, 18, 25, 8, 2] },
+      { z: 64, s: "Gd", n: "Gadolinium", m: 157.25, type: "metal-regular", cfg: "[Xe] 4f⁷ 5d¹ 6s²", shells: [2, 8, 18, 25, 9, 2] },
+      { z: 65, s: "Tb", n: "Terbium", m: 158.93, type: "metal-regular", cfg: "[Xe] 4f⁹ 6s²", shells: [2, 8, 18, 27, 8, 2] },
+      { z: 66, s: "Dy", n: "Dysprosium", m: 162.50, type: "metal-regular", cfg: "[Xe] 4f¹⁰ 6s²", shells: [2, 8, 18, 28, 8, 2] },
+      { z: 67, s: "Ho", n: "Holmium", m: 164.93, type: "metal-regular", cfg: "[Xe] 4f¹¹ 6s²", shells: [2, 8, 18, 29, 8, 2] },
+      { z: 68, s: "Er", n: "Erbium", m: 167.26, type: "metal-regular", cfg: "[Xe] 4f¹² 6s²", shells: [2, 8, 18, 30, 8, 2] },
+      { z: 69, s: "Tm", n: "Thulium", m: 168.93, type: "metal-regular", cfg: "[Xe] 4f¹³ 6s²", shells: [2, 8, 18, 31, 8, 2] },
+      { z: 70, s: "Yb", n: "Ytterbium", m: 173.05, type: "metal-regular", cfg: "[Xe] 4f¹⁴ 6s²", shells: [2, 8, 18, 32, 8, 2] },
+      { z: 71, s: "Lu", n: "Lutetium", m: 174.97, type: "metal-regular", cfg: "[Xe] 4f¹⁴ 5d¹ 6s²", shells: [2, 8, 18, 32, 9, 2] },
+      { z: 72, s: "Hf", n: "Hafnium", m: 178.49, type: "metal-regular", col: 4, row: 6, cfg: "[Xe] 4f¹⁴ 5d² 6s²", shells: [2, 8, 18, 32, 10, 2] },
+      { z: 73, s: "Ta", n: "Tantalum", m: 180.95, type: "metal-regular", col: 5, row: 6, cfg: "[Xe] 4f¹⁴ 5d³ 6s²", shells: [2, 8, 18, 32, 11, 2] },
+      { z: 74, s: "W", n: "Tungsten", m: 183.84, type: "metal-regular", col: 6, row: 6, cfg: "[Xe] 4f¹⁴ 5d⁴ 6s²", shells: [2, 8, 18, 32, 12, 2] },
+      { z: 75, s: "Re", n: "Rhenium", m: 186.21, type: "metal-regular", col: 7, row: 6, cfg: "[Xe] 4f¹⁴ 5d⁵ 6s²", shells: [2, 8, 18, 32, 13, 2] },
+      { z: 76, s: "Os", n: "Osmium", m: 190.23, type: "metal-regular", col: 8, row: 6, cfg: "[Xe] 4f¹⁴ 5d⁶ 6s²", shells: [2, 8, 18, 32, 14, 2] },
+      { z: 77, s: "Ir", n: "Iridium", m: 192.22, type: "metal-regular", col: 9, row: 6, cfg: "[Xe] 4f¹⁴ 5d⁷ 6s²", shells: [2, 8, 18, 32, 15, 2] },
+      { z: 78, s: "Pt", n: "Platinum", m: 195.08, type: "metal-regular", col: 10, row: 6, cfg: "[Xe] 4f¹⁴ 5d⁹ 6s¹", shells: [2, 8, 18, 32, 17, 1] },
+      { z: 79, s: "Au", n: "Gold", m: 196.97, type: "metal-regular", col: 11, row: 6, cfg: "[Xe] 4f¹⁴ 5d¹⁰ 6s¹", shells: [2, 8, 18, 32, 18, 1] },
+      { z: 80, s: "Hg", n: "Mercury", m: 200.59, type: "metal-regular", col: 12, row: 6, cfg: "[Xe] 4f¹⁴ 5d¹⁰ 6s²", shells: [2, 8, 18, 32, 18, 2] },
+      { z: 81, s: "Tl", n: "Thallium", m: 204.38, type: "metal-regular", col: 13, row: 6, cfg: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p¹", shells: [2, 8, 18, 32, 18, 3] },
+      { z: 82, s: "Pb", n: "Lead", m: 207.2, type: "metal-regular", col: 14, row: 6, cfg: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²", shells: [2, 8, 18, 32, 18, 4] },
+      { z: 83, s: "Bi", n: "Bismuth", m: 208.98, type: "metal-radioactive", col: 15, row: 6, cfg: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p³", shells: [2, 8, 18, 32, 18, 5] },
+      { z: 84, s: "Po", n: "Polonium", m: 209, type: "metal-radioactive", col: 16, row: 6, cfg: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁴", shells: [2, 8, 18, 32, 18, 6] },
+      { z: 85, s: "At", n: "Astatine", m: 210, type: "metal-radioactive", col: 17, row: 6, cfg: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁵", shells: [2, 8, 18, 32, 18, 7] },
+      { z: 86, s: "Rn", n: "Radon", m: 222, type: "noble", col: 18, row: 6, cfg: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁶", shells: [2, 8, 18, 32, 18, 8] },
+      { z: 87, s: "Fr", n: "Francium", m: 223, type: "metal-radioactive", col: 1, row: 7, cfg: "[Rn] 7s¹", shells: [2, 8, 18, 32, 18, 8, 1] },
+      { z: 88, s: "Ra", n: "Radium", m: 226, type: "metal-radioactive", col: 2, row: 7, cfg: "[Rn] 7s²", shells: [2, 8, 18, 32, 18, 8, 2] },
+      { z: 89, s: "Ac", n: "Actinium", m: 227, type: "metal-radioactive", col: 3, row: 7, cfg: "[Rn] 6d¹ 7s²", shells: [2, 8, 18, 32, 18, 9, 2] },
+      { z: 90, s: "Th", n: "Thorium", m: 232.04, type: "metal-radioactive", cfg: "[Rn] 6d² 7s²", shells: [2, 8, 18, 32, 18, 10, 2] },
+      { z: 91, s: "Pa", n: "Protactinium", m: 231.04, type: "metal-radioactive", cfg: "[Rn] 5f² 6d¹ 7s²", shells: [2, 8, 18, 32, 20, 9, 2] },
+      { z: 92, s: "U", n: "Uranium", m: 238.03, type: "metal-radioactive", cfg: "[Rn] 5f³ 6d¹ 7s²", shells: [2, 8, 18, 32, 21, 9, 2] },
+      { z: 93, s: "Np", n: "Neptunium", m: 237, type: "metal-radioactive", cfg: "[Rn] 5f⁴ 6d¹ 7s²", shells: [2, 8, 18, 32, 22, 9, 2] },
+      { z: 94, s: "Pu", n: "Plutonium", m: 244, type: "metal-radioactive", cfg: "[Rn] 5f⁶ 7s²", shells: [2, 8, 18, 32, 24, 8, 2] },
+      { z: 95, s: "Am", n: "Americium", m: 243, type: "metal-radioactive", cfg: "[Rn] 5f⁷ 7s²", shells: [2, 8, 18, 32, 25, 8, 2] },
+      { z: 96, s: "Cm", n: "Curium", m: 247, type: "metal-radioactive", cfg: "[Rn] 5f⁷ 6d¹ 7s²", shells: [2, 8, 18, 32, 25, 9, 2] },
+      { z: 97, s: "Bk", n: "Berkelium", m: 247, type: "metal-radioactive", cfg: "[Rn] 5f⁹ 7s²", shells: [2, 8, 18, 32, 27, 8, 2] },
+      { z: 98, s: "Cf", n: "Californium", m: 251, type: "metal-radioactive", cfg: "[Rn] 5f¹⁰ 7s²", shells: [2, 8, 18, 32, 28, 8, 2] },
+      { z: 99, s: "Es", n: "Einsteinium", m: 252, type: "metal-radioactive", cfg: "[Rn] 5f¹¹ 7s²", shells: [2, 8, 18, 32, 29, 8, 2] },
+      { z: 100, s: "Fm", n: "Fermium", m: 257, type: "metal-radioactive", cfg: "[Rn] 5f¹² 7s²", shells: [2, 8, 18, 32, 30, 8, 2] },
+      { z: 101, s: "Md", n: "Mendelevium", m: 258, type: "metal-radioactive", cfg: "[Rn] 5f¹³ 7s²", shells: [2, 8, 18, 32, 31, 8, 2] },
+      { z: 102, s: "No", n: "Nobelium", m: 259, type: "metal-radioactive", cfg: "[Rn] 5f¹⁴ 7s²", shells: [2, 8, 18, 32, 32, 8, 2] },
+      { z: 103, s: "Lr", n: "Lawrencium", m: 266, type: "metal-radioactive", cfg: "[Rn] 5f¹⁴ 7s² 7p¹", shells: [2, 8, 18, 32, 32, 8, 3] },
+      { z: 104, s: "Rf", n: "Rutherfordium", m: 267, type: "metal-radioactive", col: 4, row: 7, cfg: "[Rn] 5f¹⁴ 6d² 7s²", shells: [2, 8, 18, 32, 32, 10, 2] },
+      { z: 105, s: "Db", n: "Dubnium", m: 268, type: "metal-radioactive", col: 5, row: 7, cfg: "[Rn] 5f¹⁴ 6d³ 7s²", shells: [2, 8, 18, 32, 32, 11, 2] },
+      { z: 106, s: "Sg", n: "Seaborgium", m: 269, type: "metal-radioactive", col: 6, row: 7, cfg: "[Rn] 5f¹⁴ 6d⁴ 7s²", shells: [2, 8, 18, 32, 32, 12, 2] },
+      { z: 107, s: "Bh", n: "Bohrium", m: 270, type: "metal-radioactive", col: 7, row: 7, cfg: "[Rn] 5f¹⁴ 6d⁵ 7s²", shells: [2, 8, 18, 32, 32, 13, 2] },
+      { z: 108, s: "Hs", n: "Hassium", m: 270, type: "metal-radioactive", col: 8, row: 7, cfg: "[Rn] 5f¹⁴ 6d⁶ 7s²", shells: [2, 8, 18, 32, 32, 14, 2] },
+      { z: 109, s: "Mt", n: "Meitnerium", m: 278, type: "metal-radioactive", col: 9, row: 7, cfg: "[Rn] 5f¹⁴ 6d⁷ 7s²", shells: [2, 8, 18, 32, 32, 15, 2] },
+      { z: 110, s: "Ds", n: "Darmstadtium", m: 281, type: "metal-radioactive", col: 10, row: 7, cfg: "[Rn] 5f¹⁴ 6d⁹ 7s¹", shells: [2, 8, 18, 32, 32, 17, 1] },
+      { z: 111, s: "Rg", n: "Roentgenium", m: 282, type: "metal-radioactive", col: 11, row: 7, cfg: "[Rn] 5f¹⁴ 6d¹⁰ 7s¹", shells: [2, 8, 18, 32, 32, 18, 1] },
+      { z: 112, s: "Cn", n: "Copernicium", m: 285, type: "metal-radioactive", col: 12, row: 7, cfg: "[Rn] 5f¹⁴ 6d¹⁰ 7s²", shells: [2, 8, 18, 32, 32, 18, 2] },
+      { z: 113, s: "Nh", n: "Nihonium", m: 286, type: "metal-radioactive", col: 13, row: 7, cfg: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p¹", shells: [2, 8, 18, 32, 32, 18, 3] },
+      { z: 114, s: "Fl", n: "Flerovium", m: 289, type: "metal-radioactive", col: 14, row: 7, cfg: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p²", shells: [2, 8, 18, 32, 32, 18, 4] },
+      { z: 115, s: "Mc", n: "Moscovium", m: 290, type: "metal-radioactive", col: 15, row: 7, cfg: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p³", shells: [2, 8, 18, 32, 32, 18, 5] },
+      { z: 116, s: "Lv", n: "Livermorium", m: 293, type: "metal-radioactive", col: 16, row: 7, cfg: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁴", shells: [2, 8, 18, 32, 32, 18, 6] },
+      { z: 117, s: "Ts", n: "Tennessine", m: 294, type: "metal-radioactive", col: 17, row: 7, cfg: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁵", shells: [2, 8, 18, 32, 32, 18, 7] },
+      { z: 118, s: "Og", n: "Oganesson", m: 294, type: "noble", col: 18, row: 7, cfg: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁶", shells: [2, 8, 18, 32, 32, 18, 8] }
+    ];
+
+    const TYPE_STYLES = {
+      'metal-radioactive': { bg: 'bg-green-950/70', border: 'border-green-500', text: 'text-green-300', glow: 'glow-green', name: 'Kim loại phóng xạ' },
+      'metal-regular': { bg: 'bg-blue-950/70', border: 'border-blue-500', text: 'text-blue-300', glow: 'glow-blue', name: 'Kim loại thường' },
+      'nonmetal': { bg: 'bg-purple-950/70', border: 'border-purple-500', text: 'text-purple-300', glow: 'glow-purple', name: 'Phi kim' },
+      'noble': { bg: 'bg-red-950/70', border: 'border-red-500', text: 'text-red-300', glow: 'glow-red', name: 'Khí hiếm' }
+    };
+
+    let selectedElement = null;
+
+    function renderPeriodicTable() {
+      const grid = document.getElementById('periodic-grid');
+      const lanthRow = document.getElementById('lanthanides-row');
+      const actRow = document.getElementById('actinides-row');
+      if (!grid || !lanthRow || !actRow) return;
+      grid.innerHTML = ''; lanthRow.innerHTML = ''; actRow.innerHTML = '';
+
+      const frag = document.createDocumentFragment();
+
+      for (let r = 1; r <= 7; r++) {
+        for (let c = 1; c <= 18; c++) {
+          if (r === 6 && c === 3) {
+            const place = document.createElement('div');
+            place.className = 'rounded-lg p-1 border border-white/50 bg-slate-900/60 flex flex-col items-center justify-center text-center text-white glow-white';
+            place.innerHTML = `<span class="text-[9px] font-mono leading-none">57-71</span><span class="text-[10px] font-bold">La-Lu</span>`;
+            frag.appendChild(place); continue;
+          }
+          if (r === 7 && c === 3) {
+            const place = document.createElement('div');
+            place.className = 'rounded-lg p-1 border border-white/50 bg-slate-900/60 flex flex-col items-center justify-center text-center text-white glow-white';
+            place.innerHTML = `<span class="text-[9px] font-mono leading-none">89-103</span><span class="text-[10px] font-bold">Ac-Lr</span>`;
+            frag.appendChild(place); continue;
+          }
+
+          const elem = ELEMENTS_DATA.find(e => e.row === r && e.col === c);
+          if (elem) frag.appendChild(createElementCell(elem));
+          else {
+            const empty = document.createElement('div'); empty.className = 'pointer-events-none'; frag.appendChild(empty);
+          }
+        }
+      }
+      grid.appendChild(frag);
+
+      const lanthFrag = document.createDocumentFragment();
+      ELEMENTS_DATA.filter(e => e.z >= 57 && e.z <= 71).forEach(e => lanthFrag.appendChild(createElementCell(e)));
+      lanthRow.appendChild(lanthFrag);
+
+      const actFrag = document.createDocumentFragment();
+      ELEMENTS_DATA.filter(e => e.z >= 89 && e.z <= 103).forEach(e => actFrag.appendChild(createElementCell(e)));
+      actRow.appendChild(actFrag);
+    }
+
+    function createElementCell(elem) {
+      const cell = document.createElement('div');
+      const style = TYPE_STYLES[elem.type] || { bg: 'bg-slate-900', border: 'border-slate-700', text: 'text-slate-300', glow: 'glow-blue', name: 'Khác' };
+      const radIcon = elem.type === 'metal-radioactive' ? `<i class="fa-solid fa-radiation text-[8px] text-green-400"></i>` : '';
+
+      cell.className = `element-card relative cursor-pointer rounded-lg p-1 border flex flex-col justify-between ${style.bg} ${style.border} ${style.text} ${style.glow}`;
+      cell.setAttribute('data-z', elem.z); cell.setAttribute('data-symbol', elem.s.toLowerCase()); cell.setAttribute('data-name', elem.n.toLowerCase()); cell.setAttribute('data-type', elem.type);
+      cell.style.aspectRatio = '1 / 1.05';
+
+      cell.innerHTML = `
+        <div class="flex items-center justify-between w-full leading-none"><span class="text-[8px] font-mono text-slate-400">${elem.z}</span>${radIcon}</div>
+        <div class="text-center"><span class="text-xs sm:text-sm font-black tracking-tight block leading-tight text-white">${elem.s}</span><span class="text-[7.5px] truncate block text-slate-300 leading-none">${elem.n}</span></div>
+        <div class="text-[7px] font-mono text-slate-400 text-center leading-none">${typeof elem.m === 'number' ? (elem.m % 1 !== 0 ? elem.m.toFixed(1) : elem.m) : elem.m}</div>
+      `;
+      cell.onclick = () => openElementModal(elem);
+      return cell;
+    }
+
+    function filterElements() {
+      clearTimeout(filterTimeout);
+      filterTimeout = setTimeout(() => {
+        const query = document.getElementById('pt-search').value.trim().toLowerCase();
+        const typeFilter = document.getElementById('pt-category-filter').value;
+        const allCards = document.querySelectorAll('.element-card');
+
+        allCards.forEach(card => {
+          const z = card.getAttribute('data-z'); const sym = card.getAttribute('data-symbol'); const name = card.getAttribute('data-name'); const cType = card.getAttribute('data-type');
+          const matchQuery = !query || z === query || sym.includes(query) || name.includes(query);
+          const matchType = typeFilter === 'all' || cType === typeFilter;
+
+          if (matchQuery && matchType) {
+            card.style.opacity = '1'; card.style.filter = 'none'; card.style.transform = 'scale(1)';
+          } else {
+            card.style.opacity = '0.2'; card.style.filter = 'grayscale(1)'; card.style.transform = 'scale(0.95)';
+          }
+        });
+      }, 120);
+    }
+
+    document.getElementById('pt-search')?.addEventListener('input', filterElements);
+    document.getElementById('pt-category-filter')?.addEventListener('change', filterElements);
+
+    function openElementModal(elem) {
+      selectedElement = elem; const modal = document.getElementById('element-modal');
+      const style = TYPE_STYLES[elem.type] || { name: 'Khác' };
+      
+      document.getElementById('modal-name').textContent = elem.n; document.getElementById('modal-symbol').textContent = elem.s;
+      document.getElementById('modal-number').textContent = `#${elem.z}`; document.getElementById('modal-mass').textContent = elem.m;
+      document.getElementById('modal-group-name').textContent = style.name; document.getElementById('modal-electron-config').textContent = elem.cfg;
+
+      const radWarn = document.getElementById('modal-radiation-warning');
+      if (elem.type === 'metal-radioactive') { radWarn.classList.remove('hidden'); radWarn.classList.add('flex'); } 
+      else { radWarn.classList.add('hidden'); radWarn.classList.remove('flex'); }
+
+      const shells = elem.shells || [elem.z]; const totalElectrons = shells.reduce((a, b) => a + b, 0);
+      document.getElementById('modal-e-count').textContent = `Tổng e⁻: ${totalElectrons}`;
+      document.getElementById('nuc-symbol').textContent = elem.s; document.getElementById('nuc-z').textContent = `${elem.z}p⁺`;
+
+      buildBohrOrbits(shells);
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function closeElementModal() {
+      document.getElementById('element-modal').classList.add('hidden'); document.getElementById('element-modal').classList.remove('flex');
+      document.getElementById('bohr-orbits-container').innerHTML = '';
+    }
+
+    function buildBohrOrbits(shells) {
+      const container = document.getElementById('bohr-orbits-container'); container.innerHTML = '';
+      const baseRadius = 36; const step = 13; const MAX_VISIBLE_E = 12;
+
+      shells.forEach((count, idx) => {
+        const radius = baseRadius + (idx * step); const diameter = radius * 2;
+        const orbit = document.createElement('div');
+        orbit.className = `electron-orbit ${idx % 2 === 0 ? 'orbit-cw' : 'orbit-ccw'}`;
+        orbit.style.width = `${diameter}px`; orbit.style.height = `${diameter}px`; orbit.style.setProperty('--orbit-speed', `${7 + idx * 2.5}s`);
+
+        const visible = Math.min(count, MAX_VISIBLE_E);
+        for (let i = 0; i < visible; i++) {
+          const angle = (2 * Math.PI / visible) * i;
+          const x = radius + radius * Math.cos(angle); const y = radius + radius * Math.sin(angle);
+          const el = document.createElement('div');
+          el.className = 'electron-particle'; el.style.left = `${x}px`; el.style.top = `${y}px`;
+          orbit.appendChild(el);
+        }
+        container.appendChild(orbit);
+      });
+    }
+
+    function copyElementData() {
+      if (!selectedElement) return;
+      const text = `${selectedElement.n} (${selectedElement.s})\nZ = ${selectedElement.z}\nKhối lượng: ${selectedElement.m} u\nCấu hình: ${selectedElement.cfg}`;
+      navigator.clipboard?.writeText(text).catch(() => {});
+      showToast(`Đã sao chép thông tin ${selectedElement.n}`);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast-modal'); document.getElementById('toast-message').textContent = msg;
+      t.style.transform = 'translateY(0)';
+      setTimeout(() => { t.style.transform = 'translateY(-150%)'; }, 2000);
+    }
+
+    // ==================== NEXORA CONTINUOUS DISPLAY ====================
+    // The home display is now a CSS-driven animation; no touch-screen carousel is initialized.
+    // This local video library stores clips for preview only and never replaces the NEXORA animation.
+    let ptosWallpaperSelectedFile = null;
+    let ptosWallpaperPreviewUrl = null;
+    let ptosWallpaperScreenUrl = null;
+    let ptosWallpaperRecord = null;
+    let ptosWallpaperDBPromise = null;
+    let ptosWallpaperPreviewReady = false;
+
+    // ==================== PTOS VIDEO WALLPAPER — LƯU VIDEO TRONG INDEXEDDB ====================
+    const PTOS_WALLPAPER_DB_NAME='ptos-novaos-wallpaper-db';
+    const PTOS_WALLPAPER_DB_VERSION=1;
+    function ptosOpenWallpaperDB(){
+      if(ptosWallpaperDBPromise)return ptosWallpaperDBPromise;
+      ptosWallpaperDBPromise=new Promise((resolve,reject)=>{
+        if(!window.indexedDB){reject(new Error('IndexedDB không được hỗ trợ'));return;}
+        const req=indexedDB.open(PTOS_WALLPAPER_DB_NAME,PTOS_WALLPAPER_DB_VERSION);
+        req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('wallpapers'))db.createObjectStore('wallpapers',{keyPath:'id'});};
+        req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Không mở được kho video'));
+      });return ptosWallpaperDBPromise;
+    }
+    async function ptosWallpaperDBRequest(mode,record){
+      const db=await ptosOpenWallpaperDB();return new Promise((resolve,reject)=>{
+        const tx=db.transaction('wallpapers',mode),store=tx.objectStore('wallpapers');let req;
+        if(mode==='readonly')req=store.get('active');else if(record===null)req=store.delete('active');else req=store.put(record);
+        tx.oncomplete=()=>resolve(req?.result??true);tx.onerror=()=>reject(tx.error||new Error('Lỗi khi lưu video'));tx.onabort=()=>reject(tx.error||new Error('Đã hủy thao tác lưu video'));
+        if(req){req.onerror=()=>reject(req.error||new Error('Không đọc/ghi được video'));if(mode==='readonly')req.onsuccess=()=>resolve(req.result||null);}
+      });
+    }
+    function ptosSetWallpaperStatus(message,isError=false){const el=document.getElementById('ptos-wallpaper-status');if(el){el.textContent=message;el.classList.toggle('text-rose-300',isError);el.classList.toggle('text-slate-400',!isError);}}
+    function ptosFormatClock(seconds){if(!Number.isFinite(seconds))return '—';return Number(seconds).toFixed(1)+' giây';}
+    function ptosRevokeWallpaperUrls(){if(ptosWallpaperPreviewUrl){URL.revokeObjectURL(ptosWallpaperPreviewUrl);ptosWallpaperPreviewUrl=null;}if(ptosWallpaperScreenUrl){URL.revokeObjectURL(ptosWallpaperScreenUrl);ptosWallpaperScreenUrl=null;}}
+    function ptosHandleWallpaperVideoInput(event){
+      const file=event.target.files?.[0];if(!file)return;
+      const looksLikeVideo=(file.type||'').startsWith('video/')||/\.(mp4|webm|ogg|ogv|mov|m4v|avi)$/i.test(file.name||'');
+      if(!looksLikeVideo){ptosSetWallpaperStatus('Tệp đã chọn không phải video. Hãy chọn một tệp video hợp lệ.',true);event.target.value='';return;}
+      if(typeof checkPTOSFileSize==='function'&&!checkPTOSFileSize(file,'lưu clip video')){event.target.value='';return;}
+      if(ptosWallpaperPreviewUrl)URL.revokeObjectURL(ptosWallpaperPreviewUrl);
+      ptosWallpaperSelectedFile=file;ptosWallpaperPreviewReady=false;ptosWallpaperPreviewUrl=URL.createObjectURL(file);
+      const preview=document.getElementById('ptos-wallpaper-preview');const name=document.getElementById('ptos-wallpaper-file-name');if(name)name.textContent=file.name+' · '+formatBytes(file.size);
+      if(preview){preview.src=ptosWallpaperPreviewUrl;preview.onloadedmetadata=()=>{ptosWallpaperPreviewReady=true;const duration=Number(preview.duration)||0;const start=document.getElementById('ptos-wallpaper-start'),end=document.getElementById('ptos-wallpaper-end'),durationEl=document.getElementById('ptos-wallpaper-duration');if(start)start.value='0';if(end)end.value=duration.toFixed(1);if(durationEl)durationEl.textContent='Thời lượng video: '+ptosFormatClock(duration);ptosSetWallpaperStatus('Đã đọc video. Hãy chọn thời điểm bắt đầu và kết thúc.');};preview.onerror=()=>ptosSetWallpaperStatus('Trình duyệt không đọc được định dạng video này.',true);}
+    }
+    function ptosGetSelectedClip(){
+      const preview=document.getElementById('ptos-wallpaper-preview');const duration=Number(preview?.duration)||Number(ptosWallpaperRecord?.duration)||0;
+      const start=Number(document.getElementById('ptos-wallpaper-start')?.value),end=Number(document.getElementById('ptos-wallpaper-end')?.value);
+      if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start){ptosSetWallpaperStatus('Thời điểm kết thúc phải lớn hơn thời điểm bắt đầu.',true);return null;}
+      if(duration>0&&end>duration+.05){ptosSetWallpaperStatus('Thời điểm kết thúc vượt quá thời lượng video ('+ptosFormatClock(duration)+').',true);return null;}
+      return {start,end,duration};
+    }
+    function ptosPreviewWallpaperClip(){
+      const preview=document.getElementById('ptos-wallpaper-preview');if(!preview||!preview.src){ptosSetWallpaperStatus('Hãy chọn video trước.',true);return;}
+      const clip=ptosGetSelectedClip();if(!clip)return;preview.pause();preview.currentTime=clip.start;preview.ontimeupdate=()=>{if(preview.currentTime>=clip.end-.04){preview.currentTime=clip.start;preview.play().catch(()=>{});}};preview.play().then(()=>ptosSetWallpaperStatus('Đang xem thử đoạn '+ptosFormatClock(clip.start)+' – '+ptosFormatClock(clip.end)+'.')).catch(()=>ptosSetWallpaperStatus('Không thể phát thử video. Hãy bấm phát trực tiếp trên khung xem trước.',true));
+    }
+    function initPTOSVideoWallpaperApp(){
+      const start=document.getElementById('ptos-wallpaper-start'),end=document.getElementById('ptos-wallpaper-end');
+      if(ptosWallpaperRecord){
+        if(start)start.value=String(ptosWallpaperRecord.start);if(end)end.value=String(ptosWallpaperRecord.end);
+        const name=document.getElementById('ptos-wallpaper-file-name');if(name)name.textContent=ptosWallpaperRecord.name+' · Đã lưu trong PTOS';
+        const duration=document.getElementById('ptos-wallpaper-duration');if(duration)duration.textContent='Thời lượng video: '+ptosFormatClock(ptosWallpaperRecord.duration);
+        const preview=document.getElementById('ptos-wallpaper-preview');if(preview&&ptosWallpaperScreenUrl&&preview.src!==ptosWallpaperScreenUrl){preview.src=ptosWallpaperScreenUrl;preview.muted=true;}
+      }
+      if(!ptosWallpaperDBPromise)ptosRestoreVideoWallpaper();
+    }
+    async function ptosApplyVideoWallpaper(){
+      const file=ptosWallpaperSelectedFile||ptosWallpaperRecord?.blob;
+      if(!file){ptosSetWallpaperStatus('Hãy chọn video trước khi lưu clip vào thư viện.',true);return;}
+      const clip=ptosGetSelectedClip();if(!clip)return;
+      try{
+        ptosSetWallpaperStatus('Đang lưu video trong bộ nhớ PTOS…');
+        const fileName=file.name||ptosWallpaperRecord?.name||'NEXORA-video-clip';
+        const record={id:'active',blob:file,name:fileName,type:file.type||ptosWallpaperRecord?.type||'video/mp4',size:file.size||ptosWallpaperRecord?.size||0,duration:clip.duration,start:clip.start,end:clip.end,savedAt:Date.now()};
+        let persisted=true;
+        try{await ptosWallpaperDBRequest('readwrite',record);}catch(storageError){persisted=false;console.warn('PTOS không lưu bền vững được video; sử dụng trong phiên hiện tại:',storageError);}
+        ptosWallpaperRecord=record;
+        const preview=document.getElementById('ptos-wallpaper-preview');if(preview){preview.pause();preview.ontimeupdate=null;}
+        if(ptosWallpaperScreenUrl)URL.revokeObjectURL(ptosWallpaperScreenUrl);
+        ptosWallpaperScreenUrl=URL.createObjectURL(file);
+        ptosSetWallpaperStatus(persisted?'Đã lưu clip vào thư viện video trên thiết bị. Hoạt ảnh NEXORA vẫn tiếp tục chạy.':'Đã lưu clip trong phiên hiện tại. Trình duyệt đang chặn lưu trữ lâu dài, vì vậy cần chọn lại video sau khi tải lại trang.');
+        const app=document.getElementById('app-video-wallpaper');if(app)app.classList.add('hidden');showToast('Đã lưu clip video.');
+      }catch(error){ptosSetWallpaperStatus('Không thể lưu clip: '+(error?.message||'lỗi không xác định')+'.',true);}
+    }
+    async function ptosRestoreVideoWallpaper(){
+      try{
+        const record=await ptosWallpaperDBRequest('readonly');if(!record?.blob)return;
+        ptosWallpaperRecord=record;if(ptosWallpaperScreenUrl)URL.revokeObjectURL(ptosWallpaperScreenUrl);ptosWallpaperScreenUrl=URL.createObjectURL(record.blob);
+        const preview=document.getElementById('ptos-wallpaper-preview');if(preview){preview.src=ptosWallpaperScreenUrl;preview.muted=true;}
+        const startInput=document.getElementById('ptos-wallpaper-start'),endInput=document.getElementById('ptos-wallpaper-end');if(startInput)startInput.value=String(record.start);if(endInput)endInput.value=String(record.end);
+        const fileName=document.getElementById('ptos-wallpaper-file-name');if(fileName)fileName.textContent=record.name+' · Đã lưu trong PTOS';
+        const duration=document.getElementById('ptos-wallpaper-duration');if(duration)duration.textContent='Thời lượng video: '+ptosFormatClock(record.duration);
+      }catch(error){console.warn('PTOS video wallpaper restore:',error);}
+    }
+    async function ptosClearVideoWallpaper(){
+      let storageCleared=true;try{await ptosWallpaperDBRequest('readwrite',null);}catch(error){storageCleared=false;console.warn('PTOS không xóa được dữ liệu IndexedDB trong môi trường bị giới hạn:',error);}
+      const preview=document.getElementById('ptos-wallpaper-preview');if(preview){preview.pause();preview.removeAttribute('src');preview.load();}
+      ptosRevokeWallpaperUrls();ptosWallpaperRecord=null;ptosWallpaperSelectedFile=null;ptosWallpaperPreviewReady=false;
+      const fileInput=document.getElementById('ptos-wallpaper-file');if(fileInput)fileInput.value='';const name=document.getElementById('ptos-wallpaper-file-name');if(name)name.textContent='Chưa chọn video';const duration=document.getElementById('ptos-wallpaper-duration');if(duration)duration.textContent='Thời lượng video: chưa xác định';
+      ptosSetWallpaperStatus(storageCleared?'Đã xóa clip và dữ liệu video đã lưu.':'Đã xóa clip khỏi phiên hiện tại. Trình duyệt không cho xóa dữ liệu lưu trữ cũ trong môi trường này.');showToast('Đã xóa clip video.');
+    }
+
+    // ==================== HỆ ĐIỀU HÀNH & ỨNG DỤNG MỞ RỘNG ====================
+
+    const PTOS_WINDOW_TITLES = {
+      'app-premium-center':'PTOS Premium', 'app-plus-center':'PTOS Plus', 'app-pro-center':'PTOS Pro',
+      'app-ai':'PTOS AI', 'app-weather':'Thời tiết MAX',
+      'app-programming':'Code Lab', 'app-animation-draw':'Vẽ Animation', 'app-animator':'Animator',
+      'app-download-center':'Kho ứng dụng', 'app-world-map':'Bản đồ thế giới', 'app-world-sim':'Mô phỏng thế giới',
+      'app-file-viewer':'Trình xem tệp', 'app-chem':'Phòng thí nghiệm', 'app-games':'Thư viện trò chơi',
+      'app-files':'Tệp PTOS', 'app-antivirus':'PTOS Shield', 'app-storage':'Dung lượng',
+      'app-image-switcher':'Thư viện ảnh', 'app-video-wallpaper':'Thư viện video',
+      'app-video-recorder':'Quay Video', 'app-security':'Bảo mật', 'app-connectivity':'Kết nối', 'app-device':'Thiết bị',
+      'app-settings':'Cài đặt NEXORA OS', 'app-achievements':'Thành tựu NEXORA', 'app-theme-changer':'Đổi màu màn hình', 'app-color-studio':'Chỉnh màu màn hình', 'app-color-vision':'Mù màu · Kiểm tra & mô phỏng'
+    };
+
+    function ensurePTOSWindowChrome(appId) {
+      const app = document.getElementById(appId);
+      if (!app || appId === 'app-drawer-panel') return;
+      const surface = app.firstElementChild;
+      if (!surface) return;
+      app.classList.add('ptos-app-window');
+      surface.classList.add('ptos-window-surface');
+      if (surface.querySelector(':scope > .ptos-window-chrome')) {
+        attachPTOSWindowResizers(appId, app, surface);
+        applySavedPTOSWindowSize(appId, surface);
+        return;
+      }
+
+      // Remove any legacy close-only button so the titlebar owns all window controls.
+      surface.querySelectorAll('button[onclick]').forEach(btn => {
+        const action = (btn.getAttribute('onclick') || '').replace(/\s+/g, '');
+        if ((action.includes(`toggleApp('${appId}')`) || action.includes(`toggleApp("${appId}")`)) &&
+            (btn.querySelector('.fa-xmark') || /đóng|close/i.test(btn.getAttribute('aria-label') || btn.title || ''))) {
+          btn.remove();
+        }
+      });
+
+      if (appId === 'app-file-viewer') {
+        surface.querySelectorAll(':scope > button').forEach(btn => {
+          if (btn.querySelector('.fa-xmark')) btn.remove();
+        });
+      }
+      const titleText = PTOS_WINDOW_TITLES[appId] ||
+        (surface.querySelector('h1,h2,h3')?.textContent || appId.replace(/^app-/, '').replace(/-/g, ' ')).trim();
+      const bar = document.createElement('div');
+      bar.className = 'ptos-window-chrome';
+      bar.title = 'Kéo thanh này để di chuyển cửa sổ';
+      bar.setAttribute('role', 'toolbar');
+      bar.setAttribute('aria-label', `Điều khiển cửa sổ ${titleText}`);
+
+      const title = document.createElement('div');
+      title.className = 'ptos-window-title';
+      title.textContent = titleText;
+      const icon = document.createElement('span');
+      icon.className = 'ptos-window-title-mark';
+      icon.innerHTML = '<i class="fa-solid fa-window-maximize" aria-hidden="true"></i>';
+      title.prepend(icon);
+
+      const controls = document.createElement('div');
+      controls.className = 'ptos-window-controls';
+      controls.innerHTML = `
+        <button type="button" class="ptos-window-control ptos-window-min" title="Thu nhỏ" aria-label="Thu nhỏ cửa sổ">&#x2212;</button>
+        <button type="button" class="ptos-window-control ptos-window-max" title="Phóng to / Khôi phục" aria-label="Phóng to hoặc khôi phục cửa sổ">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".9"/></svg>
+        </button>
+        <button type="button" class="ptos-window-control ptos-window-close" title="Đóng" aria-label="Đóng cửa sổ">&#x00D7;</button>`;
+      bar.append(title, controls);
+
+      const minBtn = controls.querySelector('.ptos-window-min');
+      const maxBtn = controls.querySelector('.ptos-window-max');
+      const closeBtn = controls.querySelector('.ptos-window-close');
+      minBtn.addEventListener('click', ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        app.classList.add('ptos-app-minimized');
+        app.classList.remove('ptos-window-open', 'ptos-app-maximized');
+        surface.classList.remove('ptos-window-maximized');
+        app.dataset.ptosMinimized = '1';
+      });
+      maxBtn.addEventListener('click', ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        const maximized = app.classList.toggle('ptos-app-maximized');
+        surface.classList.toggle('ptos-window-maximized', maximized);
+        if (maximized) {
+          surface.style.removeProperty('width'); surface.style.removeProperty('height');
+          surface.style.removeProperty('max-width'); surface.style.removeProperty('max-height');
+          surface.style.removeProperty('min-width'); surface.style.removeProperty('min-height');
+        } else {
+          applySavedPTOSWindowSize(appId, surface);
+        }
+        maxBtn.title = maximized ? 'Khôi phục kích thước' : 'Phóng to';
+        maxBtn.setAttribute('aria-label', maxBtn.title);
+      });
+      closeBtn.addEventListener('click', ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        app.classList.remove('ptos-app-minimized');
+        delete app.dataset.ptosMinimized;
+        if (appId === 'app-file-viewer') closeFileApp();
+        else toggleApp(appId);
+      });
+
+      // Drag by the titlebar; the three window buttons remain clickable.
+      let drag = null;
+      bar.addEventListener('pointerdown', ev => {
+        if (ev.target.closest('button') || app.classList.contains('ptos-app-maximized') || ev.button !== 0) return;
+        const rect = surface.getBoundingClientRect();
+        const currentX = Number.parseFloat(surface.dataset.ptosDragX || '0') || 0;
+        const currentY = Number.parseFloat(surface.dataset.ptosDragY || '0') || 0;
+        drag = { pointerId: ev.pointerId, startX: ev.clientX, startY: ev.clientY, x: currentX, y: currentY, width: rect.width, height: rect.height, baseLeft: rect.left - currentX, baseTop: rect.top - currentY };
+        try { bar.setPointerCapture(ev.pointerId); } catch (_) {}
+        ev.preventDefault();
+      });
+      bar.addEventListener('pointermove', ev => {
+        if (!drag || ev.pointerId !== drag.pointerId) return;
+        const dx = ev.clientX - drag.startX;
+        const dy = ev.clientY - drag.startY;
+        // Keep at least 120px of the window and the full titlebar height reachable while dragging.
+        const minX = 120 - drag.width - drag.baseLeft;
+        const maxX = window.innerWidth - 120 - drag.baseLeft;
+        const minY = 12 - drag.baseTop;
+        const maxY = window.innerHeight - 54 - drag.baseTop;
+        const x = Math.max(minX, Math.min(maxX, drag.x + dx));
+        const y = Math.max(minY, Math.min(maxY, drag.y + dy));
+        surface.dataset.ptosDragX = String(x);
+        surface.dataset.ptosDragY = String(y);
+        surface.style.setProperty('--ptos-window-drag-x', `${x}px`);
+        surface.style.setProperty('--ptos-window-drag-y', `${y}px`);
+      });
+      const stopDrag = ev => { if (!drag || (ev && ev.pointerId !== drag.pointerId)) return; drag = null; };
+      bar.addEventListener('pointerup', stopDrag);
+      bar.addEventListener('pointercancel', stopDrag);
+      bar.addEventListener('lostpointercapture', stopDrag);
+
+      // Bring the selected app window to the foreground.
+      surface.addEventListener('pointerdown', () => {
+        window.__PTOS_WINDOW_Z__ = Math.max(60, Number(window.__PTOS_WINDOW_Z__ || 60)) + 1;
+        app.style.zIndex = String(window.__PTOS_WINDOW_Z__);
+      }, { passive: true });
+
+      surface.insertBefore(bar, surface.firstChild);
+      attachPTOSWindowResizers(appId, app, surface);
+      applySavedPTOSWindowSize(appId, surface);
+    }
+
+    // Kích thước cửa sổ được lưu riêng theo từng ứng dụng trên thiết bị hiện tại.
+    function readPTOSWindowSizes() {
+      try { return JSON.parse(window.__PTOS_SAFE_STORAGE__.getItem('ptos_window_sizes_v1') || '{}') || {}; }
+      catch (_) { return {}; }
+    }
+    function savePTOSWindowSize(appId, width, height) {
+      try {
+        const all = readPTOSWindowSizes();
+        all[appId] = { width: Math.round(width), height: Math.round(height) };
+        window.__PTOS_SAFE_STORAGE__.setItem('ptos_window_sizes_v1', JSON.stringify(all));
+      } catch (_) {}
+    }
+    function applySavedPTOSWindowSize(appId, surface) {
+      if (!surface || surface.closest('.ptos-app-maximized')) return;
+      const size = readPTOSWindowSizes()[appId];
+      if (!size) return;
+      const minW = Math.min(360, Math.max(280, window.innerWidth - 24));
+      const minH = Math.min(260, Math.max(220, window.innerHeight - 24));
+      const width = Math.max(minW, Math.min(Number(size.width) || 0, window.innerWidth - 24));
+      const height = Math.max(minH, Math.min(Number(size.height) || 0, window.innerHeight - 24));
+      if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+      surface.style.setProperty('width', `${width}px`, 'important');
+      surface.style.setProperty('height', `${height}px`, 'important');
+      surface.style.setProperty('max-width', `calc(100vw - 24px)`, 'important');
+      surface.style.setProperty('max-height', `calc(100dvh - 24px)`, 'important');
+      surface.style.setProperty('min-width', `${minW}px`, 'important');
+      surface.style.setProperty('min-height', `${minH}px`, 'important');
+      surface.style.setProperty('box-sizing', 'border-box', 'important');
+    }
+    function attachPTOSWindowResizers(appId, app, surface) {
+      if (!surface || surface.dataset.ptosResizeBound === '1') return;
+      surface.dataset.ptosResizeBound = '1';
+      const dirs = ['n','s','e','w','ne','nw','se','sw'];
+      dirs.forEach(dir => {
+        const handle = document.createElement('div');
+        handle.className = `ptos-window-resize-handle ptos-resize-${dir}`;
+        handle.dataset.direction = dir;
+        handle.setAttribute('role','separator');
+        handle.setAttribute('aria-label', `Kéo để thay đổi kích thước cửa sổ ${dir}`);
+        handle.addEventListener('pointerdown', ev => {
+          if (app.classList.contains('ptos-app-maximized') || app.classList.contains('ptos-app-minimized') || ev.button !== 0) return;
+          ev.preventDefault(); ev.stopPropagation();
+          const rect = surface.getBoundingClientRect();
+          const start = {
+            pointerId: ev.pointerId, x: ev.clientX, y: ev.clientY,
+            width: rect.width, height: rect.height,
+            offsetX: Number.parseFloat(surface.dataset.ptosDragX || '0') || 0,
+            offsetY: Number.parseFloat(surface.dataset.ptosDragY || '0') || 0
+          };
+          try { handle.setPointerCapture(ev.pointerId); } catch (_) {}
+          const move = e => {
+            if (e.pointerId !== start.pointerId) return;
+            e.preventDefault();
+            const dx = e.clientX - start.x, dy = e.clientY - start.y;
+            const minW = Math.min(360, Math.max(280, window.innerWidth - 24));
+            const minH = Math.min(260, Math.max(220, window.innerHeight - 24));
+            const maxW = Math.max(minW, window.innerWidth - 24);
+            const maxH = Math.max(minH, window.innerHeight - 24);
+            let width = start.width, height = start.height;
+            if (dir.includes('e')) width = Math.max(minW, Math.min(maxW, start.width + dx));
+            if (dir.includes('w')) width = Math.max(minW, Math.min(maxW, start.width - dx));
+            if (dir.includes('s')) height = Math.max(minH, Math.min(maxH, start.height + dy));
+            if (dir.includes('n')) height = Math.max(minH, Math.min(maxH, start.height - dy));
+            let offsetX = start.offsetX, offsetY = start.offsetY;
+            if (dir.includes('e')) offsetX += (width - start.width) / 2;
+            if (dir.includes('w')) offsetX += (start.width - width) / 2;
+            if (dir.includes('s')) offsetY += (height - start.height) / 2;
+            if (dir.includes('n')) offsetY += (start.height - height) / 2;
+            surface.style.setProperty('width', `${width}px`, 'important');
+            surface.style.setProperty('height', `${height}px`, 'important');
+            surface.style.setProperty('max-width', `calc(100vw - 24px)`, 'important');
+            surface.style.setProperty('max-height', `calc(100dvh - 24px)`, 'important');
+            surface.style.setProperty('min-width', `${minW}px`, 'important');
+            surface.style.setProperty('min-height', `${minH}px`, 'important');
+            surface.dataset.ptosDragX = String(offsetX);
+            surface.dataset.ptosDragY = String(offsetY);
+            surface.style.setProperty('--ptos-window-drag-x', `${offsetX}px`);
+            surface.style.setProperty('--ptos-window-drag-y', `${offsetY}px`);
+            surface.dataset.ptosLiveWidth = String(width);
+            surface.dataset.ptosLiveHeight = String(height);
+          };
+          const finish = e => {
+            if (e.pointerId !== start.pointerId) return;
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', finish);
+            handle.removeEventListener('pointercancel', finish);
+            const width = Number(surface.dataset.ptosLiveWidth || start.width);
+            const height = Number(surface.dataset.ptosLiveHeight || start.height);
+            savePTOSWindowSize(appId, width, height);
+            delete surface.dataset.ptosLiveWidth; delete surface.dataset.ptosLiveHeight;
+          };
+          handle.addEventListener('pointermove', move);
+          handle.addEventListener('pointerup', finish);
+          handle.addEventListener('pointercancel', finish);
+        });
+        surface.appendChild(handle);
+      });
+    }
+
+    // Mở hoặc đưa Kho ứng dụng lên trước; chỉ nút Đóng trên thanh cửa sổ mới đóng cửa hàng.
+    function openPTOSAppStore() {
+      const app = document.getElementById('app-download-center');
+      if (!app) return;
+      const isHidden = app.classList.contains('hidden') || app.classList.contains('ptos-app-minimized');
+      if (isHidden || app.classList.contains('ptos-window-closing')) {
+        if (app.__ptosWindowCloseTimer) {
+          clearTimeout(app.__ptosWindowCloseTimer);
+          app.__ptosWindowCloseTimer = null;
+        }
+        if (app.classList.contains('ptos-window-closing')) {
+          app.classList.remove('ptos-window-closing');
+          app.classList.remove('hidden');
+          app.classList.remove('ptos-app-minimized');
+          delete app.dataset.ptosMinimized;
+          ensurePTOSWindowChrome('app-download-center');
+          app.classList.add('ptos-window-overlay');
+          requestAnimationFrame(() => requestAnimationFrame(() => app.classList.add('ptos-window-open')));
+        } else {
+          toggleApp('app-download-center');
+        }
+      } else {
+        // Already open: focus it without toggling it closed or resetting search/scroll position.
+        ensurePTOSWindowChrome('app-download-center');
+      }
+      window.__PTOS_WINDOW_Z__ = Math.max(60, Number(window.__PTOS_WINDOW_Z__ || 60)) + 1;
+      app.style.zIndex = String(window.__PTOS_WINDOW_Z__);
+    }
+
+    function toggleApp(appId) {
+      const app = document.getElementById(appId);
+      if (!app) return;
+      const paidRequirement = { 'app-ai':'plus', 'app-animation-draw':'pro', 'app-animator':'pro' };
+      const requiredTier = paidRequirement[appId];
+      const isOpening = app.classList.contains('hidden') || app.classList.contains('ptos-app-minimized');
+      if (isOpening && requiredTier && !hasMembership(requiredTier)) {
+        showToast(`Ứng dụng này cần gói ${requiredTier.toUpperCase()}.`);
+        openMembershipApp(requiredTier);
+        return;
+      }
+      if (isOpening) {
+        app.classList.remove('ptos-app-minimized');
+        delete app.dataset.ptosMinimized;
+        ensurePTOSWindowChrome(appId);
+        if (app.__ptosWindowCloseTimer) {
+          clearTimeout(app.__ptosWindowCloseTimer);
+          app.__ptosWindowCloseTimer = null;
+        }
+        if (appId === 'app-download-center') initializePTOSDownloadStore();
+        if (appId === 'app-chem' && document.getElementById('chem-el-1').options.length === 1) initChemApp();
+        if (appId === 'app-games' && document.getElementById('games-grid').children.length === 0) initGamesApp();
+        if (appId === 'app-files') renderFileList();
+        if (appId === 'app-storage') refreshStorageApp();
+        if (appId === 'app-antivirus') renderAntivirusResults();
+        if (appId === 'app-ai') aiChatInit();
+        if (appId === 'app-world-map') worldMapInit();
+        if (appId === 'app-world-sim') worldSimInit();
+        if (appId === 'app-animation-draw') initAnimationStudio();
+        if (appId === 'app-animator') refreshAnimatorFrames();
+        if (appId === 'app-video-recorder') initVideoRecorderApp();
+        if (appId === 'app-video-wallpaper') { initPTOSVideoWallpaperApp(); nexoraLoadImageVideoLibrary(); }
+        if (appId === 'app-security') renderSecurityApp();
+        if (appId === 'app-connectivity') renderConnectivityApp();
+        if (appId === 'app-device') renderDeviceApp();
+        if (appId === 'app-settings' && typeof window.initNexoraSettingsApp === 'function') window.initNexoraSettingsApp();
+        if (appId === 'app-achievements' && typeof window.renderNexoraAchievements === 'function') window.renderNexoraAchievements();
+        if (appId === 'app-theme-changer' && typeof window.renderNexoraThemeChanger === 'function') window.renderNexoraThemeChanger();
+        if (appId === 'app-color-studio' && typeof window.renderNexoraColorStudio === 'function') window.renderNexoraColorStudio();
+        if (appId === 'app-color-vision' && typeof window.renderNexoraColorVisionApp === 'function') window.renderNexoraColorVisionApp();
+        app.classList.remove('hidden', 'ptos-window-closing');
+        app.classList.add('ptos-window-overlay');
+        // Newly opened/restored windows appear above the store and all older windows.
+        window.__PTOS_WINDOW_Z__ = Math.max(60, Number(window.__PTOS_WINDOW_Z__ || 60)) + 1;
+        app.style.zIndex = String(window.__PTOS_WINDOW_Z__);
+        app.classList.remove('ptos-window-open');
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (!app.classList.contains('hidden')) app.classList.add('ptos-window-open');
+        }));
+        if (appId === 'app-world-map') requestAnimationFrame(() => worldRenderGeoMap('worldmap-stage','atlas'));
+        if (appId === 'app-world-sim') requestAnimationFrame(() => worldRenderGeoMap('worldsim-map-stage','sim'));
+        if (appId === 'app-animator') activateAnimatorWorkspace();
+      } else {
+        app.classList.remove('ptos-app-maximized');
+        if (app.firstElementChild) app.firstElementChild.classList.remove('ptos-window-maximized');
+        app.classList.remove('ptos-window-open');
+        app.classList.add('ptos-window-closing');
+        if (app.__ptosWindowCloseTimer) clearTimeout(app.__ptosWindowCloseTimer);
+        app.__ptosWindowCloseTimer = setTimeout(() => {
+          if (app.classList.contains('ptos-window-closing')) {
+            app.classList.add('hidden');
+            app.classList.remove('ptos-window-closing');
+          }
+          app.__ptosWindowCloseTimer = null;
+        }, 240);
+        if (appId === 'app-ai') { aiChatVoiceMode=false; clearTimeout(aiChatVoiceResumeTimer); if (aiChatRecognition) { try { aiChatRecognition.stop(); } catch (_) {} } if (window.speechSynthesis) window.speechSynthesis.cancel(); aiChatIsListening=false; aiChatRecognition=null; aiChatUpdateVoiceUI(); }
+        if (appId === 'app-games') closeActiveGame();
+        if (appId === 'app-animator') stopAnimationPlayback();
+        if (appId === 'app-video-recorder') stopPTOSVideoRecording();
+      }
+    }
+
+    // ----- APP 1: PHÒNG THÍ NGHIỆM (Hỗ trợ tỉ lệ đúng / stoichiometry) -----
+    function initChemApp() {
+      const selects = ['chem-el-1', 'chem-el-2', 'chem-el-3'];
+      ELEMENTS_DATA.forEach(el => {
+        selects.forEach(id => {
+          const opt = document.createElement('option');
+          opt.value = el.s;
+          opt.textContent = `${el.z} - ${el.n} (${el.s})`;
+          document.getElementById(id).appendChild(opt);
+        });
+      });
+      renderChemHistory();
+    }
+
+    // Công thức có hệ số (tỉ lệ). Cho phép bội số nguyên của tỉ lệ.
+    // Ví dụ: { H:2, O:1 } → nước. Người dùng nhập 4H + 2O cũng đúng (gấp đôi).
+    const CHEM_RECIPES = [
+      { ratio: { H: 2, O: 1 }, result: 'Nước (H₂O)', equation: '2H₂ + O₂ → 2H₂O' },
+      { ratio: { Na: 1, Cl: 1 }, result: 'Muối ăn (NaCl)', equation: '2Na + Cl₂ → 2NaCl' },
+      { ratio: { C: 1, O: 2 }, result: 'Carbon dioxide (CO₂)', equation: 'C + O₂ → CO₂' },
+      { ratio: { C: 1, O: 1 }, result: 'Carbon monoxide (CO)', equation: '2C + O₂ → 2CO' },
+      { ratio: { N: 1, H: 3 }, result: 'Amoniac (NH₃)', equation: 'N₂ + 3H₂ → 2NH₃' },
+      { ratio: { Fe: 2, O: 3 }, result: 'Rỉ sét / Iron(III) oxide (Fe₂O₃)', equation: '4Fe + 3O₂ → 2Fe₂O₃' },
+      { ratio: { Fe: 3, O: 4 }, result: 'Magnetite (Fe₃O₄)', equation: '3Fe + 2O₂ → Fe₃O₄' },
+      { ratio: { S: 1, O: 2 }, result: 'Lưu huỳnh dioxide (SO₂)', equation: 'S + O₂ → SO₂' },
+      { ratio: { S: 1, O: 3 }, result: 'Lưu huỳnh trioxide (SO₃)', equation: '2SO₂ + O₂ → 2SO₃' },
+      { ratio: { H: 2, S: 1, O: 4 }, result: 'Axit sulfuric (H₂SO₄)', equation: 'H₂SO₄' },
+      { ratio: { H: 1, Cl: 1 }, result: 'Axit clohidric (HCl)', equation: 'H₂ + Cl₂ → 2HCl' },
+      { ratio: { H: 1, F: 1 }, result: 'Axit flohidric (HF)', equation: 'H₂ + F₂ → 2HF' },
+      { ratio: { H: 1, Br: 1 }, result: 'Axit bromhidric (HBr)', equation: 'H₂ + Br₂ → 2HBr' },
+      { ratio: { H: 1, I: 1 }, result: 'Axit iodhidric (HI)', equation: 'H₂ + I₂ → 2HI' },
+      { ratio: { C: 1, H: 4 }, result: 'Metan (CH₄)', equation: 'C + 2H₂ → CH₄' },
+      { ratio: { C: 2, H: 6 }, result: 'Etan (C₂H₆)', equation: '2C + 3H₂ → C₂H₆' },
+      { ratio: { C: 2, H: 4 }, result: 'Etylen (C₂H₄)', equation: '2C + 2H₂ → C₂H₄' },
+      { ratio: { C: 2, H: 2 }, result: 'Axetylen (C₂H₂)', equation: '2C + H₂ → C₂H₂' },
+      { ratio: { C: 1, H: 4, O: 1 }, result: 'Metanol (CH₃OH)', equation: 'CO + 2H₂ → CH₃OH' },
+      { ratio: { C: 2, H: 6, O: 1 }, result: 'Etanol (C₂H₅OH)', equation: 'C₂H₄ + H₂O → C₂H₅OH' },
+      { ratio: { C: 6, H: 12, O: 6 }, result: 'Glucose (C₆H₁₂O₆)', equation: 'C₆H₁₂O₆' },
+      { ratio: { Ca: 1, C: 1, O: 3 }, result: 'Canxi carbonate / Đá vôi (CaCO₃)', equation: 'CaO + CO₂ → CaCO₃' },
