@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#0b1220">
+  <title>NEXORA OS</title>
+  <style>
+    html,body{margin:0;min-height:100%;background:#080d18;color:#eaf2ff;font:16px system-ui,sans-serif}
+    body{display:grid;place-items:center}
+    main{width:min(560px,calc(100% - 40px));padding:28px;border:1px solid #2b3b55;border-radius:18px;background:#111b2c;box-sizing:border-box}
+    h1{margin:0 0 8px;font-size:24px}p{color:#aab9cf;line-height:1.6}
+    .track{height:7px;background:#24344d;border-radius:99px;overflow:hidden;margin:22px 0}
+    .bar{height:100%;width:0;background:#49a9ff;transition:width .2s}
+    #status{font-size:13px;color:#93a9c7}
+  </style>
+</head>
+<body>
+<main>
+  <h1>✦ NEXORA OS</h1>
+  <p>Đang tải không gian làm việc NEXORA OS v1.6.6…</p>
+  <div class="track"><div class="bar" id="bar"></div></div>
+  <div id="status">Đang kết nối các thành phần…</div>
+</main>
+<script>
+(async()=>{
+  const total=20;
+  const status=document.getElementById('status');
+  const bar=document.getElementById('bar');
+  try{
+    const parts=await Promise.all(Array.from({length:total},async(_,i)=>{
+      const name='app.part'+String(i+1).padStart(2,'0');
+      const response=await fetch(name,{cache:'no-store'});
+      if(!response.ok) throw new Error('Không tải được '+name+' (HTTP '+response.status+')');
+      const text=await response.text();
+      bar.style.width=Math.round((i+1)/total*100)+'%';
+      status.textContent='Đã tải '+(i+1)+'/'+total+' thành phần…';
+      return text;
+    }));
+    const app=parts.join('');
+    if(!app.includes('<html')||!app.includes('</html>')) throw new Error('Dữ liệu NEXORA không đầy đủ.');
+    document.open();
+    document.write(app);
+    document.close();
+  }catch(error){
+    status.textContent='Không thể tải NEXORA: '+error.message+'. Hãy tải lại trang sau ít phút.';
+    console.error(error);
+  }
+})();
+</script>
+</body>
+</html>
