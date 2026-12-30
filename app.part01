@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta name="ptos-release-version" content="1.6.6">
+  <meta name="ptos-release-version" content="1.6.7">
   <meta name="ptos-release-notes" content="NEXORA OS v1.6.6: improves YouTube embed identity and referrer handling, adds clear HTTPS/local-file diagnostics for error 153, preserves YouTube and direct video links, time-range controls, and all existing apps.">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
