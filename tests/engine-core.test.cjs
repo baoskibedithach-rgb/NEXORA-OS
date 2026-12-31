@@ -34,6 +34,7 @@ function loadCore({ throwOnStorage = false } = {}) {
   const sandbox = {
     window,
     document,
+    performance: window.performance,
     console: { info() {}, warn() {}, error() {} },
     Map, Set, Object, Promise, DOMException,
     setTimeout, clearTimeout, queueMicrotask
