@@ -997,3 +997,4 @@
       wq:chessMakePieceIcon('wq'), wk:chessMakePieceIcon('wk'), wp:chessMakePieceIcon('wp')
     };
 
+

@@ -19,7 +19,7 @@
 <body>
 <main>
   <h1>✦ NEXORA OS</h1>
-  <p>Đang tải không gian làm việc NEXORA OS v1.6.6…</p>
+  <p>Đang tải không gian làm việc NEXORA OS v1.6.8…</p>
   <div class="track"><div class="bar" id="bar"></div></div>
   <div id="status">Đang kết nối các thành phần…</div>
 </main>
@@ -38,7 +38,7 @@
       status.textContent='Đã tải '+(i+1)+'/'+total+' thành phần…';
       return text;
     }));
-    const app=parts.join('\n')+'\n';
+    const app=parts.join('')+'\n';
     if(!app.includes('<html')||!app.includes('</html>')) throw new Error('Dữ liệu NEXORA không đầy đủ.');
     document.open();
     document.write(app);

@@ -1,3 +1,28 @@
+      });
+    }
+    function worldEnsureGeoAssets(){
+      if(worldGeoFeatures&&window.d3&&window.topojson)return Promise.resolve(worldGeoFeatures);
+      if(worldGeoPromise)return worldGeoPromise;
+      worldGeoPromise=(async()=>{
+        // Offline map renderer active
+        // Offline topojson not required
+        const response=await fetch(WORLD_GEO_URL,{cache:'force-cache'});
+        if(!response.ok)throw new Error('Máy chủ dữ liệu bản đồ phản hồi không thành công.');
+        worldGeoTopology=await response.json();
+        worldGeoFeatures=topojson.feature(worldGeoTopology,worldGeoTopology.objects.countries).features;
+        return worldGeoFeatures;
+      })().catch(error=>{worldGeoPromise=null;throw error;});
+      return worldGeoPromise;
+    }
+    function worldGeoShowError(host,error){
+      if(!host)return;
+      host.innerHTML=`<div class="absolute inset-0 flex flex-col items-center justify-center text-center p-6"><div class="text-3xl text-violet-300 mb-3"><i class="fa-solid fa-earth-americas"></i></div><div class="text-sm font-black text-white">Chưa tải được dữ liệu bản đồ</div><p class="text-[9px] text-slate-400 max-w-sm mt-2">Bản đồ địa lý cần Internet để tải Natural Earth và thư viện dựng bản đồ. Hãy kiểm tra kết nối rồi thử lại.</p><button onclick="worldGeoRetry('${host.id}')" class="world-action-btn bg-violet-800 mt-3">Thử tải lại</button><div class="text-[8px] text-slate-600 mt-2">${worldEscape(error&&error.message?error.message:'Lỗi kết nối')}</div></div>`;
+    }
+    function worldGeoRetry(hostId){worldGeoPromise=null;worldGeoFeatures=null;worldRenderGeoMap(hostId,hostId==='worldmap-stage'?'atlas':'sim');}
+    function worldRenderGeoMap(hostId,variant){
+      const host=document.getElementById(hostId);if(!host)return;
+      if(!worldGeoFeatures||!window.d3){
+        if(!host.dataset.worldLoading){host.dataset.worldLoading='1';host.innerHTML='<div class="absolute inset-0 flex flex-col items-center justify-center text-center"><div class="spinner mb-3"></div><div class="text-xs font-bold text-violet-200">Đang tải ranh giới quốc gia...</div><div class="text-[8px] text-slate-500 mt-1">Natural Earth · độ phân giải 1:110m</div></div>';}
         worldEnsureGeoAssets().then(()=>{host.dataset.worldLoading='';worldDrawGeoMap(hostId,variant);}).catch(error=>{host.dataset.worldLoading='';worldGeoShowError(host,error);});
         return;
       }
@@ -270,10 +295,12 @@
     }
 
     function getVideoBitrateForHeight(height, fps) {
-      const fpsFactor = fps >= 60 ? 1.35 : 1.0;
-      if (height >= 2160) return Math.round(18000000 * fpsFactor);
-      if (height >= 1440) return Math.round(12000000 * fpsFactor);
-      return Math.round(8000000 * fpsFactor);
+      // Screen recordings contain fine text and UI edges; use a higher bitrate than general web video.
+      // 60 FPS receives extra bitrate to preserve detail during scrolling and cursor movement.
+      const fpsFactor = fps >= 60 ? 1.4 : 1.0;
+      if (height >= 2160) return Math.round(32000000 * fpsFactor); // 32 / 44.8 Mbps
+      if (height >= 1440) return Math.round(20000000 * fpsFactor); // 20 / 28 Mbps
+      return Math.round(12000000 * fpsFactor);                    // 12 / 16.8 Mbps
     }
 
     async function startPTOSVideoRecording(mode) {
@@ -318,7 +345,7 @@
 
         const videoTrack = displayStream.getVideoTracks()[0];
         if (videoTrack) {
-          if ('contentHint' in videoTrack) videoTrack.contentHint = 'motion';
+          if ('contentHint' in videoTrack) videoTrack.contentHint = 'text'; // prioritize sharp UI text and edges over motion smoothing
           try {
             await videoTrack.applyConstraints({
               width: { ideal: targetWidth },
@@ -442,11 +469,28 @@
         if (modeLabel) modeLabel.textContent = modeTitles[mode] || 'Đang quay...';
 
         const settings = videoTrack ? videoTrack.getSettings() : {};
-        const actualW = settings.width || targetWidth;
-        const actualH = settings.height || targetHeight;
-        const actualFps = Math.round(settings.frameRate || targetFps);
+        const actualW = Number(settings.width) || 0;
+        const actualH = Number(settings.height) || 0;
+        const actualFps = Math.round(Number(settings.frameRate) || 0);
+        const targetLabel = `${targetWidth}×${targetHeight}`;
+        const bitrateMbps = (recorderOptions.videoBitsPerSecond / 1000000).toFixed(1);
         if (infoEl) {
-          infoEl.textContent = `Thực tế: ${actualW}×${actualH} @ ${actualFps} FPS · Audio tracks: ${mixedStream.getAudioTracks().length}`;
+          infoEl.classList.remove('text-slate-400', 'text-amber-300', 'text-emerald-300');
+          if (actualW > 0 && actualH > 0) {
+            const belowTarget = actualW < targetWidth || actualH < targetHeight;
+            const actualLabel = `${actualW}×${actualH}`;
+            if (belowTarget) {
+              infoEl.classList.add('text-amber-300');
+              infoEl.textContent = `NGUỒN THỰC TẾ: ${actualLabel}${actualFps ? ` @ ${actualFps} FPS` : ''} · ĐÃ CHỌN: ${targetLabel} · ${bitrateMbps} Mbps · Cảnh báo: nguồn chia sẻ thấp hơn mức đã chọn; tệp sẽ không có chi tiết 4K thật. Hãy chọn màn hình có độ phân giải ${targetLabel}.`;
+              showToast(`Nguồn đang chia sẻ chỉ đạt ${actualLabel}, không phải ${targetLabel}.`);
+            } else {
+              infoEl.classList.add('text-emerald-300');
+              infoEl.textContent = `NGUỒN THỰC TẾ: ${actualLabel}${actualFps ? ` @ ${actualFps} FPS` : ''} · ${bitrateMbps} Mbps · Audio: ${mixedStream.getAudioTracks().length} track`;
+            }
+          } else {
+            infoEl.classList.add('text-amber-300');
+            infoEl.textContent = `ĐÃ CHỌN: ${targetLabel} · ${bitrateMbps} Mbps · Trình duyệt không cung cấp kích thước nguồn; NEXORA không thể xác nhận video là 4K thật.`;
+          }
         }
 
         recorder.start(1000);
@@ -954,47 +998,3 @@
             const mult = numStr ? parseInt(numStr, 10) : 1;
             counts[sym] = (counts[sym] || 0) + mult;
           } else {
-            return null;
-          }
-        }
-        return counts;
-      }
-      const parsed = parseGroup();
-      if (!parsed || idx !== formula.length || !Object.keys(parsed).length) return null;
-      let total = 0;
-      const parts = [];
-      for (const [sym, cnt] of Object.entries(parsed)) {
-        const info = massMap[sym];
-        const sub = info.m * cnt;
-        total += sub;
-        parts.push(`• ${sym} (${info.n}): ${cnt} × ${info.m} = ${sub.toFixed(3)} g/mol`);
-      }
-      return { total, parts };
-    }
-
-    function ptosSolveEquation(text) {
-      const cleaned = text.replace(/\s+/g, '').replace(/²/g, '^2').replace(/−/g, '-');
-      const qMatch = cleaned.match(/([+-]?\d*\.?\d*)x\^2([+-]\d*\.?\d*)x([+-]\d+\.?\d*)=0/i);
-      if (qMatch) {
-        const parseCoeff = (s) => (s === '' || s === '+') ? 1 : (s === '-') ? -1 : parseFloat(s);
-        const a = parseCoeff(qMatch[1]);
-        const b = parseCoeff(qMatch[2]);
-        const c = parseFloat(qMatch[3]);
-        if (a !== 0 && Number.isFinite(a) && Number.isFinite(b) && Number.isFinite(c)) {
-          const delta = b * b - 4 * a * c;
-          let steps = `📐 Giải phương trình bậc 2: ${a}x² ${b >= 0 ? '+ ' + b : '- ' + Math.abs(b)}x ${c >= 0 ? '+ ' + c : '- ' + Math.abs(c)} = 0\n`;
-          steps += `• Bước 1: Tính biệt thức Δ = b² - 4ac = (${b})² - 4·(${a})·(${c}) = ${delta}\n`;
-          if (delta < 0) {
-            steps += `• Bước 2: Vì Δ = ${delta} < 0 nên phương trình vô nghiệm thực.`;
-          } else if (delta === 0) {
-            const x = -b / (2 * a);
-            steps += `• Bước 2: Vì Δ = 0 nên phương trình có nghiệm kép: x₁ = x₂ = -b / (2a) = ${x}`;
-          } else {
-            const sqrtD = Math.sqrt(delta);
-            const x1 = (-b + sqrtD) / (2 * a);
-            const x2 = (-b - sqrtD) / (2 * a);
-            steps += `• Bước 2: √Δ = ${Number.isInteger(sqrtD) ? sqrtD : sqrtD.toFixed(4)}\n`;
-            steps += `• Nghiệm x₁ = (-b + √Δ) / (2a) = ${Number.isInteger(x1) ? x1 : x1.toFixed(4)}\n`;
-            steps += `• Nghiệm x₂ = (-b - √Δ) / (2a) = ${Number.isInteger(x2) ? x2 : x2.toFixed(4)}`;
-          }
-          return steps;

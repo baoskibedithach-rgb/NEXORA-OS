@@ -1,3 +1,155 @@
+            const er=(em>>16)&255,eg=(em>>8)&255,eb=em&255;
+            const fog=Math.max(.16,Math.min(1,1-f.depth/(flashOn?82:60)));
+            const mult=fog*(f.shade||1)*lightBoost;
+            const cr=Math.min(255,Math.round(r*mult+er*.72));
+            const cg=Math.min(255,Math.round(gr*mult+eg*.72));
+            const cb=Math.min(255,Math.round(b*mult+eb*.72));
+            ctx.globalAlpha=m.opacity!==undefined?m.opacity:1;
+            if(f.kind==='sphere'){
+              ctx.fillStyle=`rgb(${cr},${cg},${cb})`;
+              ctx.beginPath();ctx.arc(f.c.x,f.c.y,f.rad,0,Math.PI*2);ctx.fill();
+            }else{
+              const p=f.pts;
+              ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);
+              for(let i=1;i<p.length;i++)ctx.lineTo(p[i].x,p[i].y);
+              ctx.closePath();
+              if(m.mapCanvas){
+                ctx.save();ctx.clip();
+                const minX=Math.min(...p.map(v=>v.x)),maxX=Math.max(...p.map(v=>v.x));
+                const minY=Math.min(...p.map(v=>v.y)),maxY=Math.max(...p.map(v=>v.y));
+                if(maxX-minX>4&&maxY-minY>4)ctx.drawImage(m.mapCanvas,minX,minY,maxX-minX,maxY-minY);
+                ctx.restore();
+              }else{
+                ctx.fillStyle=`rgb(${cr},${cg},${cb})`;ctx.fill();
+              }
+              // A single thin outline keeps room edges legible without glow/shadow passes.
+              /* Per-face outline intentionally omitted in performance mode. */
+            }
+          }
+          ctx.globalAlpha=1;
+          // Minimal atmosphere: no full-screen radial gradients or animated film-grain loop.
+          if(flashOn){ctx.fillStyle='rgba(190,220,235,.035)';ctx.fillRect(w*.24,h*.2,w*.52,h*.62);}
+          if(lanternOn){ctx.fillStyle='rgba(255,181,91,.025)';ctx.fillRect(w*.32,h*.35,w*.36,h*.4);}
+          // Small dust count preserves atmosphere while keeping frame cost predictable.
+          ctx.save();ctx.globalCompositeOperation='screen';
+          for(const d of this._dust){
+            const px=(d.x*w+frame*d.s*w*.42)%w;
+            const py=(d.y*h+Math.sin(frame*.012+d.x*18)*3)%h;
+            if(py>horizon-8){ctx.globalAlpha=d.a*(flashOn?1.25:.6);ctx.fillStyle='#b8c8d0';ctx.fillRect(px,py,1,1);}
+          }
+          ctx.restore();ctx.globalAlpha=1;
+        }
+      }
+      window.THREE = {
+        Color: function (c) { this.hex = c; },
+        FogExp2: function (c, d) { this.color = c; this.density = d; },
+        Scene, PerspectiveCamera, WebGLRenderer, Group: Obj3D, Mesh, Raycaster, Vector3: Vec3,
+        AmbientLight: Obj3D, HemisphereLight: Obj3D,
+        PointLight: function (c, i, r) { const o = new Obj3D(); o.color = c; o.intensity = i || 1; o.distance = r || 10; return o; },
+        SpotLight: function (c, i, r) { const o = new Obj3D(); o.color = c; o.intensity = i || 1; o.distance = r || 20; o.target = new Obj3D(); return o; },
+        BoxGeometry: function (w, h, d) { return { shape: 'box', w, h, d }; },
+        PlaneGeometry: function (w, h) { return { shape: 'plane', w, h, d: 0.1 }; },
+        SphereGeometry: function (r) { return { shape: 'sphere', w: r * 2, h: r * 2, d: r * 2 }; },
+        CylinderGeometry: function (rt, rb, h) { return { shape: 'cyl', w: Math.max(rt, rb) * 2, h, d: Math.max(rt, rb) * 2 }; },
+        GridHelper: function () { const o = new Obj3D(); o.isGrid = true; return o; },
+        MeshStandardMaterial: function (opts) { return Object.assign({ color: 0x334155 }, opts || {}); },
+        MeshBasicMaterial: function (opts) { const m = Object.assign({ color: 0xffffff }, opts || {}); if (m.map && m.map.canvas) m.mapCanvas = m.map.canvas; return m; },
+        CanvasTexture: function (canvas) { return { canvas }; },
+        DoubleSide: 2, PCFSoftShadowMap: 2, SRGBColorSpace: 'srgb'
+      };
+    }
+
+    // Close any stray app overlays at boot; apps open only after an explicit launcher action.
+    (function ptosCloseStrayWindowsAtBoot(){
+      const closeInitialWindows=()=>document.querySelectorAll('[id^="app-"].fixed').forEach(app=>{
+        if(app.id==='app-drawer-panel')return;
+        app.classList.add('hidden');
+        app.classList.remove('ptos-window-open','ptos-window-closing','ptos-app-maximized','ptos-app-minimized');
+        if(app.firstElementChild)app.firstElementChild.classList.remove('ptos-window-maximized');
+      });
+      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',closeInitialWindows,{once:true});
+      else closeInitialWindows();
+    })();
+
+    // Khởi tạo chế độ đăng nhập & kiểm tra kết nối ngay khi tải trang
+    syncAuthScreenMode();
+    checkPTOSConnectivityNow(false);
+
+  
+    // ==================== ỨNG DỤNG THIẾT BỊ (CHẾ ĐỘ LAPTOP / PC) ====================
+    const PTOS_DEVICE_MODE_KEY = 'ptos_device_mode_v1';
+    const PTOS_LAPTOP_ZOOM_KEY = 'ptos_laptop_zoom_v1';
+    const ptosDeviceState = {
+      mode: (() => {
+        try {
+          const saved = window.__PTOS_SAFE_STORAGE__.getItem(PTOS_DEVICE_MODE_KEY);
+          // Start in PC mode after reload to avoid restoring a problematic full-screen phone window state.
+          return saved === 'laptop' ? 'laptop' : 'pc';
+        } catch (_) { return 'pc'; }
+      })(),
+      laptopZoom: (() => {
+        try {
+          const val = parseFloat(window.__PTOS_SAFE_STORAGE__.getItem(PTOS_LAPTOP_ZOOM_KEY));
+          return (Number.isFinite(val) && val >= 0.65 && val <= 0.98) ? val : 0.82;
+        } catch (_) { return 0.82; }
+      })()
+    };
+
+    function applyPTOSDeviceScale(notify = false) {
+      const isLaptop = ptosDeviceState.mode === 'laptop';
+      const isPhone = ptosDeviceState.mode === 'phone';
+      const zoomVal = isLaptop ? ptosDeviceState.laptopZoom : 1;
+      document.documentElement.style.zoom = '';
+      document.documentElement.style.setProperty('--ptos-app-zoom', String(zoomVal));
+      document.documentElement.dataset.deviceMode = ptosDeviceState.mode;
+
+      const pill = document.getElementById('header-device-pill');
+      const icon = document.getElementById('header-device-icon');
+      const label = document.getElementById('header-device-label');
+      const pct = Math.round(ptosDeviceState.laptopZoom * 100);
+
+      if (pill) {
+        pill.className = isPhone
+          ? 'py-1.5 px-3 text-xs rounded-xl bg-fuchsia-500/15 border border-fuchsia-400/40 text-fuchsia-200 hover:bg-fuchsia-500/25 transition flex items-center gap-1.5 font-semibold'
+          : isLaptop
+            ? 'py-1.5 px-3 text-xs rounded-xl bg-indigo-500/20 border border-indigo-400/50 text-indigo-200 hover:bg-indigo-500/30 transition flex items-center gap-1.5 font-semibold'
+            : 'py-1.5 px-3 text-xs rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-200 hover:bg-cyan-500/25 transition flex items-center gap-1.5 font-semibold';
+      }
+      if (icon) {
+        icon.dataset.ptosSvg = '';
+        icon.className = isPhone ? 'fa-solid fa-mobile-screen-button' : isLaptop ? 'fa-solid fa-laptop' : 'fa-solid fa-desktop';
+        icon.innerHTML = isPhone
+          ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="1.8" width="12" height="20.4" rx="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 4.7h4M10.5 18.8h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+          : isLaptop
+            ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 18c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z"/></svg>'
+            : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7l-2 3v1h8v-1l-2-3h7c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H3V4h18v12z"/></svg>';
+      }
+      if (label) {
+        label.textContent = isPhone ? 'Thiết bị: Điện thoại' : isLaptop ? `Thiết bị: Laptop (${pct}%)` : 'Thiết bị: PC';
+      }
+
+      renderDeviceApp();
+      try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+
+      if (notify) {
+        showToast(isPhone
+          ? 'Đã bật chế độ Điện thoại: ứng dụng toàn màn hình và Dock tối ưu cảm ứng.'
+          : isLaptop
+            ? `Đã bật chế độ Laptop (thu nhỏ ứng dụng ${pct}%, giữ nguyên ảnh màn hình).`
+            : 'Đã bật chế độ PC (giữ nguyên kích thước 100%).');
+      }
+    }
+
+    function setPTOSDeviceMode(mode) {
+      if (!['laptop', 'pc', 'phone'].includes(mode)) return;
+      ptosDeviceState.mode = mode;
+      try {
+        if (mode === 'phone') window.__PTOS_SAFE_STORAGE__.removeItem(PTOS_DEVICE_MODE_KEY);
+        else window.__PTOS_SAFE_STORAGE__.setItem(PTOS_DEVICE_MODE_KEY, mode);
+      } catch (_) {}
+      applyPTOSDeviceScale(true);
+    }
+
     function setPTOSLaptopZoom(zoom) {
       const val = Number(zoom);
       if (!Number.isFinite(val) || val < 0.65 || val > 0.98) return;
@@ -230,7 +382,7 @@
       }
       for (const child of Array.from(node.childNodes || [])) scan(child);
     }
-    document.title = 'NEXORA OS v1.5.9 Offline Edition';
+    document.title = 'NEXORA OS v1.6.8 Offline Edition';
     document.documentElement.dataset.brand = 'nexora';
     scan(document.body || document.documentElement);
     const observer = new MutationObserver((records) => {
@@ -846,155 +998,3 @@
   }
 
   /* Avoid animated blur/backdrop-filter: those effects can force expensive repaints. */
-  #auth-screen.nexora-auth-enter,
-  #auth-screen.nexora-auth-exit {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    will-change: opacity;
-    isolation: isolate;
-  }
-  #auth-screen.nexora-auth-enter {
-    animation: nx135-auth-overlay-in 560ms cubic-bezier(.22,.75,.2,1) both !important;
-  }
-  #auth-screen.nexora-auth-exit {
-    pointer-events: none !important;
-    animation: nx135-auth-overlay-out 500ms cubic-bezier(.55,.02,.8,.22) both !important;
-  }
-  #auth-screen.nexora-auth-enter::before,
-  #auth-screen.nexora-auth-exit::before {
-    animation: none !important;
-    filter: none !important;
-  }
-  #auth-screen.nexora-auth-enter > .glass-panel {
-    transform-origin: 50% 54%;
-    backface-visibility: hidden;
-    will-change: transform, opacity;
-    animation: nx135-auth-panel-in 720ms cubic-bezier(.22,.75,.2,1) both !important;
-  }
-  #auth-screen.nexora-auth-exit > .glass-panel {
-    transform-origin: 50% 54%;
-    backface-visibility: hidden;
-    will-change: transform, opacity;
-    animation: nx135-auth-panel-out 500ms cubic-bezier(.55,.02,.8,.22) both !important;
-  }
-  #auth-screen.nexora-auth-enter > .glass-panel > div:first-child { animation: nx135-auth-content-in 520ms 70ms cubic-bezier(.22,.75,.2,1) both !important; }
-  #auth-screen.nexora-auth-enter > .glass-panel > h2 { animation: nx135-auth-content-in 500ms 100ms cubic-bezier(.22,.75,.2,1) both !important; }
-  #auth-screen.nexora-auth-enter > .glass-panel > #auth-subtitle { animation: nx135-auth-content-in 500ms 140ms cubic-bezier(.22,.75,.2,1) both !important; }
-  #auth-screen.nexora-auth-enter > .glass-panel > #auth-attempts-line { animation: nx135-auth-content-in 480ms 170ms cubic-bezier(.22,.75,.2,1) both !important; }
-  #auth-screen.nexora-auth-enter > .glass-panel > #auth-conn-banner { animation: nx135-auth-content-in 480ms 190ms cubic-bezier(.22,.75,.2,1) both !important; }
-  #auth-screen.nexora-auth-enter > .glass-panel > .w-full.flex.flex-col.gap-3 { animation: nx135-auth-content-in 500ms 220ms cubic-bezier(.22,.75,.2,1) both !important; }
-  #auth-screen.nexora-auth-enter #auth-btn { animation: nx135-auth-button-in 520ms 250ms cubic-bezier(.22,.75,.2,1) both !important; }
-  #auth-screen.nexora-auth-enter > .glass-panel > #auth-error,
-  #auth-screen.nexora-auth-enter > .glass-panel > #lockout-msg { animation: nx135-auth-content-in 460ms 220ms cubic-bezier(.22,.75,.2,1) both !important; }
-
-  @keyframes nx135-auth-overlay-in { from {opacity:0} to {opacity:1} }
-  @keyframes nx135-auth-overlay-out { from {opacity:1} to {opacity:0} }
-  @keyframes nx135-auth-panel-in {
-    0% { opacity:0; transform:translate3d(0,24px,0) scale(.972); }
-    72% { opacity:1; transform:translate3d(0,-1px,0) scale(1.004); }
-    100% { opacity:1; transform:translate3d(0,0,0) scale(1); }
-  }
-  @keyframes nx135-auth-panel-out {
-    from { opacity:1; transform:translate3d(0,0,0) scale(1); }
-    to { opacity:0; transform:translate3d(0,-14px,0) scale(.982); }
-  }
-  @keyframes nx135-auth-content-in {
-    from { opacity:0; transform:translate3d(0,10px,0); }
-    to { opacity:1; transform:translate3d(0,0,0); }
-  }
-  @keyframes nx135-auth-button-in {
-    0% { opacity:0; transform:translate3d(0,12px,0) scale(.985); }
-    100% { opacity:1; transform:translate3d(0,0,0) scale(1); }
-  }
-
-  /* Welcome card: subtle glide, no filter or blur interpolation. */
-  #nexora-welcome-screen #nexora-welcome-card.nexora-welcome-reveal {
-    will-change:transform,opacity;
-    animation:nx135-welcome-in 700ms cubic-bezier(.22,.75,.2,1) both !important;
-  }
-  #nexora-welcome-screen #nexora-welcome-card.nexora-welcome-reveal #nexora-welcome-logo { animation:nx135-logo-in 620ms 70ms cubic-bezier(.22,.75,.2,1) both !important; }
-  #nexora-welcome-screen #nexora-welcome-card.nexora-welcome-reveal .nexora-kicker { animation:nx135-welcome-copy 430ms 110ms cubic-bezier(.22,.75,.2,1) both !important; }
-  #nexora-welcome-screen #nexora-welcome-card.nexora-welcome-reveal h1 { animation:nx135-welcome-copy 470ms 145ms cubic-bezier(.22,.75,.2,1) both !important; }
-  #nexora-welcome-screen #nexora-welcome-card.nexora-welcome-reveal > p:not(.nexora-kicker):not(.nexora-subtitle):not(#nexora-welcome-foot) { animation:nx135-welcome-copy 450ms 185ms cubic-bezier(.22,.75,.2,1) both !important; }
-  #nexora-welcome-screen #nexora-welcome-card.nexora-welcome-reveal .nexora-subtitle { animation:nx135-welcome-copy 450ms 215ms cubic-bezier(.22,.75,.2,1) both !important; }
-  #nexora-welcome-screen #nexora-welcome-card.nexora-welcome-reveal #nexora-welcome-continue { animation:nx135-welcome-button 500ms 255ms cubic-bezier(.22,.75,.2,1) both !important; }
-  #nexora-welcome-screen #nexora-welcome-card.nexora-welcome-reveal #nexora-welcome-foot { animation:nx135-welcome-copy 420ms 275ms cubic-bezier(.22,.75,.2,1) both !important; }
-  #nexora-welcome-screen.nexora-welcome-exit-scene { animation:nx135-welcome-scene-out 440ms cubic-bezier(.55,.02,.8,.22) both !important; pointer-events:none !important; }
-  #nexora-welcome-screen.nexora-welcome-exit-scene #nexora-welcome-card.nexora-exit { animation:nx135-welcome-card-out 440ms cubic-bezier(.55,.02,.8,.22) both !important; pointer-events:none !important; }
-  @keyframes nx135-welcome-in {
-    0% { opacity:0; transform:translate3d(0,18px,0) scale(.978); }
-    76% { opacity:1; transform:translate3d(0,-1px,0) scale(1.003); }
-    100% { opacity:1; transform:translate3d(0,0,0) scale(1); }
-  }
-  @keyframes nx135-logo-in { from {opacity:0;transform:translate3d(0,10px,0) scale(.92)} to {opacity:1;transform:translate3d(0,0,0) scale(1)} }
-  @keyframes nx135-welcome-copy { from {opacity:0;transform:translate3d(0,8px,0)} to {opacity:1;transform:translate3d(0,0,0)} }
-  @keyframes nx135-welcome-button { 0% {opacity:0;transform:translate3d(0,10px,0) scale(.98)} 100% {opacity:1;transform:translate3d(0,0,0) scale(1)} }
-  @keyframes nx135-button-breathe { 0%,100% {transform:translate3d(0,0,0) scale(1)} 50% {transform:translate3d(0,-1px,0) scale(1.012)} }
-  @keyframes nx135-welcome-scene-out { from {opacity:1} to {opacity:0} }
-  @keyframes nx135-welcome-card-out { from {opacity:1;transform:translate3d(0,0,0) scale(1)} to {opacity:0;transform:translate3d(0,-14px,0) scale(.982)} }
-
-  /* Desktop and Dock move as one session scene on login and lock. */
-  body.nexora-session-enter > main.relative.z-10 {
-    animation:nx135-desktop-in 760ms cubic-bezier(.22,.75,.2,1) both !important;
-    transform-origin:50% 54%; will-change:transform,opacity;
-  }
-  body.nexora-session-enter > #dock-bar {
-    animation:nx135-dock-in 650ms 90ms cubic-bezier(.22,.75,.2,1) both !important;
-    will-change:transform,opacity;
-  }
-  body.nexora-session-exit > main.relative.z-10 {
-    pointer-events:none !important;
-    animation:nx135-desktop-out 530ms cubic-bezier(.55,.02,.8,.22) both !important;
-    transform-origin:50% 54%; will-change:transform,opacity;
-  }
-  body.nexora-session-exit > #dock-bar {
-    pointer-events:none !important;
-    animation:nx135-dock-out 470ms cubic-bezier(.55,.02,.8,.22) both !important;
-    will-change:transform,opacity;
-  }
-  @keyframes nx135-desktop-in { 0% {opacity:0;transform:translate3d(0,18px,0) scale(.982)} 100% {opacity:1;transform:translate3d(0,0,0) scale(1)} }
-  @keyframes nx135-dock-in { 0% {opacity:0;transform:translate3d(-50%,16px,0) scale(.985)} 100% {opacity:1;transform:translate3d(-50%,0,0) scale(1)} }
-  @keyframes nx135-desktop-out { from {opacity:1;transform:translate3d(0,0,0) scale(1)} to {opacity:0;transform:translate3d(0,12px,0) scale(.988)} }
-  @keyframes nx135-dock-out { from {opacity:1;transform:translate3d(-50%,0,0) scale(1)} to {opacity:0;transform:translate3d(-50%,16px,0) scale(.982)} }
-
-  /* Keep the welcome halo static and unblurred; the main card supplies the motion. */
-  #nexora-welcome-screen::before {
-    filter:none !important;
-    animation:none !important;
-    will-change:auto !important;
-    transform:none !important;
-  }
-  #nexora-boot-sequence .nexora-boot-track i {
-    width:100% !important;
-    transform:scaleX(0);
-    transform-origin:left center;
-    transition:none !important;
-    animation:none !important;
-    will-change:transform;
-  }
-
-  /* App windows use Web Animations API and only animate compositor-friendly props. */
-  .ptos-motion-active,
-  .ptos-motion-active > .ptos-window-surface,
-  .ptos-motion-disabled,
-  .ptos-motion-disabled > .ptos-window-surface { transition:none !important; }
-  .ptos-motion-active { will-change:opacity; }
-  .ptos-motion-active > .ptos-window-surface { will-change:transform,opacity; }
-  .ptos-motion-disabled { opacity:1 !important; }
-  .ptos-motion-disabled > .ptos-window-surface { opacity:1 !important; transform:none !important; }
-
-  /* Lock/wake card is brought into the same smooth motion language. */
-  #nexora-sleep-card { animation:nx135-auth-panel-in 680ms cubic-bezier(.22,.75,.2,1) both !important; }
-  #nexora-boot-sequence.nexora-boot-exit { animation:nx135-welcome-scene-out 360ms cubic-bezier(.55,.02,.8,.22) both !important; filter:none !important; }
-
-  /* The user's requested OS transitions remain visible even when OS reduce-motion is set. */
-  @media (prefers-reduced-motion: reduce) {
-    #auth-screen.nexora-auth-enter,
-    #auth-screen.nexora-auth-exit,
-    #auth-screen.nexora-auth-enter > .glass-panel,
-    #auth-screen.nexora-auth-exit > .glass-panel,
-    #nexora-welcome-screen #nexora-welcome-card.nexora-welcome-reveal,
-    #nexora-welcome-screen.nexora-welcome-exit-scene,
-    #nexora-welcome-screen.nexora-welcome-exit-scene #nexora-welcome-card.nexora-exit,
-    body.nexora-session-enter > main.relative.z-10,
-    body.nexora-session-enter > #dock-bar,

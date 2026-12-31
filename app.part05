@@ -776,11 +776,7 @@ Không có code mẫu được chèn sẵn."></textarea>
       </div>
     </header>
 
-    <section id="nexora-ambient-display" aria-label="Màn hình NEXORA OS">
-      <div id="nexora-desktop-video-wallpaper" aria-hidden="true">
-        <video id="nexora-desktop-wallpaper-video" playsinline muted preload="auto"></video>
-        <div id="nexora-desktop-wallpaper-youtube" class="hidden"></div>
-      </div>
+    <section id="nexora-ambient-display" aria-label="Màn hình vũ trụ NEXORA OS với hoạt ảnh liên tục">
       <div class="nx-cosmos-backdrop" aria-hidden="true">
         <i class="nx-ref-star" aria-hidden="true" style="--x:4%;--y:18%;--s:2px;--t:2.8s;--delay:-1.2s"></i>
         <i class="nx-ref-star" aria-hidden="true" style="--x:8%;--y:68%;--s:2px;--t:3.8s;--delay:-2.5s"></i>

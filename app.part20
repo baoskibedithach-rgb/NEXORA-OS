@@ -1,3 +1,155 @@
+    -webkit-backface-visibility:hidden !important;
+  }
+
+  /* Keep the broad aura as a static layer; the star itself provides the pulse. */
+  #nexora-ambient-display .nx-ref-emblem-aura,
+  #nexora-boot-sequence .nx-ref-emblem-aura,
+  #nexora-welcome-screen .nx-welcome-aura {
+    animation:none !important; opacity:.48 !important; transform:scale(1) !important;
+    will-change:auto !important;
+  }
+
+  /* Stop decorative animation work while the browser tab is not visible. */
+  html.nexora-v158-tab-hidden #nexora-ambient-display *,
+  html.nexora-v158-tab-hidden #nexora-boot-sequence *,
+  html.nexora-v158-tab-hidden #nexora-welcome-screen * { animation-play-state:paused !important; }
+
+  @media(max-width:640px) {
+    #nexora-ambient-display .nx-cosmos-nebula,
+    #nexora-boot-sequence .nx-cosmos-nebula,
+    #nexora-welcome-screen .nx-cosmos-nebula { opacity:.075 !important; }
+  }
+</style>
+
+
+<script id="nexora-v158-background-frame-throttle">
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  function syncVisibility() {
+    if (root) root.classList.toggle('nexora-v158-tab-hidden', !!document.hidden);
+  }
+  document.addEventListener('visibilitychange', syncVisibility, { passive:true });
+  window.addEventListener('pagehide', syncVisibility, { passive:true });
+  window.addEventListener('pageshow', syncVisibility, { passive:true });
+  syncVisibility();
+})();
+</script>
+
+
+<style id="nexora-jade-chess-piece-style">
+  /* Chessboard: green/mint alternating tiles. Piece SVG paths remain distinct for all six roles. */
+  #active-game-content .chess-piece-icon {
+    width: 1.3em !important;
+    height: 1.3em !important;
+    flex: 0 0 auto;
+    vertical-align: middle;
+    line-height: 1;
+  }
+  #active-game-content .chess-piece-icon svg {
+    width: 1.3em !important;
+    height: 1.3em !important;
+    overflow: visible;
+    shape-rendering: geometricPrecision;
+  }
+  #active-game-content .chess-piece-white { color: #047857 !important; }
+  #active-game-content .chess-piece-white svg path {
+    fill: currentColor !important;
+    stroke: #ecfdf5;
+    stroke-width: .42px;
+    stroke-linejoin: round;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 1px 1px rgba(6, 78, 59, .62));
+  }
+  #active-game-content .chess-piece-black { color: #071a13 !important; }
+  #active-game-content .chess-piece-black svg path {
+    fill: currentColor !important;
+    stroke: #a7f3d0;
+    stroke-width: .52px;
+    stroke-linejoin: round;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 1px 1px rgba(2, 44, 34, .68));
+  }
+  #active-game-content .chess-sq { min-width: 36px; min-height: 36px; }
+  @media (min-width: 640px) {
+    #active-game-content .chess-sq { min-width: 48px; min-height: 48px; }
+  }
+</style>
+
+
+<script id="nexora-v166-youtube-video-link-library">
+(function () {
+  'use strict';
+  const STORAGE_KEY = 'nexora_saved_video_links_v1';
+  let directPlayerObjectUrl = null;
+
+  function safeStore() { return window.__PTOS_SAFE_STORAGE__ || window.localStorage; }
+  function readLinks() {
+    try {
+      const raw = safeStore().getItem(STORAGE_KEY) || '[]';
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) { console.warn('Không đọc được danh sách liên kết video:', error); return []; }
+  }
+  function writeLinks(records) {
+    try { safeStore().setItem(STORAGE_KEY, JSON.stringify(records)); return true; }
+    catch (error) { console.error('Không lưu được liên kết video:', error); return false; }
+  }
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+  function field(id) { return document.getElementById(id); }
+  function getForm(which) {
+    const prefix = which === 'image' ? 'nexora-image-video-' : 'nexora-video-link-';
+    const urlId = which === 'image' ? 'nexora-image-video-link-input' : 'nexora-video-link-input';
+    const url = String(field(urlId)?.value || '').trim();
+    const start = Number(field(prefix + 'start')?.value);
+    const end = Number(field(prefix + 'end')?.value);
+    if (!url) throw new Error('Hãy dán liên kết YouTube hoặc URL video trước.');
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start) throw new Error('Mốc kết thúc phải lớn hơn mốc bắt đầu.');
+    let parsed;
+    try { parsed = new URL(url); } catch (_) { throw new Error('Liên kết chưa đúng định dạng. Hãy dán URL đầy đủ, bắt đầu bằng https:// hoặc http://.'); }
+    if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Chỉ hỗ trợ liên kết HTTP hoặc HTTPS.');
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+    let videoId = null;
+    const isYoutubeHost = host === 'youtu.be' || host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com' || host === 'youtube-nocookie.com';
+    if (host === 'youtu.be') videoId = parsed.pathname.split('/').filter(Boolean)[0] || null;
+    else if (isYoutubeHost) {
+      videoId = parsed.searchParams.get('v');
+      if (!videoId) {
+        const match = parsed.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{6,})/);
+        if (match) videoId = match[1];
+      }
+    }
+    if (isYoutubeHost && (!videoId || !/^[A-Za-z0-9_-]{6,}$/.test(videoId))) throw new Error('Không nhận diện được mã video YouTube trong liên kết này.');
+    return { url, parsed, start, end, videoId, kind: videoId ? 'youtube' : 'direct' };
+  }
+  function formatSeconds(seconds) {
+    const whole = Math.max(0, Math.floor(Number(seconds) || 0));
+    const minutes = Math.floor(whole / 60);
+    const secs = whole % 60;
+    return minutes ? `${minutes}:${String(secs).padStart(2, '0')}` : `${secs}s`;
+  }
+  function setStatus(message, isError, which) {
+    const el = field(which === 'image' ? 'nexora-image-video-status' : 'nexora-video-link-status');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.toggle('text-rose-300', !!isError);
+    el.classList.toggle('text-slate-400', !isError);
+  }
+  function currentImage() {
+    try {
+      if (typeof switcherImages !== 'undefined' && typeof switcherIndex !== 'undefined' && switcherImages[switcherIndex]) return switcherImages[switcherIndex];
+    } catch (_) {}
+    return null;
+  }
+  function setImageSourceLabel() {
+    const el = field('nexora-image-video-source');
+    if (!el) return;
+    const image = currentImage();
+    el.textContent = image ? `Ảnh đang gắn: ${image.name || 'Ảnh đã chọn'}` : 'Chưa chọn ảnh';
+  }
+  function openVideoLibrary() {
     const app = field('app-video-wallpaper');
     if (!app) return;
     if (app.classList.contains('hidden') || app.classList.contains('ptos-app-minimized')) {
@@ -29,414 +181,6 @@
     anchor.href = href;
     anchor.classList.remove('hidden');
   }
-
-  let nexoraYoutubeApiPromise = window.__nexoraYoutubeApiPromise || null;
-  let nexoraYoutubePlayer = window.__nexoraYoutubePlayer || null;
-  let nexoraYoutubeLoopTimer = null;
-  let nexoraYoutubeLoopConfig = null;
-  let nexoraYoutubeSeekLock = false;
-  let nexoraDirectLoopTimer = null;
-
-  function ensureNexoraYoutubeApi() {
-    if (window.YT && typeof window.YT.Player === 'function') return Promise.resolve(window.YT);
-    if (nexoraYoutubeApiPromise) return nexoraYoutubeApiPromise;
-    nexoraYoutubeApiPromise = new Promise((resolve, reject) => {
-      const previousReady = window.onYouTubeIframeAPIReady;
-      const timeout = setTimeout(() => reject(new Error('YouTube Player API tải quá lâu. Hãy thử tải lại trang.')), 15000);
-      window.onYouTubeIframeAPIReady = function () {
-        try { if (typeof previousReady === 'function') previousReady(); } catch (_) {}
-        clearTimeout(timeout);
-        if (window.YT && typeof window.YT.Player === 'function') resolve(window.YT);
-        else reject(new Error('YouTube Player API chưa sẵn sàng.'));
-      };
-      let script = document.querySelector('script[data-nexora-youtube-api="1"]');
-      if (!script) {
-        script = document.createElement('script');
-        script.src = 'https://www.youtube.com/iframe_api';
-        script.async = true;
-        script.dataset.nexoraYoutubeApi = '1';
-        script.onerror = () => {
-          clearTimeout(timeout);
-          reject(new Error('Không tải được YouTube Player API. Kiểm tra kết nối Internet.'));
-        };
-        document.head.appendChild(script);
-      }
-    });
-    window.__nexoraYoutubeApiPromise = nexoraYoutubeApiPromise;
-    return nexoraYoutubeApiPromise;
-  }
-
-  function stopNexoraYoutubeLoopTimer() {
-    if (nexoraYoutubeLoopTimer) clearInterval(nexoraYoutubeLoopTimer);
-    nexoraYoutubeLoopTimer = null;
-  }
-
-  function startNexoraYoutubeLoopTimer() {
-    stopNexoraYoutubeLoopTimer();
-    nexoraYoutubeLoopTimer = setInterval(() => {
-      const player = nexoraYoutubePlayer;
-      const cfg = nexoraYoutubeLoopConfig;
-      if (!player || !cfg || nexoraYoutubeSeekLock) return;
-      try {
-        if (player.getPlayerState() !== window.YT.PlayerState.PLAYING) return;
-        const current = Number(player.getCurrentTime());
-        if (Number.isFinite(current) && current >= cfg.end - 0.04) {
-          nexoraYoutubeSeekLock = true;
-          player.seekTo(cfg.start, true);
-          setTimeout(() => { nexoraYoutubeSeekLock = false; }, 180);
-          setTimeout(() => { try { if (player.getPlayerState() !== window.YT.PlayerState.PLAYING) player.playVideo(); } catch (_) {} }, 220);
-        }
-      } catch (_) {}
-    }, 40);
-  }
-
-  async function createNexoraYoutubePlayer(data, autoplay) {
-    const YT = await ensureNexoraYoutubeApi();
-    stopNexoraYoutubeLoopTimer();
-    nexoraYoutubeLoopConfig = { videoId: data.videoId, start: Math.max(0, Number(data.start) || 0), end: Number(data.end) };
-    nexoraYoutubeSeekLock = false;
-
-    if (nexoraYoutubePlayer) {
-      try { nexoraYoutubePlayer.destroy(); } catch (_) {}
-      nexoraYoutubePlayer = null;
-      window.__nexoraYoutubePlayer = null;
-    }
-
-    const frameWrap = field('nexora-video-link-frame-wrap');
-    if (!frameWrap) throw new Error('Không tìm thấy vùng trình phát YouTube.');
-    frameWrap.replaceChildren();
-    const iframe = document.createElement('iframe');
-    iframe.id = 'nexora-video-link-frame';
-    iframe.title = 'Trình phát YouTube';
-    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-    iframe.allowFullscreen = true;
-    iframe.style.width = '100%';
-    iframe.style.height = '100%';
-    iframe.style.border = '0';
-    const embed = new URL('https://www.youtube.com/embed/' + encodeURIComponent(data.videoId));
-    embed.searchParams.set('enablejsapi', '1');
-    embed.searchParams.set('playsinline', '1');
-    embed.searchParams.set('controls', '1');
-    embed.searchParams.set('rel', '0');
-    embed.searchParams.set('origin', window.location.origin);
-    embed.searchParams.set('start', String(Math.floor(nexoraYoutubeLoopConfig.start)));
-    embed.searchParams.set('end', String(Math.ceil(nexoraYoutubeLoopConfig.end)));
-    iframe.src = embed.toString();
-    frameWrap.appendChild(iframe);
-
-    await new Promise((resolve, reject) => {
-      try {
-        nexoraYoutubePlayer = new YT.Player(iframe.id, {
-          events: {
-            onReady: event => {
-              window.__nexoraYoutubePlayer = event.target;
-              try {
-                event.target.getIframe().referrerPolicy = 'strict-origin-when-cross-origin';
-                event.target.seekTo(nexoraYoutubeLoopConfig.start, true);
-                if (autoplay) {
-                  event.target.mute();
-                  event.target.playVideo();
-                }
-                resolve();
-              } catch (error) { reject(error); }
-            },
-            onStateChange: event => {
-              if (event.data === YT.PlayerState.PLAYING) startNexoraYoutubeLoopTimer();
-              else if (event.data === YT.PlayerState.ENDED) {
-                try {
-                  const cfg = nexoraYoutubeLoopConfig;
-                  if (cfg) {
-                    event.target.seekTo(cfg.start, true);
-                    if (autoplay) event.target.playVideo();
-                  }
-                } catch (_) {}
-              } else if (event.data === YT.PlayerState.PAUSED) stopNexoraYoutubeLoopTimer();
-            },
-            onError: event => {
-              stopNexoraYoutubeLoopTimer();
-              setStatus('YouTube không thể phát video này trong khung nhúng (mã lỗi ' + event.data + '). Hãy thử mở video gốc hoặc chọn video cho phép nhúng.', true, 'video');
-            }
-          }
-        });
-        window.__nexoraYoutubePlayer = nexoraYoutubePlayer;
-      } catch (error) { reject(error); }
-    });
-  }
-
-  let nexoraDesktopYoutubePlayer = null;
-  let nexoraDesktopLoopTimer = null;
-  let nexoraDesktopLoopLock = false;
-  let nexoraDesktopBlobUrl = null;
-
-  function stopNexoraDesktopLoop() {
-    if (nexoraDesktopLoopTimer) clearInterval(nexoraDesktopLoopTimer);
-    nexoraDesktopLoopTimer = null;
-    nexoraDesktopLoopLock = false;
-  }
-  function clearNexoraDesktopPlayer() {
-    stopNexoraDesktopLoop();
-    if (nexoraDesktopYoutubePlayer) {
-      try { nexoraDesktopYoutubePlayer.destroy(); } catch (_) {}
-      nexoraDesktopYoutubePlayer = null;
-    }
-    if (nexoraDesktopBlobUrl) {
-      try { URL.revokeObjectURL(nexoraDesktopBlobUrl); } catch (_) {}
-      nexoraDesktopBlobUrl = null;
-    }
-  }
-  function startNexoraDesktopYoutubeLoop(start, end) {
-    stopNexoraDesktopLoop();
-    nexoraDesktopLoopTimer = setInterval(() => {
-      const player = nexoraDesktopYoutubePlayer;
-      if (!player || nexoraDesktopLoopLock) return;
-      try {
-        const state = player.getPlayerState();
-        const now = Number(player.getCurrentTime());
-        if (state === window.YT.PlayerState.PLAYING && Number.isFinite(now) && now >= end - 0.04) {
-          nexoraDesktopLoopLock = true;
-          player.seekTo(start, true);
-          setTimeout(() => { nexoraDesktopLoopLock = false; }, 180);
-          setTimeout(() => { try { if (player.getPlayerState() !== window.YT.PlayerState.PLAYING) player.playVideo(); } catch (_) {} }, 220);
-        }
-      } catch (_) {}
-    }, 40);
-  }
-
-  function revealNexoraDesktopVideoWallpaper() {
-    const ambient = document.getElementById('nexora-ambient-display');
-    const layer = document.getElementById('nexora-desktop-video-wallpaper');
-    if (layer) layer.classList.add('nexora-desktop-video-ready');
-    if (ambient) ambient.classList.add('nexora-video-wallpaper-active');
-  }
-
-  function hideNexoraDesktopVideoWallpaper() {
-    const ambient = document.getElementById('nexora-ambient-display');
-    const layer = document.getElementById('nexora-desktop-video-wallpaper');
-    if (ambient) ambient.classList.remove('nexora-video-wallpaper-active');
-    if (layer) layer.classList.remove('nexora-desktop-video-ready', 'nexora-desktop-video-visible');
-  }
-
-  function persistNexoraDesktopWallpaper(options, start, end) {
-    if (options.persist === false) return;
-    try {
-      if (options.kind === 'youtube') {
-        localStorage.setItem('nexora-desktop-video-wallpaper', JSON.stringify({kind:'youtube',videoId:options.videoId,start,end}));
-      } else if (options.blob) {
-        localStorage.setItem('nexora-desktop-video-wallpaper', JSON.stringify({kind:'indexeddb'}));
-      } else {
-        localStorage.setItem('nexora-desktop-video-wallpaper', JSON.stringify({kind:'url',src:options.src,start,end}));
-      }
-    } catch (_) {}
-  }
-
-  window.nexoraSetVideoWallpaper = async function(options) {
-    const ambient = document.getElementById('nexora-ambient-display');
-    const layer = document.getElementById('nexora-desktop-video-wallpaper');
-    const video = document.getElementById('nexora-desktop-wallpaper-video');
-    const ytHost = document.getElementById('nexora-desktop-wallpaper-youtube');
-    if (!ambient || !layer || !video || !ytHost) throw new Error('Không tìm thấy lớp hình nền video của NEXORA.');
-    const start = Math.max(0, Number(options?.start) || 0);
-    const end = Number(options?.end);
-    if (!Number.isFinite(end) || end <= start) throw new Error('Mốc kết thúc phải lớn hơn mốc bắt đầu.');
-
-    clearNexoraDesktopPlayer();
-    hideNexoraDesktopVideoWallpaper();
-    try {
-      const appPlayer = field('nexora-video-link-player');
-      if (appPlayer && !appPlayer.paused) appPlayer.pause();
-      if (nexoraYoutubePlayer) { try { nexoraYoutubePlayer.pauseVideo(); } catch (_) {} }
-    } catch (_) {}
-
-    video.pause();
-    video.removeAttribute('src');
-    video.load();
-    ytHost.replaceChildren();
-    ytHost.classList.add('hidden');
-    video.classList.add('hidden');
-
-    // Keep the new video layer transparent while it loads. The original NEXORA
-    // star background remains visible until an actual PLAYING/playing event.
-    layer.classList.add('nexora-desktop-video-visible');
-
-    try {
-      if (options.kind === 'youtube') {
-        const YT = await ensureNexoraYoutubeApi();
-        const host = document.createElement('div');
-        host.id = 'nexora-desktop-wallpaper-youtube-player';
-        host.style.width = '100%';
-        host.style.height = '100%';
-        ytHost.appendChild(host);
-        ytHost.classList.remove('hidden');
-
-        await new Promise((resolve, reject) => {
-          let settled = false;
-          const timeout = setTimeout(() => {
-            if (settled) return;
-            settled = true;
-            reject(new Error('YouTube chưa bắt đầu phát. Nền NEXORA cũ vẫn được giữ nguyên.'));
-          }, 20000);
-          const finish = (error) => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timeout);
-            if (error) reject(error); else resolve();
-          };
-          const player = new YT.Player(host.id, {
-            videoId: options.videoId,
-            playerVars: {
-              autoplay: 1, controls: 0, disablekb: 1, fs: 0, playsinline: 1,
-              rel: 0, modestbranding: 1, start: Math.floor(start), end: Math.ceil(end),
-              origin: window.location.origin
-            },
-            events: {
-              onReady: event => {
-                nexoraDesktopYoutubePlayer = event.target;
-                try {
-                  event.target.mute();
-                  event.target.seekTo(start, true);
-                  event.target.playVideo();
-                } catch (error) { finish(error); }
-              },
-              onStateChange: event => {
-                if (event.data === YT.PlayerState.PLAYING) {
-                  revealNexoraDesktopVideoWallpaper();
-                  persistNexoraDesktopWallpaper(options, start, end);
-                  startNexoraDesktopYoutubeLoop(start, end);
-                  finish();
-                } else if (event.data === YT.PlayerState.ENDED) {
-                  try { event.target.seekTo(start, true); event.target.playVideo(); } catch (_) {}
-                }
-              },
-              onError: event => {
-                stopNexoraDesktopLoop();
-                finish(new Error('YouTube không thể phát video này làm hình nền (mã lỗi ' + event.data + '). Nền NEXORA cũ vẫn được giữ nguyên.'));
-              }
-            }
-          });
-          nexoraDesktopYoutubePlayer = player;
-        });
-      } else {
-        let src = options.src || '';
-        if (options.blob) {
-          nexoraDesktopBlobUrl = URL.createObjectURL(options.blob);
-          src = nexoraDesktopBlobUrl;
-        }
-        if (!src) throw new Error('Không có nguồn video để đặt làm hình nền.');
-        video.src = src;
-        video.loop = false;
-        video.muted = true;
-        video.playsInline = true;
-        video.classList.remove('hidden');
-
-        await new Promise((resolve, reject) => {
-          let settled = false;
-          const timeout = setTimeout(() => {
-            if (settled) return;
-            settled = true;
-            reject(new Error('Video tải quá lâu hoặc không bắt đầu phát. Nền NEXORA cũ vẫn được giữ nguyên.'));
-          }, 20000);
-          const finish = error => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timeout);
-            if (error) reject(error); else resolve();
-          };
-          video.onloadedmetadata = () => {
-            const duration = Number(video.duration);
-            if (!Number.isFinite(duration) || duration <= 0) {
-              finish(new Error('Không đọc được thời lượng video.'));
-              return;
-            }
-            if (end > duration + 0.05 || start >= duration) {
-              finish(new Error('Mốc thời gian nằm ngoài thời lượng video (' + duration.toFixed(1) + ' giây).'));
-              return;
-            }
-            try { video.currentTime = start; } catch (_) {}
-            video.play().catch(error => finish(new Error('Trình duyệt không cho phát video làm nền: ' + (error?.message || 'hãy thử MP4/WebM trực tiếp.'))));
-          };
-          video.onplaying = () => {
-            revealNexoraDesktopVideoWallpaper();
-            persistNexoraDesktopWallpaper(options, start, end);
-            finish();
-          };
-          video.onerror = () => finish(new Error('Không mở được video làm nền. Hãy kiểm tra URL, CORS và định dạng MP4/WebM.'));
-          video.load();
-        });
-
-        video.ontimeupdate = () => {
-          if (!video.paused && video.currentTime >= end - 0.04) {
-            try { video.currentTime = start; } catch (_) {}
-          }
-        };
-        video.onplay = () => {
-          if (nexoraDesktopLoopTimer) clearInterval(nexoraDesktopLoopTimer);
-          nexoraDesktopLoopTimer = setInterval(() => {
-            if (!video.paused && video.currentTime >= end - 0.04) {
-              try { video.currentTime = start; } catch (_) {}
-            }
-          }, 40);
-        };
-        video.onpause = () => stopNexoraDesktopLoop();
-      }
-      return true;
-    } catch (error) {
-      clearNexoraDesktopPlayer();
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-      ytHost.replaceChildren();
-      ytHost.classList.add('hidden');
-      video.classList.add('hidden');
-      hideNexoraDesktopVideoWallpaper();
-      try { localStorage.removeItem('nexora-desktop-video-wallpaper'); } catch (_) {}
-      throw error;
-    }
-  };
-
-  window.nexoraSetLinkedVideoAsWallpaper = async function() {
-    try {
-      const data = getForm('video');
-      if (data.kind === 'youtube') {
-        await window.nexoraSetVideoWallpaper({kind:'youtube',videoId:data.videoId,start:data.start,end:data.end});
-      } else {
-        await window.nexoraSetVideoWallpaper({kind:'url',src:data.url,start:data.start,end:data.end});
-      }
-      setStatus('Đã thay màn hình chính bằng video. Video sẽ lặp chính xác đoạn ' + formatSeconds(data.start) + ' → ' + formatSeconds(data.end) + '.', false, 'video');
-    } catch (error) {
-      setStatus(error.message || 'Không thể thay màn hình bằng video.', true, 'video');
-    }
-  };
-
-  window.nexoraClearDesktopVideoWallpaper = function() {
-    clearNexoraDesktopPlayer();
-    const ambient=document.getElementById('nexora-ambient-display');
-    const layer=document.getElementById('nexora-desktop-video-wallpaper');
-    const video=document.getElementById('nexora-desktop-wallpaper-video');
-    const host=document.getElementById('nexora-desktop-wallpaper-youtube');
-    if(video){video.pause();video.removeAttribute('src');video.load();video.classList.add('hidden');}
-    if(host){host.replaceChildren();host.classList.add('hidden');}
-    if(layer)layer.classList.remove('nexora-desktop-video-visible','nexora-desktop-video-ready');
-    if(ambient)ambient.classList.remove('nexora-video-wallpaper-active');
-    try{localStorage.removeItem('nexora-desktop-video-wallpaper');}catch(_){}
-    setStatus('Đã khôi phục nền động mặc định của NEXORA.',false,'video');
-  };
-
-  window.nexoraToggleVideoFullscreen = async function () {
-    const screen = field('nexora-video-link-screen');
-    if (!screen) return;
-    try {
-      if (document.fullscreenElement === screen) {
-        await document.exitFullscreen();
-      } else if (screen.requestFullscreen) {
-        await screen.requestFullscreen();
-      } else {
-        setStatus('Trình duyệt này chưa hỗ trợ chế độ toàn màn hình.', true, 'video');
-      }
-    } catch (error) {
-      setStatus('Không thể mở toàn màn hình. Hãy bấm nút khi trình phát đang hiển thị.', true, 'video');
-    }
-  };
 
   window.nexoraConnectVideoLink = function (which, autoplay) {
     try {
@@ -471,18 +215,25 @@
 
         frameWrap.classList.remove('hidden');
         empty.classList.add('hidden');
-        setStatus(`Đang nạp YouTube để phát riêng đoạn ${formatSeconds(data.start)} → ${formatSeconds(data.end)}…`, false, 'video');
-        createNexoraYoutubePlayer(data, autoplay).then(() => {
-          setStatus(`Đang phát lặp đúng đoạn ${formatSeconds(data.start)} → ${formatSeconds(data.end)}. Khi tới ${formatSeconds(data.end)}, video tự quay lại ${formatSeconds(data.start)}.`, false, 'video');
-        }).catch(error => {
-          setStatus(error.message || 'Không thể khởi tạo trình phát YouTube.', true, 'video');
-        });
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        const embed = new URL(`https://www.youtube.com/embed/${encodeURIComponent(data.videoId)}`);
+        embed.searchParams.set('playsinline', '1');
+        embed.searchParams.set('rel', '0');
+        embed.searchParams.set('start', String(Math.floor(data.start)));
+        embed.searchParams.set('end', String(Math.ceil(data.end)));
+        embed.searchParams.set('autoplay', autoplay ? '1' : '0');
+        // Origin identifies the HTTPS host to the IFrame player; the browser still
+        // supplies the actual HTTP Referer according to the referrer policy above.
+        embed.searchParams.set('origin', window.location.origin);
+        if (autoplay) embed.searchParams.set('mute', '1');
+        frame.src = embed.toString();
+        setStatus(`Đã gửi yêu cầu nhúng YouTube từ ${window.location.origin}. Đoạn được chọn: ${formatSeconds(data.start)} → ${formatSeconds(data.end)}. Nếu vẫn báo lỗi 153, máy chủ website có thể đang chặn HTTP Referer; hãy kiểm tra Referrer-Policy ở máy chủ.`, false, 'video');
       } else {
         frame.src = 'about:blank';
         frameWrap.classList.add('hidden');
         video.classList.remove('hidden');
         video.pause();
-        video.loop = false;
         video.onerror = () => setStatus('Không mở được URL video trực tiếp. Hãy kiểm tra liên kết công khai và định dạng được trình duyệt hỗ trợ (MP4/WebM).', true, 'video');
         video.onloadedmetadata = () => {
           const duration = Number(video.duration);
@@ -499,24 +250,12 @@
           if (autoplay) video.play().catch(() => setStatus('Trình duyệt chặn tự phát. Hãy bấm nút Play trên trình phát.', false, 'video'));
         };
         video.ontimeupdate = () => {
-          const currentStart = Number(data.start);
-          const currentEnd = Number(data.end);
-          if (!video.paused && Number.isFinite(currentStart) && Number.isFinite(currentEnd) &&
-              currentStart >= 0 && currentEnd > currentStart && video.currentTime >= currentEnd - 0.04) {
-            try { video.currentTime = currentStart; } catch (_) {}
+          const currentEnd = Number(field('nexora-video-link-end')?.value);
+          if (Number.isFinite(currentEnd) && video.currentTime >= currentEnd) {
+            video.pause();
+            video.ontimeupdate = null;
+            setStatus('Đã phát đến mốc kết thúc đã chọn.', false, 'video');
           }
-        };
-        video.onplay = () => {
-          if (nexoraDirectLoopTimer) clearInterval(nexoraDirectLoopTimer);
-          nexoraDirectLoopTimer = setInterval(() => {
-            if (!video.paused && video.currentTime >= Number(data.end) - 0.04) {
-              try { video.currentTime = Number(data.start); } catch (_) {}
-            }
-          }, 40);
-        };
-        video.onpause = () => {
-          if (nexoraDirectLoopTimer) clearInterval(nexoraDirectLoopTimer);
-          nexoraDirectLoopTimer = null;
         };
         video.src = data.url;
         video.load();
@@ -626,36 +365,9 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderSavedLinks, { once: true });
   else renderSavedLinks();
   setImageSourceLabel();
-  const restoreNexoraDesktopWallpaper = () => {
-    setTimeout(() => {
-      try {
-        const saved = JSON.parse(localStorage.getItem('nexora-desktop-video-wallpaper') || 'null');
-        if (!saved) return;
-        if (saved.kind === 'youtube' && saved.videoId) window.nexoraSetVideoWallpaper({kind:'youtube',videoId:saved.videoId,start:saved.start,end:saved.end,persist:false});
-        else if (saved.kind === 'url' && saved.src) window.nexoraSetVideoWallpaper({kind:'url',src:saved.src,start:saved.start,end:saved.end,persist:false});
-        else if (saved.kind === 'indexeddb' && typeof window.nexoraRestoreUploadedVideoWallpaper === 'function') window.nexoraRestoreUploadedVideoWallpaper();
-      } catch (_) {}
-    }, 1800);
-  };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', restoreNexoraDesktopWallpaper, { once:true });
-  else restoreNexoraDesktopWallpaper();
 })();
 </script>
-<style id="nexora-desktop-video-wallpaper-styles">
-  #nexora-desktop-video-wallpaper{position:absolute;inset:0;z-index:4;display:none;overflow:hidden;background:transparent;opacity:0;transition:opacity .22s ease}
-  #nexora-desktop-video-wallpaper.nexora-desktop-video-visible{display:block;opacity:0}
-  #nexora-desktop-video-wallpaper.nexora-desktop-video-ready{opacity:1;background:#000}
-  #nexora-desktop-wallpaper-video,#nexora-desktop-wallpaper-youtube,#nexora-desktop-wallpaper-youtube-player{display:block;width:100%;height:100%;border:0}
-  /* The element-ID rules above must never override the hidden utility. */
-  #nexora-desktop-video-wallpaper #nexora-desktop-wallpaper-video.hidden,
-  #nexora-desktop-video-wallpaper #nexora-desktop-wallpaper-youtube.hidden{display:none!important;}
-  #nexora-desktop-wallpaper-video{object-fit:cover;background:#000}
-  #nexora-desktop-wallpaper-youtube iframe{width:100%!important;height:100%!important;border:0!important;pointer-events:none}
-  #nexora-ambient-display.nexora-video-wallpaper-active .nx-cosmos-backdrop,
-  #nexora-ambient-display.nexora-video-wallpaper-active .nx-ref-lockup{display:none!important}
-  #nexora-ambient-display.nexora-video-wallpaper-active::before,
-  #nexora-ambient-display.nexora-video-wallpaper-active::after{opacity:0!important;background:none!important}
-</style>
+
 </body>
 
 <style id="nexora-v159-chess-white-squares-white-pieces-fullscreen">

@@ -1,3 +1,47 @@
+            return null;
+          }
+        }
+        return counts;
+      }
+      const parsed = parseGroup();
+      if (!parsed || idx !== formula.length || !Object.keys(parsed).length) return null;
+      let total = 0;
+      const parts = [];
+      for (const [sym, cnt] of Object.entries(parsed)) {
+        const info = massMap[sym];
+        const sub = info.m * cnt;
+        total += sub;
+        parts.push(`• ${sym} (${info.n}): ${cnt} × ${info.m} = ${sub.toFixed(3)} g/mol`);
+      }
+      return { total, parts };
+    }
+
+    function ptosSolveEquation(text) {
+      const cleaned = text.replace(/\s+/g, '').replace(/²/g, '^2').replace(/−/g, '-');
+      const qMatch = cleaned.match(/([+-]?\d*\.?\d*)x\^2([+-]\d*\.?\d*)x([+-]\d+\.?\d*)=0/i);
+      if (qMatch) {
+        const parseCoeff = (s) => (s === '' || s === '+') ? 1 : (s === '-') ? -1 : parseFloat(s);
+        const a = parseCoeff(qMatch[1]);
+        const b = parseCoeff(qMatch[2]);
+        const c = parseFloat(qMatch[3]);
+        if (a !== 0 && Number.isFinite(a) && Number.isFinite(b) && Number.isFinite(c)) {
+          const delta = b * b - 4 * a * c;
+          let steps = `📐 Giải phương trình bậc 2: ${a}x² ${b >= 0 ? '+ ' + b : '- ' + Math.abs(b)}x ${c >= 0 ? '+ ' + c : '- ' + Math.abs(c)} = 0\n`;
+          steps += `• Bước 1: Tính biệt thức Δ = b² - 4ac = (${b})² - 4·(${a})·(${c}) = ${delta}\n`;
+          if (delta < 0) {
+            steps += `• Bước 2: Vì Δ = ${delta} < 0 nên phương trình vô nghiệm thực.`;
+          } else if (delta === 0) {
+            const x = -b / (2 * a);
+            steps += `• Bước 2: Vì Δ = 0 nên phương trình có nghiệm kép: x₁ = x₂ = -b / (2a) = ${x}`;
+          } else {
+            const sqrtD = Math.sqrt(delta);
+            const x1 = (-b + sqrtD) / (2 * a);
+            const x2 = (-b - sqrtD) / (2 * a);
+            steps += `• Bước 2: √Δ = ${Number.isInteger(sqrtD) ? sqrtD : sqrtD.toFixed(4)}\n`;
+            steps += `• Nghiệm x₁ = (-b + √Δ) / (2a) = ${Number.isInteger(x1) ? x1 : x1.toFixed(4)}\n`;
+            steps += `• Nghiệm x₂ = (-b - √Δ) / (2a) = ${Number.isInteger(x2) ? x2 : x2.toFixed(4)}`;
+          }
+          return steps;
         }
       }
       const lMatch = cleaned.match(/([+-]?\d*\.?\d*)x([+-]\d+\.?\d*)?=([+-]?\d+\.?\d*)/i);
@@ -789,17 +833,105 @@ for so in range(1, 11):
       }
       class WebGLRenderer {
         constructor({ canvas }) {
-          this.domElement=canvas;this.ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});
+          this.domElement=canvas;this.gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:true,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:false})||canvas.getContext('experimental-webgl');this.ctx=this.gl?null:canvas.getContext('2d',{alpha:false,desynchronized:true});
           // Match the small subset of the Three.js renderer API used by the game.
           // The offline renderer does not expose renderer.info by default; provide it
           // so the game's renderer.info.autoReset assignment cannot abort startup.
           this.info={autoReset:true,render:{calls:0,triangles:0,points:0,lines:0},memory:{geometries:0,textures:0}};
-          this.shadowMap={enabled:true,type:null};this.pixelRatio=1;this._frame=0;this._dust=Array.from({length:58},(_,i)=>({x:((i*73)%997)/997,y:((i*193)%991)/991,r:.35+(i%4)*.2,a:.08+(i%5)*.025,s:.0005+(i%7)*.00018}));
+          this.shadowMap={enabled:false,type:null};this.pixelRatio=1;this._frame=0;this._dust=Array.from({length:18},(_,i)=>({x:((i*73)%997)/997,y:((i*193)%991)/991,r:.35+(i%4)*.2,a:.08+(i%5)*.025,s:.0005+(i%7)*.00018}));
+          this._geometryCache=new Map();this._glProgram=null;this._glBuffer=null;
+          if(this.gl)this._initWebGL();
         }
-        setPixelRatio(r){this.pixelRatio=Math.max(1,Math.min(1.8,Number(r)||1));}
-        setSize(w,h,updateStyle){const rw=Math.max(1,Math.round(w*this.pixelRatio)),rh=Math.max(1,Math.round(h*this.pixelRatio));if(this.domElement.width!==rw)this.domElement.width=rw;if(this.domElement.height!==rh)this.domElement.height=rh;if(updateStyle!==false){this.domElement.style.width=w+'px';this.domElement.style.height=h+'px';}}
-        dispose(){}
-        render(scene,camera){
+        _initWebGL(){
+          const gl=this.gl;
+          const compile=(type,source)=>{const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){const msg=gl.getShaderInfoLog(sh)||'Shader compile failed';gl.deleteShader(sh);throw new Error(msg);}return sh;};
+          const vs=compile(gl.VERTEX_SHADER,'attribute vec4 aClip; attribute vec4 aColor; varying vec4 vColor; void main(){gl_Position=aClip;vColor=aColor;}');
+          const fs=compile(gl.FRAGMENT_SHADER,'precision mediump float; varying vec4 vColor; void main(){gl_FragColor=vColor;}');
+          const program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
+          if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||'WebGL program link failed');
+          this._glProgram=program;this._glBuffer=gl.createBuffer();this._glAClip=gl.getAttribLocation(program,'aClip');this._glAColor=gl.getAttribLocation(program,'aColor');
+          gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(.006,.012,.021,1);
+        }
+        _geometryTemplate(geo){
+          const key=[geo.shape,geo.w,geo.h,geo.d].join(':');if(this._geometryCache.has(key))return this._geometryCache.get(key);
+          const out=[];const tri=(a,b,c,shade)=>{for(const v of [a,b,c])out.push(v[0],v[1],v[2],shade);};
+          if(geo.shape==='box'){
+            const x=(geo.w||1)*.5,y=(geo.h||1)*.5,z=(geo.d||1)*.5;
+            const f=[
+              {v:[[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z]],s:.83},
+              {v:[[x,-y,z],[-x,-y,z],[-x,y,z],[x,y,z]],s:.78},
+              {v:[[-x,-y,z],[-x,-y,-z],[-x,y,-z],[-x,y,z]],s:.66},
+              {v:[[x,-y,-z],[x,-y,z],[x,y,z],[x,y,-z]],s:.72},
+              {v:[[-x,y,-z],[x,y,-z],[x,y,z],[-x,y,z]],s:1.12},
+              {v:[[-x,-y,z],[x,-y,z],[x,-y,-z],[-x,-y,-z]],s:.55}
+            ];
+            for(const face of f){tri(face.v[0],face.v[1],face.v[2],face.s);tri(face.v[0],face.v[2],face.v[3],face.s);}
+          }else if(geo.shape==='plane'){
+            const x=(geo.w||1)*.5,y=(geo.h||1)*.5;const a=[-x,-y,0],b=[x,-y,0],c=[x,y,0],d=[-x,y,0];tri(a,b,c,1);tri(a,c,d,1);
+          }else if(geo.shape==='sphere'){
+            const rx=(geo.w||1)*.5,ry=(geo.h||1)*.5,rz=(geo.d||1)*.5,segments=10,rings=7;
+            const point=(u,v)=>{const phi=v*Math.PI,theta=u*Math.PI*2;return[rx*Math.sin(phi)*Math.cos(theta),ry*Math.cos(phi),rz*Math.sin(phi)*Math.sin(theta)];};
+            for(let y=0;y<rings;y++)for(let x=0;x<segments;x++){const u=x/segments,v=y/rings,u1=(x+1)/segments,v1=(y+1)/rings;const a=point(u,v),b=point(u1,v),c=point(u1,v1),d=point(u,v1);const shade=.76+.24*Math.max(0,Math.cos((v+.5/rings)*Math.PI));tri(a,b,d,shade);tri(b,c,d,shade);}
+          }else if(geo.shape==='cyl'){
+            const rx=(geo.w||1)*.5,rz=(geo.d||geo.w||1)*.5,y=(geo.h||1)*.5,segments=10;
+            for(let i=0;i<segments;i++){const a=i/segments*Math.PI*2,b=(i+1)/segments*Math.PI*2;const p0=[Math.cos(a)*rx,-y,Math.sin(a)*rz],p1=[Math.cos(b)*rx,-y,Math.sin(b)*rz],p2=[Math.cos(b)*rx,y,Math.sin(b)*rz],p3=[Math.cos(a)*rx,y,Math.sin(a)*rz];tri(p0,p1,p2,.78);tri(p0,p2,p3,.78);tri([0,y,0],p3,p2,1);tri([0,-y,0],p1,p0,.58);}
+          }
+          const data=new Float32Array(out);this._geometryCache.set(key,data);return data;
+        }
+        _renderWebGL(scene,camera){
+          const gl=this.gl,w=this.domElement.width,h=this.domElement.height;if(!gl||!w||!h)return;
+          this._frame++;gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(this._glProgram);
+          const data=[];const tan=Math.tan(((camera.fov||66)*Math.PI/180)*.5),aspect=w/h,near=.14,far=300;
+          const cy=Math.cos(camera.rotation.y||0),sy=Math.sin(camera.rotation.y||0),cp=Math.cos(-(camera.rotation.x||0)),sp=Math.sin(-(camera.rotation.x||0));
+          const camX=camera.position.x,camY=camera.position.y,camZ=camera.position.z;
+          const clip=(x,y,z)=>{const dx=x-camX,dy=y-camY,dz=z-camZ;const rx=dx*cy-dz*sy,rz1=dx*sy+dz*cy,ry=dy*cp-rz1*sp,rz=dy*sp+rz1*cp,depth=-rz;if(depth<=near||depth>=far)return null;const inv=1/depth;return[(rx*inv)/(tan*aspect),(ry*inv)/tan,(far+near)/(far-near)-(2*far*near/(far-near))*inv,1,depth];};
+          const bg=(x,y,r,g,b)=>data.push(x,y,1,1,r,g,b,1);
+          // Two triangles form a subtle dark sky-to-floor gradient behind all geometry.
+          bg(-1,1,.012,.025,.043);bg(1,1,.012,.025,.043);bg(1,-1,.035,.047,.058);
+          bg(-1,1,.012,.025,.043);bg(1,-1,.035,.047,.058);bg(-1,-1,.012,.020,.031);
+          let flashOn=false,lanternOn=false;
+          const rotate=(x,y,z,rx,ry,rz)=>{if(rz){const c=Math.cos(rz),s=Math.sin(rz);[x,y]=[x*c-y*s,x*s+y*c];}if(rx){const c=Math.cos(rx),s=Math.sin(rx);[y,z]=[y*c-z*s,y*s+z*c];}if(ry){const c=Math.cos(ry),s=Math.sin(ry);[x,z]=[x*c+z*s,-x*s+z*c];}return[x,y,z];};
+          const appendMesh=(obj,wx,wy,wz,wrx,wry,wrz,wsx,wsy,wsz)=>{
+            const mat=obj.material||{},geo=obj.geometry;if(!geo||obj.isGrid)return;
+            const template=this._geometryTemplate(geo),hex=mat.color!==undefined?mat.color:0x526477,em=mat.emissive||0;
+            const baseR=(hex>>16)&255,baseG=(hex>>8)&255,baseB=hex&255,emR=(em>>16)&255,emG=(em>>8)&255,emB=em&255;
+            const alpha=mat.transparent?Math.max(.32,Math.min(1,mat.opacity??1)):1;
+            const len=template.length;
+            for(let i=0;i<len;i+=12){
+              const triOut=[];let ok=true;
+              for(let k=0;k<12;k+=4){
+                let lx=template[i+k]*wsx,ly=template[i+k+1]*wsy,lz=template[i+k+2]*wsz;
+                const rr=rotate(lx,ly,lz,wrx,wry,wrz);const p=clip(wx+rr[0],wy+rr[1],wz+rr[2]);
+                if(!p){ok=false;break;}
+                const shade=template[i+k+3],fog=Math.max(.18,Math.min(1,1-p[4]/(flashOn?92:68))),boost=flashOn?1.18:(lanternOn?1.06:.78),mul=fog*shade*boost;
+                triOut.push(p[0],p[1],p[2],1,Math.min(255,baseR*mul+emR*.72)/255,Math.min(255,baseG*mul+emG*.72)/255,Math.min(255,baseB*mul+emB*.72)/255,alpha);
+              }
+              if(ok)data.push(...triOut);
+            }
+          };
+          const walk=(obj,px,py,pz,prx,pry,prz,psx,psy,psz)=>{
+            if(!obj.visible)return;
+            const ox=obj.position.x*psx,oy=obj.position.y*psy,oz=obj.position.z*psz;
+            const off=rotate(ox,oy,oz,prx,pry,prz),wx=px+off[0],wy=py+off[1],wz=pz+off[2];
+            const wrx=prx+(obj.rotation?.x||0),wry=pry+(obj.rotation?.y||0),wrz=prz+(obj.rotation?.z||0);
+            const wsx=psx*(obj.scale?.x||1),wsy=psy*(obj.scale?.y||1),wsz=psz*(obj.scale?.z||1);
+            if(obj.target&&obj.intensity>.5)flashOn=true;
+            if(!obj.target&&obj.intensity>.8&&obj.distance===11)lanternOn=true;
+            if(obj!==scene){const dx=wx-camX,dz=wz-camZ;if(dx*dx+dz*dz>96*96)return;}
+            if(obj.geometry&&obj.material&&!obj.isGrid)appendMesh(obj,wx,wy,wz,wrx,wry,wrz,wsx,wsy,wsz);
+            for(const child of obj.children)walk(child,wx,wy,wz,wrx,wry,wrz,wsx,wsy,wsz);
+          };
+          walk(scene,0,0,0,0,0,0,1,1,1);
+          const array=new Float32Array(data);gl.bindBuffer(gl.ARRAY_BUFFER,this._glBuffer);gl.bufferData(gl.ARRAY_BUFFER,array,gl.DYNAMIC_DRAW);
+          const stride=8*4;gl.enableVertexAttribArray(this._glAClip);gl.vertexAttribPointer(this._glAClip,4,gl.FLOAT,false,stride,0);gl.enableVertexAttribArray(this._glAColor);gl.vertexAttribPointer(this._glAColor,4,gl.FLOAT,false,stride,16);
+          gl.drawArrays(gl.TRIANGLES,0,array.length/8);
+          this.info.render.calls=1;this.info.render.triangles=Math.max(0,array.length/24-2);
+        }
+        setPixelRatio(r){this.pixelRatio=Math.max(.42,Math.min(.92,Number(r)||1));if(this.ctx){this.ctx.imageSmoothingEnabled=true;this.ctx.imageSmoothingQuality="high";}}
+        setSize(w,h,updateStyle){const rw=Math.max(1,Math.round(w*this.pixelRatio)),rh=Math.max(1,Math.round(h*this.pixelRatio));if(this.domElement.width!==rw)this.domElement.width=rw;if(this.domElement.height!==rh)this.domElement.height=rh;if(this.gl)this.gl.viewport(0,0,rw,rh);if(updateStyle!==false){this.domElement.style.width=w+'px';this.domElement.style.height=h+'px';}}
+        dispose(){if(this.gl){if(this._glBuffer)this.gl.deleteBuffer(this._glBuffer);if(this._glProgram)this.gl.deleteProgram(this._glProgram);}}
+        render(scene,camera){if(this.gl){this._renderWebGL(scene,camera);return;}this._renderCanvas(scene,camera);}
+        _renderCanvas(scene,camera){
           const ctx=this.ctx,w=this.domElement.width,h=this.domElement.height;if(!ctx||!w||!h)return;
           this._frame++;const frame=this._frame,now=frame*.016;
           const fovScale=(h*.5)/Math.tan(((camera.fov||74)*Math.PI/180)*.5);
@@ -813,22 +945,26 @@ for so in range(1, 11):
           const horizon=Math.max(0,Math.min(h,h*.5+Math.tan(camera.rotation.x||0)*fovScale));
           // Atmospheric sky and a distant emergency-light haze.
           let g=ctx.createLinearGradient(0,0,0,Math.max(1,horizon));g.addColorStop(0,'#030811');g.addColorStop(.48,'#091522');g.addColorStop(1,'#1a202a');ctx.fillStyle=g;ctx.fillRect(0,0,w,horizon);
-          const haze=ctx.createRadialGradient(w*.49,horizon*.96,1,w*.49,horizon*.96,w*.48);haze.addColorStop(0,'rgba(104,145,166,.18)');haze.addColorStop(.42,'rgba(48,75,95,.07)');haze.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=haze;ctx.fillRect(0,0,w,horizon+38);
+          ctx.fillStyle='rgba(104,145,166,.05)';ctx.fillRect(0,horizon-18,w,42);
           g=ctx.createLinearGradient(0,horizon,0,h);g.addColorStop(0,'#141d25');g.addColorStop(.48,'#202a31');g.addColorStop(1,'#080e14');ctx.fillStyle=g;ctx.fillRect(0,horizon,w,h-horizon);
           // Floor tiling recedes in perspective, adding readable depth without external textures.
           const gx0=Math.floor(camera.position.x/3)*3,gz0=Math.floor(camera.position.z/3)*3;
           ctx.lineWidth=Math.max(.7,w/1500);ctx.strokeStyle='rgba(148,177,190,.095)';
-          for(let gx=gx0-30;gx<=gx0+30;gx+=3){const p1=project(gx,0,gz0-48),p2=project(gx,0,gz0+20);if(p1&&p2){ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();}}
-          for(let gz=gz0-48;gz<=gz0+20;gz+=3){const p1=project(gx0-30,0,gz),p2=project(gx0+30,0,gz);if(p1&&p2){ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();}}
+          for(let gx=gx0-21;gx<=gx0+21;gx+=4.2){const p1=project(gx,0,gz0-48),p2=project(gx,0,gz0+20);if(p1&&p2){ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();}}
+          for(let gz=gz0-36;gz<=gz0+12;gz+=4){const p1=project(gx0-30,0,gz),p2=project(gx0+30,0,gz);if(p1&&p2){ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();}}
           // A few broken tile seams and stains make the abandoned ward feel less procedural.
-          for(let i=0;i<18;i++){const x=((i*137+Math.floor(camera.position.x*3))%w+w)%w,y=horizon+((i*71+Math.floor(camera.position.z*5))%(Math.max(1,h-horizon)));const r=2+(i%5)*1.6;ctx.fillStyle=i%3===0?'rgba(120,38,42,.055)':'rgba(160,178,184,.035)';ctx.beginPath();ctx.ellipse(x,y,r*1.8,r*.55,(i%7)*.17,0,Math.PI*2);ctx.fill();}
-          let flashOn=false,lanternOn=false;const faces=[],shadows=[];
+          for(let i=0;i<7;i++){const x=((i*137+Math.floor(camera.position.x*3))%w+w)%w,y=horizon+((i*71+Math.floor(camera.position.z*5))%(Math.max(1,h-horizon)));const r=2+(i%5)*1.6;ctx.fillStyle=i%3===0?'rgba(120,38,42,.055)':'rgba(160,178,184,.035)';ctx.beginPath();ctx.ellipse(x,y,r*1.8,r*.55,(i%7)*.17,0,Math.PI*2);ctx.fill();}
+          let flashOn=false,lanternOn=false;const faces=this._faces||(this._faces=[]),shadows=this._shadows||(this._shadows=[]);faces.length=0;shadows.length=0;
           const rotateLocal=(x,y,z,o)=>{let rx=x,ry=y,rz=z;if(o.rotation?.z){const a=o.rotation.z,c=Math.cos(a),s=Math.sin(a);[rx,ry]=[rx*c-ry*s,rx*s+ry*c];}if(o.rotation?.x){const a=o.rotation.x,c=Math.cos(a),s=Math.sin(a);[ry,rz]=[ry*c-rz*s,ry*s+rz*c];}if(o.rotation?.y){const a=o.rotation.y,c=Math.cos(a),s=Math.sin(a);[rx,rz]=[rx*c+rz*s,-rx*s+rz*c];}return[rx,ry,rz];};
+          const quadZPos={idx:[5,4,7,6],shade:.78,face:'side'},quadZNeg={idx:[0,1,2,3],shade:.83,face:'side'};
+          const quadXPos={idx:[1,5,6,2],shade:.72,face:'side'},quadXNeg={idx:[4,0,3,7],shade:.66,face:'side'};
+          const quadTop={idx:[3,2,6,7],shade:1.12,face:'top'};
           const collect=(obj,ox,oy,oz)=>{
             if(!obj.visible)return;
             if(obj.target&&obj.intensity>.5)flashOn=true;
             if(!obj.target&&obj.intensity>.8&&obj.distance===11)lanternOn=true;
             const wx=ox+obj.position.x,wy=oy+obj.position.y,wz=oz+obj.position.z;
+            if(obj!==scene){const cdx=wx-camera.position.x,cdz=wz-camera.position.z;if(cdx*cdx+cdz*cdz>96*96)return;}
             if(obj.geometry&&obj.material&&!obj.isGrid){
               const geo=obj.geometry,m=obj.material;
               if(geo.shape==='sphere'){
@@ -838,162 +974,27 @@ for so in range(1, 11):
                 if(hh<.04&&wy<.05){for(const child of obj.children)collect(child,wx,wy,wz);return;}
                 const local=[[-hw,-hh,-hd],[hw,-hh,-hd],[hw,hh,-hd],[-hw,hh,-hd],[-hw,-hh,hd],[hw,-hh,hd],[hw,hh,hd],[-hw,hh,hd]];
                 const corners=local.map(v=>{const r=rotateLocal(v[0],v[1],v[2],obj);return viewPoint(wx+r[0],wy+r[1],wz+r[2]);});
-                const quads=[{idx:[0,1,2,3],shade:.83},{idx:[5,4,7,6],shade:.78},{idx:[4,0,3,7],shade:.66},{idx:[1,5,6,2],shade:.72},{idx:[3,2,6,7],shade:1.12}];
-                for(const q of quads){
+                const rotY=obj.rotation?.y||0,cc=Math.cos(rotY),ss=Math.sin(rotY);
+                const camDX=camera.position.x-wx,camDZ=camera.position.z-wz;
+                const localCamX=camDX*cc-camDZ*ss,localCamZ=camDX*ss+camDZ*cc;
+                const q0=localCamZ>=0?quadZPos:quadZNeg,q1=localCamX>=0?quadXPos:quadXNeg;
+                for(let qi=0;qi<3;qi++){
+                  const q=qi===0?q0:(qi===1?q1:quadTop);
                   const clipped=clipNear(q.idx.map(k=>corners[k]));if(clipped.length<3)continue;
                   const pts=clipped.map(projectView).filter(Boolean);if(pts.length<3)continue;
                   const d=pts.reduce((a,p)=>a+p.depth,0)/pts.length;
-                  if(d>.15&&d<105)faces.push({kind:'quad',pts,depth:d,shade:q.shade,m,wx,wy,wz,face:q.idx[0]===3?'top':'side'});
+                  if(d>.15&&d<105)faces.push({kind:'quad',pts,depth:d,shade:q.shade,m,face:q.face});
                 }
-                const center=project(wx,Math.max(.02,wy-hh+.03),wz);if(center&&center.depth<58&&obj.castShadow){const sw=Math.max(2,(geo.w||1)*fovScale/center.depth*.36),sh=Math.max(1,(geo.d||1)*fovScale/center.depth*.22);shadows.push({x:center.x,y:center.y+sh*.35,rx:sw,ry:sh,depth:center.depth});}
+/* Contact shadows are disabled in the lightweight renderer to avoid per-object radial gradients. */
               }
             }
             for(const child of obj.children)collect(child,wx,wy,wz);
           };
           collect(scene,0,0,0);
-          // Soft contact shadows are drawn before the geometry.
-          for(const sh of shadows){const alpha=Math.max(.025,.15-sh.depth*.0018);ctx.save();ctx.globalAlpha=alpha;const rg=ctx.createRadialGradient(sh.x,sh.y,0,sh.x,sh.y,Math.max(sh.rx,sh.ry)*1.15);rg.addColorStop(0,'rgba(0,0,0,.88)');rg.addColorStop(.68,'rgba(0,0,0,.34)');rg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=rg;ctx.beginPath();ctx.ellipse(sh.x,sh.y,sh.rx,sh.ry,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+          // Lightweight painter's pass: flat material fills avoid hundreds of CanvasGradient
+          // allocations per frame (the previous main source of multi-second frame times).
           faces.sort((a,b)=>b.depth-a.depth);
-          const lightBoost=flashOn?1.26:(lanternOn?1.12:.72);
+          const lightBoost=flashOn?1.20:(lanternOn?1.08:.76);
           for(const f of faces){
-            const m=f.m||{},hex=m.color!==undefined?m.color:0x334155,r=(hex>>16)&255,gr=(hex>>8)&255,b=hex&255,em=m.emissive!==undefined?m.emissive:0,er=(em>>16)&255,eg=(em>>8)&255,eb=em&255;
-            const fog=Math.max(.12,Math.min(1,1-f.depth/(flashOn?78:55))),shade=f.shade||1,mult=fog*shade*lightBoost;
-            const cr=Math.min(255,Math.round(r*mult+er*.82)),cg=Math.min(255,Math.round(gr*mult+eg*.82)),cb=Math.min(255,Math.round(b*mult+eb*.82));
-            ctx.save();ctx.globalAlpha=m.opacity!==undefined?m.opacity:1;
-            if(f.kind==='sphere'){
-              const rad=f.rad;const sphereGrad=ctx.createRadialGradient(f.c.x-rad*.32,f.c.y-rad*.38,Math.max(.5,rad*.03),f.c.x,f.c.y,rad*1.15);
-              sphereGrad.addColorStop(0,`rgba(${Math.min(255,cr+48)},${Math.min(255,cg+48)},${Math.min(255,cb+48)},1)`);sphereGrad.addColorStop(.42,`rgb(${cr},${cg},${cb})`);sphereGrad.addColorStop(1,`rgb(${Math.round(cr*.26)},${Math.round(cg*.28)},${Math.round(cb*.32)})`);
-              ctx.fillStyle=sphereGrad;ctx.beginPath();ctx.arc(f.c.x,f.c.y,rad,0,Math.PI*2);ctx.fill();
-              if(er+eg+eb>80){ctx.save();ctx.globalCompositeOperation='screen';ctx.shadowColor=`rgb(${er},${eg},${eb})`;ctx.shadowBlur=Math.max(3,rad*.9);ctx.fillStyle=`rgba(${er},${eg},${eb},.45)`;ctx.beginPath();ctx.arc(f.c.x,f.c.y,rad*.55,0,Math.PI*2);ctx.fill();ctx.restore();}
-            }else{
-              const p=f.pts;ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);for(let i=1;i<p.length;i++)ctx.lineTo(p[i].x,p[i].y);ctx.closePath();
-              if(m.mapCanvas){ctx.save();ctx.clip();const minX=Math.min(...p.map(v=>v.x)),maxX=Math.max(...p.map(v=>v.x)),minY=Math.min(...p.map(v=>v.y)),maxY=Math.max(...p.map(v=>v.y));if(maxX-minX>4&&maxY-minY>4)ctx.drawImage(m.mapCanvas,minX,minY,maxX-minX,maxY-minY);ctx.restore();}
-              else{
-                const minY=Math.min(...p.map(v=>v.y)),maxY=Math.max(...p.map(v=>v.y));const grad=ctx.createLinearGradient(0,minY,0,Math.max(minY+1,maxY));
-                grad.addColorStop(0,`rgb(${Math.min(255,cr+18)},${Math.min(255,cg+18)},${Math.min(255,cb+18)})`);grad.addColorStop(.55,`rgb(${cr},${cg},${cb})`);grad.addColorStop(1,`rgb(${Math.round(cr*.72)},${Math.round(cg*.74)},${Math.round(cb*.76)})`);ctx.fillStyle=grad;ctx.fill();
-              }
-              ctx.strokeStyle=f.face==='top'?'rgba(226,240,242,.22)':'rgba(5,12,19,.45)';ctx.lineWidth=Math.max(.65,Math.min(1.6,2.5/f.depth*16));ctx.stroke();
-              if(f.face==='top'&&f.depth<55){ctx.save();ctx.globalAlpha=.11;ctx.strokeStyle='#f1f5f9';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);ctx.lineTo(p[1].x,p[1].y);ctx.stroke();ctx.restore();}
-              if((er+eg+eb)>110&&f.depth<65){ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.22;ctx.shadowColor=`rgb(${er},${eg},${eb})`;ctx.shadowBlur=8;ctx.strokeStyle=`rgb(${er},${eg},${eb})`;ctx.lineWidth=1.2;ctx.stroke();ctx.restore();}
-            }
-            ctx.restore();
-          }
-          // Flashlight beam and soft local bloom.
-          if(flashOn){const beam=ctx.createRadialGradient(w*.5,h*.53,2,w*.5,h*.53,Math.max(w,h)*.58);beam.addColorStop(0,'rgba(207,231,244,.13)');beam.addColorStop(.25,'rgba(168,205,222,.075)');beam.addColorStop(.68,'rgba(104,150,174,.025)');beam.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=beam;ctx.fillRect(0,0,w,h);}
-          if(lanternOn){const warm=ctx.createRadialGradient(w*.5,h*.58,2,w*.5,h*.58,Math.max(w,h)*.42);warm.addColorStop(0,'rgba(255,181,91,.08)');warm.addColorStop(1,'rgba(255,181,91,0)');ctx.fillStyle=warm;ctx.fillRect(0,0,w,h);}
-          // Floating dust particles react subtly to the light cone.
-          ctx.save();ctx.globalCompositeOperation='screen';for(const d of this._dust){const px=((d.x*w+frame*d.s*w*.42)%w),py=(d.y*h+Math.sin(frame*.012+d.x*18)*5)%h;if(py>horizon-8){ctx.globalAlpha=d.a*(flashOn?1.45:.65);ctx.fillStyle=flashOn?'#d9eaf0':'#a9b7c2';ctx.beginPath();ctx.arc(px,py,d.r*this.pixelRatio,0,Math.PI*2);ctx.fill();}}ctx.restore();
-          // Cinematic edge falloff and subtle fine-grain finish.
-          const vig=ctx.createRadialGradient(w*.5,h*.49,h*(flashOn?.2:.08),w*.5,h*.49,Math.max(w,h)*.72);vig.addColorStop(0,'rgba(0,0,0,0)');vig.addColorStop(.62,'rgba(0,0,0,.08)');vig.addColorStop(1,'rgba(0,0,0,.76)');ctx.fillStyle=vig;ctx.fillRect(0,0,w,h);
-          ctx.save();ctx.globalAlpha=.055;ctx.fillStyle='#cbd5e1';for(let i=0;i<46;i++){const x=(i*191+frame*1.7)%w,y=(i*83+frame*.8)%h;ctx.fillRect(x,y,1*this.pixelRatio,1*this.pixelRatio);}ctx.restore();
-        }
-      }
-      window.THREE = {
-        Color: function (c) { this.hex = c; },
-        FogExp2: function (c, d) { this.color = c; this.density = d; },
-        Scene, PerspectiveCamera, WebGLRenderer, Group: Obj3D, Mesh, Raycaster, Vector3: Vec3,
-        AmbientLight: Obj3D, HemisphereLight: Obj3D,
-        PointLight: function (c, i, r) { const o = new Obj3D(); o.color = c; o.intensity = i || 1; o.distance = r || 10; return o; },
-        SpotLight: function (c, i, r) { const o = new Obj3D(); o.color = c; o.intensity = i || 1; o.distance = r || 20; o.target = new Obj3D(); return o; },
-        BoxGeometry: function (w, h, d) { return { shape: 'box', w, h, d }; },
-        PlaneGeometry: function (w, h) { return { shape: 'plane', w, h, d: 0.1 }; },
-        SphereGeometry: function (r) { return { shape: 'sphere', w: r * 2, h: r * 2, d: r * 2 }; },
-        CylinderGeometry: function (rt, rb, h) { return { shape: 'cyl', w: Math.max(rt, rb) * 2, h, d: Math.max(rt, rb) * 2 }; },
-        GridHelper: function () { const o = new Obj3D(); o.isGrid = true; return o; },
-        MeshStandardMaterial: function (opts) { return Object.assign({ color: 0x334155 }, opts || {}); },
-        MeshBasicMaterial: function (opts) { const m = Object.assign({ color: 0xffffff }, opts || {}); if (m.map && m.map.canvas) m.mapCanvas = m.map.canvas; return m; },
-        CanvasTexture: function (canvas) { return { canvas }; },
-        DoubleSide: 2, PCFSoftShadowMap: 2, SRGBColorSpace: 'srgb'
-      };
-    }
-
-    // Close any stray app overlays at boot; apps open only after an explicit launcher action.
-    (function ptosCloseStrayWindowsAtBoot(){
-      const closeInitialWindows=()=>document.querySelectorAll('[id^="app-"].fixed').forEach(app=>{
-        if(app.id==='app-drawer-panel')return;
-        app.classList.add('hidden');
-        app.classList.remove('ptos-window-open','ptos-window-closing','ptos-app-maximized','ptos-app-minimized');
-        if(app.firstElementChild)app.firstElementChild.classList.remove('ptos-window-maximized');
-      });
-      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',closeInitialWindows,{once:true});
-      else closeInitialWindows();
-    })();
-
-    // Khởi tạo chế độ đăng nhập & kiểm tra kết nối ngay khi tải trang
-    syncAuthScreenMode();
-    checkPTOSConnectivityNow(false);
-
-  
-    // ==================== ỨNG DỤNG THIẾT BỊ (CHẾ ĐỘ LAPTOP / PC) ====================
-    const PTOS_DEVICE_MODE_KEY = 'ptos_device_mode_v1';
-    const PTOS_LAPTOP_ZOOM_KEY = 'ptos_laptop_zoom_v1';
-    const ptosDeviceState = {
-      mode: (() => {
-        try {
-          const saved = window.__PTOS_SAFE_STORAGE__.getItem(PTOS_DEVICE_MODE_KEY);
-          // Start in PC mode after reload to avoid restoring a problematic full-screen phone window state.
-          return saved === 'laptop' ? 'laptop' : 'pc';
-        } catch (_) { return 'pc'; }
-      })(),
-      laptopZoom: (() => {
-        try {
-          const val = parseFloat(window.__PTOS_SAFE_STORAGE__.getItem(PTOS_LAPTOP_ZOOM_KEY));
-          return (Number.isFinite(val) && val >= 0.65 && val <= 0.98) ? val : 0.82;
-        } catch (_) { return 0.82; }
-      })()
-    };
-
-    function applyPTOSDeviceScale(notify = false) {
-      const isLaptop = ptosDeviceState.mode === 'laptop';
-      const isPhone = ptosDeviceState.mode === 'phone';
-      const zoomVal = isLaptop ? ptosDeviceState.laptopZoom : 1;
-      document.documentElement.style.zoom = '';
-      document.documentElement.style.setProperty('--ptos-app-zoom', String(zoomVal));
-      document.documentElement.dataset.deviceMode = ptosDeviceState.mode;
-
-      const pill = document.getElementById('header-device-pill');
-      const icon = document.getElementById('header-device-icon');
-      const label = document.getElementById('header-device-label');
-      const pct = Math.round(ptosDeviceState.laptopZoom * 100);
-
-      if (pill) {
-        pill.className = isPhone
-          ? 'py-1.5 px-3 text-xs rounded-xl bg-fuchsia-500/15 border border-fuchsia-400/40 text-fuchsia-200 hover:bg-fuchsia-500/25 transition flex items-center gap-1.5 font-semibold'
-          : isLaptop
-            ? 'py-1.5 px-3 text-xs rounded-xl bg-indigo-500/20 border border-indigo-400/50 text-indigo-200 hover:bg-indigo-500/30 transition flex items-center gap-1.5 font-semibold'
-            : 'py-1.5 px-3 text-xs rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-200 hover:bg-cyan-500/25 transition flex items-center gap-1.5 font-semibold';
-      }
-      if (icon) {
-        icon.dataset.ptosSvg = '';
-        icon.className = isPhone ? 'fa-solid fa-mobile-screen-button' : isLaptop ? 'fa-solid fa-laptop' : 'fa-solid fa-desktop';
-        icon.innerHTML = isPhone
-          ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="1.8" width="12" height="20.4" rx="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 4.7h4M10.5 18.8h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
-          : isLaptop
-            ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 18c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z"/></svg>'
-            : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7l-2 3v1h8v-1l-2-3h7c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H3V4h18v12z"/></svg>';
-      }
-      if (label) {
-        label.textContent = isPhone ? 'Thiết bị: Điện thoại' : isLaptop ? `Thiết bị: Laptop (${pct}%)` : 'Thiết bị: PC';
-      }
-
-      renderDeviceApp();
-      try { window.dispatchEvent(new Event('resize')); } catch (_) {}
-
-      if (notify) {
-        showToast(isPhone
-          ? 'Đã bật chế độ Điện thoại: ứng dụng toàn màn hình và Dock tối ưu cảm ứng.'
-          : isLaptop
-            ? `Đã bật chế độ Laptop (thu nhỏ ứng dụng ${pct}%, giữ nguyên ảnh màn hình).`
-            : 'Đã bật chế độ PC (giữ nguyên kích thước 100%).');
-      }
-    }
-
-    function setPTOSDeviceMode(mode) {
-      if (!['laptop', 'pc', 'phone'].includes(mode)) return;
-      ptosDeviceState.mode = mode;
-      try {
-        if (mode === 'phone') window.__PTOS_SAFE_STORAGE__.removeItem(PTOS_DEVICE_MODE_KEY);
-        else window.__PTOS_SAFE_STORAGE__.setItem(PTOS_DEVICE_MODE_KEY, mode);
-      } catch (_) {}
-      applyPTOSDeviceScale(true);
-    }
+            const m=f.m||{},hex=m.color!==undefined?m.color:0x334155,em=m.emissive||0;
+            const r=(hex>>16)&255,gr=(hex>>8)&255,b=hex&255;

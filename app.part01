@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta name="ptos-release-version" content="1.6.8">>
-  <meta name="ptos-release-notes" content="NEXORA OS v1.6.6: improves YouTube embed identity and referrer handling, adds clear HTTPS/local-file diagnostics for error 153, preserves YouTube and direct video links, time-range controls, and all existing apps.">
+  <meta name="ptos-release-version" content="1.6.8">
+  <meta name="ptos-release-notes" content="NEXORA OS v1.6.8: improves screen recorder sharpness with text/detail capture hint, higher screen-recording bitrates, and verified source-resolution reporting with a warning when the selected display is below the requested resolution.">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>NEXORA OS v1.6.6 Offline Edition · YouTube Embed Identity Fix</title>
+  <title>NEXORA OS v1.6.8 Offline Edition · Screen Recorder Clarity</title>
   <script id="nexora-rare-edition-roll">
     (function () {
       'use strict';

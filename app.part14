@@ -350,8 +350,8 @@
           <canvas id="h3-canvas" tabindex="0" aria-label="Bản đồ game kinh dị 3D Night Ward"></canvas>
           <div id="h3-hud">
             <div id="h3-top">
-              <div class="h3-panel"><b style="color:#fca5a5;letter-spacing:.08em">NIGHT WARD · HOSPITAL COMPLEX / 5 KHU VỰC · 60 FPS MODE</b><div id="h3-objective">Tìm 3 cầu chì, giải câu đố cầu dao và mở cổng thoát hiểm.</div><div style="font-size:9px;color:#94a3b8;margin-top:4px">Khu vực: <b id="h3-zone" style="color:#bae6fd">Sảnh chính</b></div></div>
-              <div class="h3-panel" id="h3-status"><div style="font-size:10px">THỂ LỰC <b id="h3-stamina-num" style="color:#86efac">12.0 / 12s</b></div><div class="h3-bar"><div id="h3-stamina" class="h3-fill"></div></div><div style="font-size:10px;margin-top:6px">Pin đèn: <b id="h3-battery">100%</b> · Cầu chì: <b id="h3-fuses">0/3</b></div><div style="font-size:9px;color:#94a3b8;margin-top:4px">Cầu dao: <b id="h3-breakers">0/3</b> · Nước: <b id="h3-water">0</b></div><div style="font-size:9px;color:#7dd3fc;margin-top:4px">FPS: <b id="h3-fps">—</b> / 60 · Chống chóng mặt: BẬT</div></div>
+              <div class="h3-panel"><b style="color:#fca5a5;letter-spacing:.08em">NIGHT WARD · 5 KHU VỰC · MỤC TIÊU 60 FPS · TỰ ĐỘNG TỐI ƯU</b><div id="h3-objective">Tìm 3 cầu chì, giải câu đố cầu dao và mở cổng thoát hiểm.</div><div style="font-size:9px;color:#94a3b8;margin-top:4px">Khu vực: <b id="h3-zone" style="color:#bae6fd">Sảnh chính</b></div></div>
+              <div class="h3-panel" id="h3-status"><div style="font-size:10px">THỂ LỰC <b id="h3-stamina-num" style="color:#86efac">12.0 / 12s</b></div><div class="h3-bar"><div id="h3-stamina" class="h3-fill"></div></div><div style="font-size:10px;margin-top:6px">Pin đèn: <b id="h3-battery">100%</b> · Cầu chì: <b id="h3-fuses">0/3</b></div><div style="font-size:9px;color:#94a3b8;margin-top:4px">Cầu dao: <b id="h3-breakers">0/3</b> · Nước: <b id="h3-water">0</b></div><div style="font-size:9px;color:#7dd3fc;margin-top:4px">FPS: <b id="h3-fps">—</b> / 60 · Đồ họa tự thích ứng</div></div>
             </div>
             <div id="h3-cross"></div><div id="h3-toast"></div><div id="h3-prompt"></div><div id="h3-thermal">CAMERA NHIỆT · PHÁT HIỆN CHUYỂN ĐỘNG</div>
             <div id="h3-radar-panel"><b>RADAR · QUÉT KHU VỰC</b><canvas id="h3-radar" width="140" height="140"></canvas></div>
@@ -402,7 +402,7 @@
       const canvas=document.getElementById('h3-canvas');if(!canvas||!window.THREE)return;
       const T=THREE,scene=new T.Scene();scene.background=new T.Color(0x03060a);scene.fog=new T.FogExp2(0x03060a,.0082);
       const camera=new T.PerspectiveCamera(66,1,.1,300);camera.position.set(0,1.68,12);
-      const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:"high-performance",depth:true,stencil:false,preserveDrawingBuffer:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.0));renderer.shadowMap.enabled=false;
+      const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:"high-performance",depth:true,stencil:false,preserveDrawingBuffer:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,.68));renderer.shadowMap.enabled=false;
       if(renderer.info)renderer.info.autoReset=true;
       if('outputColorSpace' in renderer&&T.SRGBColorSpace)renderer.outputColorSpace=T.SRGBColorSpace;
       const hemi=new T.HemisphereLight(0x91a9c1,0x090b10,.34);scene.add(hemi);
@@ -705,7 +705,7 @@
         document.querySelectorAll('#h3-map-select [data-h3-map]').forEach(b=>b.classList.toggle('active',b===btn));const cap=document.getElementById('h3-map-caption');if(cap)cap.textContent=mapInfo[id].caption;refreshHUD();toast('Đã chọn bản đồ: '+mapInfo[id].name);
       }));
       document.querySelectorAll('#h3-map-select [data-h3-map]').forEach(btn=>{if(btn.dataset.h3Map===selectedHorrorMap){btn.classList.add('active');const cap=document.getElementById('h3-map-caption');if(cap)cap.textContent=mapInfo[selectedHorrorMap].caption;}});
-      const startButton=document.getElementById('h3-start');if(startButton)startButton.onclick=()=>{player.paused=false;document.getElementById('h3-modal').style.display='none';resize();renderer.render(scene,camera);try{canvas.focus({preventScroll:true});}catch(_){canvas.focus();}lookTargetYaw=player.yaw;lookTargetPitch=player.pitch;toast('Chế độ mượt 60 FPS · độ nhạy chuột thấp · chuột trái nhìn trái, chuột phải nhìn phải. Shift khóa/nhả.');};
+      const startButton=document.getElementById('h3-start');if(startButton)startButton.onclick=()=>{player.paused=false;document.getElementById('h3-modal').style.display='none';resize();renderer.render(scene,camera);try{canvas.focus({preventScroll:true});}catch(_){canvas.focus();}lookTargetYaw=player.yaw;lookTargetPitch=player.pitch;toast('Đã bật tối ưu hiệu năng tự động · FPS thực tế hiển thị ở góc trên. Shift khóa/nhả chuột.');};
       document.getElementById('h3-use').onclick=useTool;document.getElementById('h3-lock').onclick=()=>{if(document.pointerLockElement===canvas)releaseLookLock();else requestLookLock();};
       document.getElementById('h3-map').onclick=()=>{if(!player.hasRadar){toast('Bạn cần tìm Radar trong một chiếc rương.');return;}radarOn=!radarOn;refreshHUD();toast(radarOn?'Radar đang quét: đỏ = thực thể, xanh = rương.':'Đã tắt radar.');};
       document.getElementById('h3-pause').onclick=()=>{
@@ -746,6 +746,7 @@
         el.textContent='E · '+action+' · '+p.label;el.style.opacity=1;
       }
       const TARGET_FRAME_MS=1000/60;let lastFrameStamp=0,fpsWindowStart=0,fpsWindowFrames=0;
+      let slowRenderFrames=0,fastRenderFrames=0,lastQualityAdjust=0;
       function tick(t){
         if(!document.getElementById('h3-canvas')){dispose();return;}
         if(lastFrameStamp&&t-lastFrameStamp<TARGET_FRAME_MS-.35){horror3D.raf=requestAnimationFrame(tick);return;}
@@ -773,7 +774,31 @@
           if(player.scannerUntil>now){chestTargets.forEach(c=>{if(!c.opened)c.glow.intensity=.82;});}else chestTargets.forEach(c=>{if(!c.opened)c.glow.intensity=.08;});
           if(t-lastHudUpdate>120){player.zone=zoneName();refreshHUD();lastHudUpdate=t;}if(t-lastPromptUpdate>120){updatePrompt();lastPromptUpdate=t;}if(radarOn&&t-lastRadarDraw>150){drawRadar();lastRadarDraw=t;}
         }
-        renderer.render(scene,camera);fpsWindowFrames++;if(!fpsWindowStart)fpsWindowStart=t;if(t-fpsWindowStart>=500){const fps=Math.round(fpsWindowFrames*1000/(t-fpsWindowStart));const fpsEl=document.getElementById('h3-fps');if(fpsEl){fpsEl.textContent=String(fps);fpsEl.style.color=fps>=55?'#86efac':fps>=45?'#fbbf24':'#fca5a5';}fpsWindowFrames=0;fpsWindowStart=t;}horror3D.raf=requestAnimationFrame(tick);
+        const renderStarted=performance.now();
+        renderer.render(scene,camera);
+        const renderCost=performance.now()-renderStarted;
+        // Adaptive render scale responds to actual render cost; it never changes the game's
+        // simulation speed or falsely reports a target FPS as achieved FPS.
+        if(t-lastQualityAdjust>1100){
+          if(renderCost>14){slowRenderFrames++;fastRenderFrames=0;}
+          else if(renderCost<8){fastRenderFrames++;slowRenderFrames=0;}
+          else{slowRenderFrames=Math.max(0,slowRenderFrames-1);fastRenderFrames=0;}
+          if(slowRenderFrames>=4&&renderer.pixelRatio>.42){
+            renderer.setPixelRatio(Math.max(.42,renderer.pixelRatio-.08));resize();
+            slowRenderFrames=0;lastQualityAdjust=t;
+          }else if(fastRenderFrames>=150&&renderer.pixelRatio<.92){
+            renderer.setPixelRatio(Math.min(.92,renderer.pixelRatio+.04));resize();
+            fastRenderFrames=0;lastQualityAdjust=t;
+          }
+        }
+        fpsWindowFrames++;if(!fpsWindowStart)fpsWindowStart=t;
+        if(t-fpsWindowStart>=500){
+          const fps=Math.round(fpsWindowFrames*1000/(t-fpsWindowStart));
+          const fpsEl=document.getElementById('h3-fps');
+          if(fpsEl){fpsEl.textContent=String(fps);fpsEl.style.color=fps>=55?'#86efac':fps>=45?'#fbbf24':'#fca5a5';}
+          fpsWindowFrames=0;fpsWindowStart=t;
+        }
+        horror3D.raf=requestAnimationFrame(tick);
       }
       function dispose(){cancelAnimationFrame(horror3D?.raf);resizeObs.disconnect();document.removeEventListener('keydown',keydown,true);document.removeEventListener('keyup',keyup,true);window.removeEventListener('blur',clearMovementKeys);document.removeEventListener('mousemove',mousemove);document.removeEventListener('pointerlockchange',pointerLockChanged);document.removeEventListener('pointerlockerror',pointerLockError);if(document.pointerLockElement===canvas)document.exitPointerLock?.();renderer.dispose();horror3D=null;}
       horror3D={dispose,raf:requestAnimationFrame(tick)};refreshHUD();
@@ -973,28 +998,3 @@
         script=document.createElement('script');script.src=src;script.async=true;script.dataset.worldSrc=src;
         script.onload=resolve;script.onerror=()=>reject(new Error('Không tải được thư viện bản đồ.'));
         document.head.appendChild(script);
-      });
-    }
-    function worldEnsureGeoAssets(){
-      if(worldGeoFeatures&&window.d3&&window.topojson)return Promise.resolve(worldGeoFeatures);
-      if(worldGeoPromise)return worldGeoPromise;
-      worldGeoPromise=(async()=>{
-        // Offline map renderer active
-        // Offline topojson not required
-        const response=await fetch(WORLD_GEO_URL,{cache:'force-cache'});
-        if(!response.ok)throw new Error('Máy chủ dữ liệu bản đồ phản hồi không thành công.');
-        worldGeoTopology=await response.json();
-        worldGeoFeatures=topojson.feature(worldGeoTopology,worldGeoTopology.objects.countries).features;
-        return worldGeoFeatures;
-      })().catch(error=>{worldGeoPromise=null;throw error;});
-      return worldGeoPromise;
-    }
-    function worldGeoShowError(host,error){
-      if(!host)return;
-      host.innerHTML=`<div class="absolute inset-0 flex flex-col items-center justify-center text-center p-6"><div class="text-3xl text-violet-300 mb-3"><i class="fa-solid fa-earth-americas"></i></div><div class="text-sm font-black text-white">Chưa tải được dữ liệu bản đồ</div><p class="text-[9px] text-slate-400 max-w-sm mt-2">Bản đồ địa lý cần Internet để tải Natural Earth và thư viện dựng bản đồ. Hãy kiểm tra kết nối rồi thử lại.</p><button onclick="worldGeoRetry('${host.id}')" class="world-action-btn bg-violet-800 mt-3">Thử tải lại</button><div class="text-[8px] text-slate-600 mt-2">${worldEscape(error&&error.message?error.message:'Lỗi kết nối')}</div></div>`;
-    }
-    function worldGeoRetry(hostId){worldGeoPromise=null;worldGeoFeatures=null;worldRenderGeoMap(hostId,hostId==='worldmap-stage'?'atlas':'sim');}
-    function worldRenderGeoMap(hostId,variant){
-      const host=document.getElementById(hostId);if(!host)return;
-      if(!worldGeoFeatures||!window.d3){
-        if(!host.dataset.worldLoading){host.dataset.worldLoading='1';host.innerHTML='<div class="absolute inset-0 flex flex-col items-center justify-center text-center"><div class="spinner mb-3"></div><div class="text-xs font-bold text-violet-200">Đang tải ranh giới quốc gia...</div><div class="text-[8px] text-slate-500 mt-1">Natural Earth · độ phân giải 1:110m</div></div>';}
