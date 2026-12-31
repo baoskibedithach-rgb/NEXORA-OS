@@ -2,6 +2,8 @@
  * The gameplay and its bundled offline renderer were moved together.
  * This module loads before the desktop runtime because the game registry refers to playHorror3D.
  */
+(function(){
+'use strict';
 // ===== GAME 18: NIGHT WARD - HORROR SURVIVAL 3D MAP =====
     let horror3D = null;
     let selectedHorrorMap = 'hospital';
@@ -848,3 +850,12 @@
       };
     }
 
+
+window.playHorror3D = playHorror3D;
+window.initOfflineThreeEngine = initOfflineThreeEngine;
+Object.defineProperty(window, 'horror3D', {
+  configurable: true,
+  get: function(){ return horror3D; },
+  set: function(value){ horror3D = value; }
+});
+})();

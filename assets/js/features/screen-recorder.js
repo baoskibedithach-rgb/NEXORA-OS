@@ -2,6 +2,8 @@
  * Extracted from the v1.6.8 desktop runtime; public function names are preserved.
  * Loaded after the desktop runtime so existing UI handlers and shared helpers remain available.
  */
+(function(){
+'use strict';
 // ==================== APP: PTOS QUAY VIDEO SIÊU NÉT ====================
     const vrState = {
       recorder: null,
@@ -504,3 +506,20 @@
         </div>
       `).join('');
     }
+
+Object.assign(window, {
+  initVideoRecorderApp,
+  toggleVideoRecordMenu,
+  getBestVideoRecorderMime,
+  getVideoBitrateForHeight,
+  startPTOSVideoRecording,
+  startPTOSMicLevelMeter,
+  startPTOSVideoTimer,
+  togglePausePTOSVideo,
+  stopPTOSVideoRecording,
+  finalizePTOSVideoClip,
+  stopVideoRecorderCleanup,
+  deletePTOSVideoClip,
+  renderPTOSVideoClips
+});
+})();
