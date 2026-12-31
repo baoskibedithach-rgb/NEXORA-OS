@@ -44,3 +44,12 @@ jobs:
           }
           console.log('Verified', refs.length, 'local asset references.');
           NODE
+      - name: Package branch source as ZIP
+        run: git archive --format=zip --output NEXORA_OS_Engine_v2_Alpha.zip HEAD
+      - name: Upload downloadable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXORA_OS_Engine_v2_Alpha
+          path: NEXORA_OS_Engine_v2_Alpha.zip
+          if-no-files-found: error
+          retention-days: 30
