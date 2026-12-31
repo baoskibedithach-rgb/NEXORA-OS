@@ -1,53 +1,1663 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="ptos-release-version" content="1.7.0">
+  <meta name="ptos-release-notes" content="NEXORA OS v1.7.0: improves screen recorder sharpness with text/detail capture hint, higher screen-recording bitrates, and verified source-resolution reporting with a warning when the selected display is below the requested resolution.">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="theme-color" content="#0b1220">
-  <title>NEXORA OS</title>
-  <style>
-    html,body{margin:0;min-height:100%;background:#080d18;color:#eaf2ff;font:16px system-ui,sans-serif}
-    body{display:grid;place-items:center}
-    main{width:min(560px,calc(100% - 40px));padding:28px;border:1px solid #2b3b55;border-radius:18px;background:#111b2c;box-sizing:border-box}
-    h1{margin:0 0 8px;font-size:24px}p{color:#aab9cf;line-height:1.6}
-    .track{height:7px;background:#24344d;border-radius:99px;overflow:hidden;margin:22px 0}
-    .bar{height:100%;width:0;background:#49a9ff;transition:width .2s}
-    #status{font-size:13px;color:#93a9c7}
-  </style>
+  <title>NEXORA OS v1.7.0 Offline Edition · Modular Codebase</title>
+  <script id="nexora-rare-edition-roll" src="./assets/js/01-edition-and-storage.js"></script>
+
+  <script src="./assets/js/02-boot-preferences.js"></script>
+
+  
+  <!-- Suppress Tailwind CDN production warning (this is a single-file local app) -->
+  <script src="./assets/js/03-runtime-guard.js"></script>
+  <script src="./assets/js/04-storage-fallback.js"></script>
+
+  
+  
+  <script src="./assets/js/05-core-application.js"></script>
+
+
+
+
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script id="nexora-rare-edition-labels" src="./assets/js/06-edition-labels.js"></script>
+
+
+
+
+<link rel="stylesheet" href="./assets/css/nexora.css">
 </head>
-<body>
-<main>
-  <h1>✦ NEXORA OS</h1>
-  <p>Đang tải không gian làm việc NEXORA OS v1.6.8…</p>
-  <div class="track"><div class="bar" id="bar"></div></div>
-  <div id="status">Đang kết nối các thành phần…</div>
-</main>
-<script>
-(async()=>{
-  const total=20;
-  const status=document.getElementById('status');
-  const bar=document.getElementById('bar');
-  try{
-    const parts=await Promise.all(Array.from({length:total},async(_,i)=>{
-      const name='app.part'+String(i+1).padStart(2,'0');
-      const response=await fetch(name,{cache:'no-store'});
-      if(!response.ok) throw new Error('Không tải được '+name+' (HTTP '+response.status+')');
-      const text=await response.text();
-      bar.style.width=Math.round((i+1)/total*100)+'%';
-      status.textContent='Đã tải '+(i+1)+'/'+total+' thành phần…';
-      return text;
-    }));
-    const app=parts.join('')+'\n';
-    if(!app.includes('<html')||!app.includes('</html>')) throw new Error('Dữ liệu NEXORA không đầy đủ.');
-    document.open();
-    document.write(app);
-    document.close();
-  }catch(error){
-    status.textContent='Không thể tải NEXORA: '+error.message+'. Hãy tải lại trang sau ít phút.';
-    console.error(error);
-  }
-})();
-</script>
+
+<body class="bg-[#070913] h-screen w-screen relative overflow-hidden flex flex-col items-center justify-center select-none nexora-preboot-loading nexora-workspace-locked">
+  <div class="grid-overlay absolute inset-0 z-0"></div>
+
+  <!-- NEXORA STARTUP WELCOME SCREEN -->
+  <section id="nexora-welcome-screen" class="nexora-boot-pending" role="dialog" aria-modal="true" aria-labelledby="nexora-welcome-title">
+    <div id="nexora-welcome-card">
+      <div id="nexora-welcome-logo" aria-hidden="true">
+        <span class="nx-welcome-orbit"><span class="nx150-orbit-motion motion-a"><i class="satellite-a"></i></span><span class="nx150-orbit-motion motion-b"><i class="satellite-b"></i></span></span>
+        <span class="nx-welcome-star"></span>
+        <span class="nx-welcome-blackhole"></span>
+        <span class="nx-welcome-aura"></span>
+      </div>
+      <div id="nexora-golden-badge" aria-label="NEXORA Golden Edition">✦ GOLDEN EDITION · RARE APPEARANCE</div>
+      <div id="nexora-white-badge" aria-label="NEXORA White Edition">✧ WHITE EDITION · RARE APPEARANCE</div>
+      <p class="nexora-kicker">NEXT GENERATION OPERATING SYSTEM</p>
+      <h1 id="nexora-welcome-title">NEXORA OS</h1>
+      <p>Chào mừng đến với NEXORA OS</p>
+      <p class="nexora-subtitle">Không gian làm việc và sáng tạo của bạn đã sẵn sàng.</p>
+      <div class="nx153-progress-wrap" aria-label="Hệ thống đã tải xong"><div class="nx153-startup-progress" role="progressbar" aria-label="Tiến trình tải" aria-valuemin="1" aria-valuemax="100" aria-valuenow="100"><span></span></div><span class="nx153-progress-value">100%</span></div>
+      <button id="nexora-welcome-continue" type="button">TIẾP TỤC&nbsp; →</button>
+      <p id="nexora-welcome-foot">NEXORA OS · OFFLINE EDITION</p>
+    </div>
+  </section>
+
+
+  <!-- AUTH SCREEN · NEXORA v1.3.7 redesigned interface -->
+  <div id="auth-screen" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#070913]/95 backdrop-blur-xl" aria-label="Đăng nhập NEXORA OS">
+    <div class="glass-panel nx-login-shell w-full max-w-md rounded-3xl p-8 border border-slate-700 shadow-2xl flex flex-col items-center text-center">
+      <div class="nx-login-emblem" aria-hidden="true"><span>✦</span></div>
+      <div id="nexora-login-golden-badge" aria-label="NEXORA Golden Edition">✦ GOLDEN EDITION</div>
+
+      <div class="nx-login-topline">
+        <span class="nx-login-eyebrow"><span class="nx-login-live-dot"></span>NEXORA SECURE ACCESS</span>
+        <span class="nx-login-mode">PRIVATE WORKSPACE</span>
+      </div>
+
+      <h2 class="nx-login-title">Chào mừng trở lại</h2>
+      <p id="auth-subtitle" class="nx-login-subtitle">Không gian làm việc của bạn đang chờ. Đăng nhập để tiếp tục.</p>
+      <p id="auth-attempts-line" class="hidden nx-login-attempts">Còn lại <span id="attempts-left">5</span> lần thử đăng nhập</p>
+
+      <div id="auth-conn-banner" class="nx-login-connection" role="status" aria-live="polite">
+        <i class="fa-solid fa-wifi" aria-hidden="true"></i>
+        <span id="auth-conn-text">Đang kiểm tra kết nối...</span>
+      </div>
+
+      <div class="nx-login-controls w-full flex flex-col gap-3">
+        <div id="auth-password-box" class="relative w-full hidden nx-login-password-box">
+          <label class="nx-login-field-label" for="auth-password-input">MẬT KHẨU BẢO MẬT</label>
+          <div class="nx-login-input-wrap">
+            <i class="fa-solid fa-key" aria-hidden="true"></i>
+            <input type="password" id="auth-password-input" placeholder="Nhập mật khẩu bảo mật..." autocomplete="off" />
+          </div>
+        </div>
+
+        <button id="auth-btn" type="button" onclick="verifyPassword()" class="nx-login-submit w-full py-3 px-4 rounded-xl text-white text-sm font-black tracking-wide flex items-center justify-center gap-2 cursor-pointer">
+          <span id="auth-btn-text">ĐĂNG NHẬP VÀO NEXORA</span>
+          <span class="nx-login-submit-arrow" aria-hidden="true">↗</span>
+          <div id="auth-spinner" class="spinner hidden"></div>
+        </button>
+
+        <button id="forgot-password-btn" type="button" onclick="showRecoveryPassword()" class="hidden nx-login-forgot">Quên mật khẩu?</button>
+
+        <div id="password-recovery-panel" class="hidden w-full rounded-xl p-3 text-left nx-login-recovery">
+          <p class="nx-login-recovery-title"><i class="fa-solid fa-user-shield mr-1" aria-hidden="true"></i> Xác minh bảo mật PTOS</p>
+          <p class="nx-login-recovery-copy">PTOS không hiển thị mã khôi phục trên màn hình. Hãy hoàn tất kiểm tra người thật trước.</p>
+          <div id="recovery-human-step">
+            <p class="text-[10px] text-white mb-2">Chọn đúng biểu tượng: <strong id="recovery-target" class="text-xl text-cyan-300 ml-1">★</strong></p>
+            <div id="recovery-challenge-grid" class="grid grid-cols-3 gap-2"></div>
+            <p id="recovery-human-status" class="text-[10px] text-slate-400 mt-2" aria-live="polite">Bài kiểm tra ngẫu nhiên chống thao tác tự động.</p>
+          </div>
+          <div id="recovery-key-step" class="hidden mt-3 space-y-2">
+            <input id="recovery-key-input" type="password" autocomplete="off" placeholder="Mã khôi phục của chủ hệ thống" class="w-full px-3 py-2 text-[11px] rounded-lg bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            <input id="recovery-new-password" type="password" autocomplete="new-password" placeholder="Mật khẩu mới (ít nhất 10 ký tự)" class="w-full px-3 py-2 text-[11px] rounded-lg bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            <button type="button" onclick="completePasswordRecovery()" class="w-full rounded-lg bg-cyan-600 hover:bg-cyan-500 px-3 py-2 text-[10px] font-bold text-white">Xác minh và đặt mật khẩu mới</button>
+            <p id="recovery-key-status" class="text-[10px] text-slate-400" aria-live="polite">Mã khôi phục không được lưu trong trang; hãy giữ riêng mã do chủ hệ thống quản lý.</p>
+          </div>
+          <input id="recovery-website" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;opacity:0" />
+        </div>
+      </div>
+
+      <div id="auth-error" class="hidden nx-login-error" role="alert"></div>
+      <div id="lockout-msg" class="hidden nx-login-lockout" role="alert"></div>
+
+      <div class="nx-login-footer">
+        <span>✦</span>
+        <span>NEXORA OS · PRIVATE ENVIRONMENT</span>
+        <span class="nx-login-footer-status">OFFLINE EDITION</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PTOS MEMBERSHIP PLANS -->
+  <div id="app-premium-center" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md hidden">
+    <section class="glass-panel w-full max-w-xl max-h-[88vh] overflow-auto rounded-3xl p-6 border border-amber-400/40">
+      <button onclick="toggleApp('app-premium-center')" class="float-right rounded-lg bg-slate-800 px-3 py-2 text-white">✕</button>
+      <div class="text-amber-300 text-xs font-black tracking-[.25em]">PTOS MEMBERSHIP</div>
+      <h2 class="text-3xl font-black text-amber-300 mt-1 mb-2">🏆 PREMIUM</h2>
+      <div class="text-4xl font-black text-white mb-4">$5 <span class="text-xs font-medium text-emerald-300">/ kích hoạt miễn phí trong PTOS</span></div>
+      <div class="rounded-2xl bg-slate-900/90 p-4 border border-amber-400/30 space-y-3">
+        <div class="flex items-center gap-3"><i class="fa-solid fa-shield-virus text-2xl text-emerald-300"></i><div><b class="text-white text-sm">PTOS Shield nâng cao</b><p class="text-[11px] text-slate-400">Quét sâu hơn, thêm bộ nhận diện dấu hiệu đáng ngờ và giám sát thường xuyên hơn.</p></div></div>
+        <div class="flex items-center gap-3"><i class="fa-solid fa-hard-drive text-2xl text-cyan-300"></i><div><b class="text-white text-sm">Dung lượng 550 MB</b><p class="text-[11px] text-slate-400">Tăng thêm 50 MB so với gói miễn phí.</p></div></div>
+      </div>
+      <p id="membership-premium-status" class="text-xs text-amber-200 mt-4">Chưa kích hoạt gói Premium.</p>
+      <button id="membership-premium-button" onclick="purchaseMembership('premium')" class="w-full mt-3 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-black text-sm">KÍCH HOẠT MIỄN PHÍ</button>
+      <p class="text-[10px] text-emerald-300 mt-3">Bấm nút để mở gói ngay. Không cần thanh toán, không trừ tiền và không kết nối ngân hàng.</p>
+    </section>
+  </div>
+  <div id="app-plus-center" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md hidden">
+    <section class="glass-panel w-full max-w-xl max-h-[88vh] overflow-auto rounded-3xl p-6 border border-cyan-400/40">
+      <button onclick="toggleApp('app-plus-center')" class="float-right rounded-lg bg-slate-800 px-3 py-2 text-white">✕</button>
+      <div class="text-cyan-300 text-xs font-black tracking-[.25em]">PTOS MEMBERSHIP</div>
+      <h2 class="text-3xl font-black text-cyan-300 mt-1 mb-2">⚡ PLUS</h2>
+      <div class="text-4xl font-black text-white mb-4">$10 <span class="text-xs font-medium text-emerald-300">/ kích hoạt miễn phí trong PTOS</span></div>
+      <div class="rounded-2xl bg-slate-900/90 p-4 border border-cyan-400/30 space-y-3">
+        <div class="flex items-center gap-3"><i class="fa-solid fa-shield-halved text-2xl text-emerald-300"></i><div><b class="text-white text-sm">Bao gồm toàn bộ Premium</b><p class="text-[11px] text-slate-400">PTOS Shield nâng cao và dung lượng 550 MB.</p></div></div>
+        <div class="flex items-center gap-3"><i class="fa-solid fa-brain text-2xl text-cyan-300"></i><div><b class="text-white text-sm">Mở khóa PTOS AI Chat</b><p class="text-[11px] text-slate-400">Trò chuyện với mô hình AI đã kết nối, gửi nhiều tệp và hỏi đáp dựa trên tài liệu.</p></div></div>
+      </div>
+      <p id="membership-plus-status" class="text-xs text-cyan-200 mt-4">Chưa kích hoạt gói Plus.</p>
+      <button id="membership-plus-button" onclick="purchaseMembership('plus')" class="w-full mt-3 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-black text-sm">KÍCH HOẠT MIỄN PHÍ</button>
+      <p class="text-[10px] text-emerald-300 mt-3">Bấm nút để mở gói ngay, không mất tiền. PTOS AI hỗ trợ trò chuyện và gửi tệp. Muốn dùng mô hình trực tuyến, hãy tự cấu hình API endpoint và API key.</p>
+    </section>
+  </div>
+  <div id="app-pro-center" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md hidden">
+    <section class="glass-panel w-full max-w-xl max-h-[88vh] overflow-auto rounded-3xl p-6 border border-violet-400/40">
+      <button onclick="toggleApp('app-pro-center')" class="float-right rounded-lg bg-slate-800 px-3 py-2 text-white">✕</button>
+      <div class="text-violet-300 text-xs font-black tracking-[.25em]">PTOS MEMBERSHIP</div>
+      <h2 class="text-3xl font-black text-violet-300 mt-1 mb-2">🚀 PRO</h2>
+      <div class="text-4xl font-black text-white mb-4">$28 <span class="text-xs font-medium text-emerald-300">/ kích hoạt miễn phí trong PTOS</span></div>
+      <div class="rounded-2xl bg-slate-900/90 p-4 border border-violet-400/30 space-y-3">
+        <div class="flex items-center gap-3"><i class="fa-solid fa-crown text-2xl text-amber-300"></i><div><b class="text-white text-sm">Bao gồm Plus và Premium</b><p class="text-[11px] text-slate-400">Có PTOS Shield nâng cao, 550 MB và PTOS AI.</p></div></div>
+        <div class="flex items-center gap-3"><i class="fa-solid fa-palette text-2xl text-fuchsia-300"></i><div><b class="text-white text-sm">Mở khóa Vẽ Animation</b><p class="text-[11px] text-slate-400">Vẽ từng khung hình, chọn màu và lưu khung.</p></div></div>
+        <div class="flex items-center gap-3"><i class="fa-solid fa-film text-2xl text-violet-300"></i><div><b class="text-white text-sm">Mở khóa Animator</b><p class="text-[11px] text-slate-400">Phát chuỗi khung hình thành hoạt ảnh và chỉnh FPS.</p></div></div>
+      </div>
+      <p id="membership-pro-status" class="text-xs text-violet-200 mt-4">Chưa kích hoạt gói Pro.</p>
+      <button id="membership-pro-button" onclick="purchaseMembership('pro')" class="w-full mt-3 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white font-black text-sm">MỞ KHÓA PRO + PLUS + PREMIUM MIỄN PHÍ</button>
+      <p class="text-[10px] text-emerald-300 mt-3">Kích hoạt Pro miễn phí sẽ tự động mở toàn bộ quyền lợi Premium, Plus và Pro. Không cần bấm mua từng gói, không trừ tiền.</p>
+    </section>
+  </div>
+
+  <!-- APP: PTOS AI CHAT + VOICE + FILES (PLUS+) -->
+  <div id="app-ai" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#020617]/90 backdrop-blur-md hidden">
+    <section class="ptos-ai-shell w-full max-w-[1500px] h-[96vh] rounded-[22px] relative border border-indigo-300/25 shadow-2xl flex flex-col overflow-hidden">
+      <header class="ai-chat-topbar shrink-0 flex items-center justify-between gap-3 px-4 sm:px-5 py-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="ai-chat-brand-mark"><i class="fa-solid fa-atom"></i></div>
+          <div class="min-w-0"><h2 class="text-lg sm:text-xl font-black text-white tracking-wide">PTOS <span class="text-violet-300">AI</span></h2><p class="text-[9px] sm:text-[10px] text-slate-400">Trợ lý thông minh của bạn</p></div>
+          <span id="ai-chat-mode-badge" class="hidden sm:inline-flex rounded-full border border-amber-400/25 bg-amber-400/10 text-amber-200 px-2.5 py-1 text-[9px] font-bold">CHƯA KẾT NỐI AI</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="ai-chat-top-voice" onclick="aiChatToggleVoiceMode()" class="ai-chat-top-action" title="Bật trò chuyện bằng giọng nói"><i class="fa-solid fa-headset mr-1"></i><span class="hidden sm:inline">Voice chat</span></button>
+          <button onclick="toggleApp('app-plus-center')" class="ai-chat-premium-btn"><i class="fa-solid fa-crown mr-1"></i><span class="hidden sm:inline">Go Premium</span><span class="sm:hidden">PRO</span></button>
+          <button onclick="toggleApp('app-ai')" class="w-9 h-9 rounded-xl bg-slate-800/90 hover:bg-red-500 text-white border border-white/5" title="Đóng PTOS AI"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </header>
+
+      <div class="flex flex-1 min-h-0 ai-chat-workspace">
+        <nav class="ai-chat-nav hidden md:flex" aria-label="Thanh công cụ PTOS AI">
+          <div class="flex flex-col gap-2">
+            <button class="ai-chat-nav-btn active" onclick="aiChatNewConversation()" title="Trang chat mới"><i class="fa-solid fa-house"></i></button>
+            <button class="ai-chat-nav-btn" onclick="aiChatNewConversation()" title="Soạn cuộc trò chuyện mới"><i class="fa-regular fa-pen-to-square"></i></button>
+            <button class="ai-chat-nav-btn" onclick="aiChatFocusComposer()" title="Nhập tin nhắn"><i class="fa-regular fa-message"></i></button>
+            <button class="ai-chat-nav-btn" onclick="aiChatToggleDictation()" title="Nhập bằng giọng nói"><i class="fa-solid fa-microphone"></i></button>
+            <button class="ai-chat-nav-btn" onclick="aiChatToggleVoiceMode()" title="Trò chuyện giọng nói liên tục"><i class="fa-solid fa-headset"></i></button>
+            <button class="ai-chat-nav-btn" onclick="aiChatScrollHistory()" title="Lịch sử"><i class="fa-regular fa-bookmark"></i></button>
+          </div>
+          <div class="mt-auto flex flex-col gap-2">
+            <button class="ai-chat-nav-btn" onclick="aiChatToggleSettings()" title="Cấu hình AI"><i class="fa-solid fa-gear"></i></button>
+            <div class="ai-chat-user-avatar" title="Tài khoản PTOS">B</div>
+          </div>
+        </nav>
+
+        <aside class="ai-chat-sidebar hidden sm:flex flex-col w-[235px] shrink-0 p-3 gap-3">
+          <div class="flex items-center justify-between px-1">
+            <span class="ai-chat-sidebar-title">LỊCH SỬ</span>
+            <button onclick="aiChatToggleHistorySearch()" title="Tìm trong lịch sử" aria-label="Tìm trong lịch sử" class="ai-chat-search-toggle"><i class="fa-solid fa-magnifying-glass"></i></button>
+          </div>
+          <div id="ai-chat-history-search-wrap" class="hidden">
+            <input id="ai-chat-history-search" type="search" class="ai-chat-input ai-chat-history-search" placeholder="Tìm cuộc trò chuyện…" oninput="aiChatRenderHistory()" autocomplete="off">
+          </div>
+          <button onclick="aiChatNewConversation()" class="ai-chat-new-conversation"><i class="fa-solid fa-pen-to-square"></i><span>Cuộc trò chuyện mới</span><i class="fa-solid fa-plus ml-auto"></i></button>
+          <div class="ai-chat-sidebar-subtitle">CÁC CUỘC TRÒ CHUYỆN</div>
+          <div id="ai-chat-history" class="flex-1 min-h-0 overflow-y-auto space-y-1"></div>
+          <div class="ai-chat-privacy-note"><i class="fa-solid fa-shield-halved text-cyan-300 mr-1"></i>Không gửi mật khẩu hoặc dữ liệu bí mật. Tệp chỉ được gửi đến AI khi bạn nhấn Gửi.</div>
+        </aside>
+
+        <main class="flex-1 min-w-0 flex flex-col ai-chat-main">
+          <section id="ai-chat-settings" class="hidden shrink-0 border-b border-violet-400/20 bg-[#0b1024] p-3 sm:p-4">
+            <div class="flex items-start justify-between gap-3 mb-3"><div><h3 class="text-sm font-black text-violet-200">KẾT NỐI MÔ HÌNH AI</h3><p class="text-[10px] text-slate-400 mt-1">Kết nối API tương thích OpenAI Chat Completions để PTOS AI trả lời thật.</p></div><button onclick="aiChatToggleSettings()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
+              <label class="text-[9px] text-slate-400">API endpoint<input id="ai-chat-endpoint" class="ai-chat-input mt-1" placeholder="https://api.openai.com/v1/chat/completions"></label>
+              <label class="text-[9px] text-slate-400">Tên model<input id="ai-chat-model" class="ai-chat-input mt-1" placeholder="gpt-4o-mini"></label>
+              <label class="text-[9px] text-slate-400 sm:col-span-2">API key<input id="ai-chat-key" type="password" autocomplete="off" class="ai-chat-input mt-1" placeholder="Dán API key của nhà cung cấp AI"></label>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
+              <label class="flex items-center gap-2 text-[9px] text-amber-200"><input id="ai-chat-save-key" type="checkbox" class="accent-cyan-400"> Lưu API key trên trình duyệt này</label>
+              <div class="flex gap-2"><button onclick="aiChatForgetKey()" class="rounded-lg border border-slate-600 px-3 py-2 text-[10px] text-slate-300 hover:bg-slate-800">Xóa key</button><button onclick="aiChatTestConnection()" class="rounded-lg border border-cyan-400/30 bg-cyan-500/10 hover:bg-cyan-500/20 px-3 py-2 text-[10px] font-bold text-cyan-100"><i class="fa-solid fa-plug-circle-check mr-1"></i>Kiểm tra</button><button onclick="aiChatSaveSettings()" class="rounded-lg bg-violet-600 hover:bg-violet-500 px-4 py-2 text-[10px] font-black text-white"><i class="fa-solid fa-floppy-disk mr-1"></i>Lưu cấu hình</button></div>
+            </div>
+            <p class="text-[9px] leading-relaxed text-amber-200/80 mt-3"><i class="fa-solid fa-triangle-exclamation mr-1"></i>API key lưu trong trình duyệt có thể bị người dùng máy này xem. Khi phát hành PTOS công khai, hãy dùng máy chủ trung gian giữ key.</p>
+            <p id="ai-chat-config-status" class="text-[10px] text-slate-400 mt-2" aria-live="polite">Chưa cấu hình kết nối.</p>
+          </section>
+
+          <div class="ai-chat-mainbar shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3">
+            <div class="flex items-center gap-3 min-w-0"><span class="ai-chat-main-indicator"><i class="fa-solid fa-chevron-left"></i></span><div class="min-w-0"><h3 id="ai-chat-current-title" class="text-sm font-bold text-slate-100 truncate">Cuộc trò chuyện mới</h3><span class="text-[9px] text-slate-500">Không gian trò chuyện PTOS</span></div></div>
+            <div class="flex items-center gap-2"><span class="hidden sm:inline text-[9px] text-slate-500"><i class="fa-solid fa-lock mr-1"></i>Lưu trên thiết bị này</span><button onclick="aiChatNewConversation()" class="ai-chat-main-new" title="Bắt đầu cuộc trò chuyện mới"><i class="fa-solid fa-plus mr-1"></i><span class="hidden sm:inline">Chat mới</span></button></div>
+          </div>
+
+          <div class="sm:hidden flex items-center gap-2 p-2 border-b border-slate-800/80">
+            <button onclick="aiChatNewConversation()" class="rounded-lg bg-violet-700 px-3 py-2 text-[10px] font-bold text-white"><i class="fa-solid fa-plus mr-1"></i>Chat mới</button>
+            <button onclick="aiChatToggleSettings()" class="rounded-lg bg-slate-800 px-3 py-2 text-[10px] text-slate-300"><i class="fa-solid fa-gear mr-1"></i>API</button>
+            <button onclick="aiChatToggleVoiceMode()" id="ai-chat-mobile-voice" class="rounded-lg bg-indigo-700 px-3 py-2 text-[10px] text-white"><i class="fa-solid fa-headset mr-1"></i>Voice</button>
+            <span id="ai-chat-mobile-status" class="ml-auto text-[9px] text-slate-500">PTOS AI</span>
+          </div>
+
+          <div id="ai-chat-messages" class="ai-chat-messages flex-1 min-h-0 overflow-y-auto px-3 sm:px-7 py-5 space-y-4" aria-live="polite">
+            <div class="ai-chat-welcome">
+              <div class="ai-chat-welcome-logo"><i class="fa-solid fa-robot"></i></div>
+              <h3 class="text-2xl sm:text-3xl font-black text-white">Xin chào! Mình là <span class="text-violet-300">PTOS AI</span>.</h3>
+              <p class="text-sm text-slate-400 mt-2 max-w-xl">Trợ lý thông minh tích hợp sẵn (chạy 100% không cần Wi-Fi): giải Toán &amp; phương trình, tra cứu 118 nguyên tố &amp; tính phân tử khối, viết code chạy ngay trong Code Lab, dịch thuật và phân tích tệp.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-6 w-full max-w-2xl">
+                <button onclick="aiChatUsePrompt('Giải phương trình 2x^2 - 7x + 3 = 0')" class="ai-chat-suggestion"><i class="fa-solid fa-calculator text-amber-300"></i><span><b>Giải Toán &amp; Phương trình</b><small>Tính biểu thức, giải bậc 1 &amp; bậc 2 từng bước</small></span></button>
+                <button onclick="aiChatUsePrompt('Tính phân tử khối H2SO4 và thông tin nguyên tố Fe')" class="ai-chat-suggestion"><i class="fa-solid fa-flask text-cyan-300"></i><span><b>Siêu trí tuệ Hóa học</b><small>Tra 118 nguyên tố, tính M(g/mol), phương trình</small></span></button>
+                <button onclick="aiChatUsePrompt('Viết code game đoán số bằng HTML JS')" class="ai-chat-suggestion"><i class="fa-solid fa-code text-emerald-300"></i><span><b>Viết Code chạy ngay</b><small>Sinh mã HTML/JS/Python &amp; mở Code Lab</small></span></button>
+                <button onclick="document.getElementById('ai-chat-file-input').click()" class="ai-chat-suggestion"><i class="fa-solid fa-file-lines text-violet-300"></i><span><b>Gửi tài liệu</b><small>Chọn tệp và đặt câu hỏi</small></span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ai-chat-compose-area shrink-0 border-t border-indigo-400/15 bg-[#090e20] p-3 sm:p-4">
+            <div id="ai-chat-attachments" class="flex flex-wrap gap-2 mb-2"></div>
+            <div class="ai-chat-composer">
+              <textarea id="ai-chat-prompt" rows="2" maxlength="12000" class="ai-chat-textarea" placeholder="Nhập tin nhắn cho PTOS AI… (Enter để gửi, Shift + Enter để xuống dòng)" onkeydown="aiChatComposerKeydown(event)"></textarea>
+              <div class="flex items-center justify-between gap-2 mt-2">
+                <div class="flex flex-wrap gap-2 items-center">
+                  <label class="ai-chat-tool cursor-pointer" title="Đính kèm tệp"><i class="fa-solid fa-paperclip"></i><span>Gửi tệp</span><input id="ai-chat-file-input" type="file" multiple class="hidden" accept=".txt,.md,.csv,.json,.html,.htm,.css,.js,.ts,.py,.xml,.pdf,.docx,image/png,image/jpeg,image/webp" onchange="aiChatAddFiles(event)"></label>
+                  <button id="ai-chat-mic" onclick="aiChatToggleDictation()" class="ai-chat-tool" title="Nói để nhập văn bản"><i class="fa-solid fa-microphone"></i><span>Micro</span></button>
+                  <button id="ai-chat-voice-mode" onclick="aiChatToggleVoiceMode()" class="ai-chat-tool" title="Bật trò chuyện bằng giọng nói liên tục"><i class="fa-solid fa-headset"></i><span>Trò chuyện giọng nói</span></button>
+                  <button onclick="aiChatToggleSettings()" class="ai-chat-tool" title="Cấu hình kết nối AI"><i class="fa-solid fa-plug"></i><span>Kết nối AI</span></button>
+                </div>
+                <button id="ai-chat-send" onclick="aiChatSend()" class="ai-chat-send-btn"><i class="fa-solid fa-paper-plane"></i><span>GỬI</span></button>
+              </div>
+              <div class="ai-chat-status-line flex flex-wrap items-center justify-between gap-2 mt-2"><span id="ai-chat-status" class="text-[9px] text-slate-500" aria-live="polite">PTOS AI Ultra Bot (Offline) đang bật · Hỏi Toán, Hóa, Code hoặc gửi tệp ngay!</span><span id="ai-chat-voice-status" class="text-[9px] text-slate-600">Micro sẵn sàng khi trình duyệt hỗ trợ</span></div>
+            </div>
+            <p class="text-center text-[8px] text-slate-600 mt-2">PTOS AI có thể mắc lỗi. Không gửi mật khẩu hoặc thông tin nhạy cảm.</p>
+          </div>
+        </main>
+      </div>
+    </section>
+  </div>
+
+  <!-- APP: PTOS WEATHER MAX -->
+  <div id="app-weather" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md hidden">
+    <section class="glass-panel w-full max-w-6xl h-[96vh] rounded-3xl relative border border-sky-400/40 shadow-2xl flex flex-col overflow-hidden">
+      <header class="shrink-0 flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-700 bg-[#0c1c30]">
+        <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-500/20"><i class="fa-solid fa-cloud-sun-rain text-white text-xl"></i></div><div><h2 class="text-xl font-black text-sky-200">PTOS WEATHER MAX</h2><p class="text-[10px] text-slate-400">Thời tiết · 16 ngày · Theo giờ · Chất lượng không khí</p></div></div>
+        <div class="flex items-center gap-2"><button onclick="toggleWeatherUnit()" id="weather-unit-toggle" class="rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-[10px] font-black text-sky-200">°C</button><button onclick="refreshWeather()" class="rounded-lg border border-slate-600 bg-slate-800 hover:bg-slate-700 px-3 py-2 text-[10px] font-bold text-white"><i class="fa-solid fa-rotate mr-1"></i>Làm mới</button><button onclick="toggleApp('app-weather')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-500 text-white"><i class="fa-solid fa-xmark"></i></button></div>
+      </header>
+      <div class="shrink-0 p-3 sm:p-4 border-b border-slate-800 bg-[#0a1728]">
+        <div class="flex flex-col sm:flex-row gap-2"><div class="flex flex-1 gap-2 min-w-0"><input id="weather-city" class="flex-1 min-w-0 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white outline-none focus:border-sky-400" placeholder="Nhập thành phố, ví dụ: Đồng Xoài, Việt Nam"><button onclick="lookupWeather()" class="rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2 text-xs font-bold text-white"><i class="fa-solid fa-magnifying-glass mr-1"></i>Tra cứu</button></div><button onclick="useMyWeatherLocation()" class="rounded-xl border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 px-4 py-2 text-xs font-bold text-sky-100"><i class="fa-solid fa-location-crosshairs mr-1"></i>Vị trí của tôi</button></div>
+        <div class="flex flex-wrap items-center gap-2 mt-2 text-[9px] text-slate-500"><span>Thử nhanh:</span><button type="button" class="weather-quick-city" onclick="searchWeatherCity('Đồng Xoài, Việt Nam')">Đồng Xoài</button><button type="button" class="weather-quick-city" onclick="searchWeatherCity('Thành phố Hồ Chí Minh, Việt Nam')">TP. Hồ Chí Minh</button><button type="button" class="weather-quick-city" onclick="searchWeatherCity('Hà Nội, Việt Nam')">Hà Nội</button><button type="button" class="weather-quick-city" onclick="searchWeatherCity('Đà Nẵng, Việt Nam')">Đà Nẵng</button></div>
+        <div id="weather-status" class="text-[10px] text-slate-300 mt-2 rounded-lg border border-slate-700/70 bg-slate-900/60 px-3 py-2" aria-live="polite">Nhập tên thành phố rồi bấm Tra cứu. Kết quả tìm thấy sẽ hiện ngay bên dưới; cần Internet.</div>
+        <div id="weather-place-results" class="hidden mt-2 rounded-xl border border-sky-500/20 bg-slate-900/70 p-2" aria-live="polite"></div>
+      </div>
+      <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-3 bg-[#07111f]">
+        <section id="weather-current" class="hidden"></section>
+        <section id="weather-hourly-section" class="hidden weather-panel p-3"><div class="flex items-center justify-between gap-2 mb-3"><div><h3 class="text-xs font-black text-white"><i class="fa-regular fa-clock text-sky-300 mr-2"></i>DỰ BÁO 24 GIỜ</h3><p class="text-[9px] text-slate-500">Nhiệt độ, biểu tượng thời tiết và xác suất mưa theo giờ</p></div><span class="text-[9px] text-sky-300">Cập nhật theo mô hình</span></div><div id="weather-hourly" class="weather-scroll flex gap-2 overflow-x-auto pb-2"></div></section>
+        <section class="grid grid-cols-1 xl:grid-cols-[1.5fr_1fr] gap-3">
+          <div id="weather-forecast-section" class="hidden weather-panel p-3"><div class="flex items-center justify-between mb-3"><div><h3 class="text-xs font-black text-white"><i class="fa-regular fa-calendar-days text-sky-300 mr-2"></i>DỰ BÁO 16 NGÀY</h3><p class="text-[9px] text-slate-500">Nhiệt độ cao/thấp, mưa, UV và gió tối đa</p></div><span class="text-[9px] text-slate-500">Tối đa 16 ngày</span></div><div id="weather-forecast" class="space-y-2"></div></div>
+          <div class="flex flex-col gap-3">
+            <section id="weather-air-section" class="hidden weather-panel p-3"><div class="flex items-center justify-between mb-2"><h3 class="text-xs font-black text-white"><i class="fa-solid fa-lungs text-emerald-300 mr-2"></i>CHẤT LƯỢNG KHÔNG KHÍ</h3><span class="text-[9px] text-slate-500">CAMS</span></div><div id="weather-air" class="space-y-2"></div></section>
+            <section id="weather-sun-section" class="hidden weather-panel p-3"><h3 class="text-xs font-black text-white mb-3"><i class="fa-solid fa-sun text-amber-300 mr-2"></i>MẶT TRỜI & CHỈ SỐ UV</h3><div id="weather-sun" class="grid grid-cols-2 gap-2"></div></section>
+          </div>
+        </section>
+        <p class="text-[9px] leading-relaxed text-slate-500 px-1">Nguồn dự báo: Open-Meteo Weather Forecast và Air Quality API. Dữ liệu mô hình có thể sai khác thực tế; dự báo xa nhiều ngày có độ bất định cao và không thay thế cảnh báo chính thức của cơ quan khí tượng.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- APP: PROGRAMMING WORKSPACE -->
+  <div id="app-programming" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-md hidden">
+    <section class="glass-panel w-full max-w-6xl h-[90vh] rounded-3xl p-5 relative border border-emerald-400/40 shadow-2xl flex flex-col overflow-hidden">
+      <button onclick="toggleApp('app-programming')" class="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-slate-800 hover:bg-red-500 text-white"><i class="fa-solid fa-xmark"></i></button>
+      <div class="flex items-center gap-3 mb-3 pr-10"><div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center"><i class="fa-solid fa-code text-white text-xl"></i></div><div><h2 class="text-xl font-black text-emerald-300">PTOS CODE LAB</h2><p class="text-[10px] text-slate-400">Trình soạn thảo HTML · CSS · JavaScript</p></div></div>
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <button onclick="runProgrammingPreview()" class="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-bold text-white"><i class="fa-solid fa-play mr-1"></i>Chạy code của tôi</button>
+        <button onclick="downloadProgrammingCode()" class="rounded-lg bg-slate-700 hover:bg-slate-600 px-4 py-2 text-xs font-bold text-white"><i class="fa-solid fa-download mr-1"></i>Tải dự án</button>
+        <button onclick="resetProgrammingCode()" class="rounded-lg bg-rose-950/80 hover:bg-rose-800 border border-rose-700/60 px-4 py-2 text-xs font-bold text-rose-200"><i class="fa-solid fa-trash-can mr-1"></i>Xóa mã</button>
+        <span id="prog-save-status" class="ml-auto text-[10px] text-emerald-300"><i class="fa-solid fa-cloud-arrow-down mr-1"></i>Lưu tự động trên thiết bị</span>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 flex-1 min-h-0">
+        <div class="min-h-0 flex flex-col">
+          <div class="flex items-center justify-between mb-1"><label for="prog-code" class="text-[10px] text-emerald-300">TRÌNH SOẠN THẢO · BẠN TỰ VIẾT CODE</label><span class="text-[9px] text-slate-500">HTML / CSS / JS</span></div>
+          <textarea id="prog-code" spellcheck="false" autocomplete="off" autocapitalize="off" class="code-editor flex-1 min-h-[240px] rounded-xl border border-slate-700 bg-[#050b16] p-3 text-[11px] leading-relaxed text-emerald-100 outline-none focus:border-emerald-400" placeholder="Bắt đầu viết code của bạn tại đây...
+
+Ví dụ: tự gõ <!DOCTYPE html> để bắt đầu một trang web.
+Không có code mẫu được chèn sẵn."></textarea>
+        </div>
+        <div class="min-h-0 flex flex-col"><div class="flex items-center justify-between mb-1"><div class="text-[10px] text-sky-300">KẾT QUẢ CHẠY</div><span class="text-[9px] text-slate-500">Chỉ chạy khi bạn bấm nút</span></div><iframe id="prog-preview" title="Bản xem trước chương trình" sandbox="allow-scripts" class="flex-1 min-h-[240px] w-full rounded-xl bg-white border border-slate-700"></iframe></div>
+      </div>
+      <p class="text-[9px] text-slate-500 mt-2">Code Lab không viết code thay bạn. Hãy tự nhập mã, bấm “Chạy code của tôi” để xem kết quả. Nội dung được lưu tự động trong trình duyệt trên thiết bị này.</p>
+    </section>
+  </div>
+
+  <!-- APP: PTOS ANIMATION STUDIO -->
+  <div id="app-animation-draw" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md hidden">
+    <section class="w-full max-w-[1500px] h-[96vh] rounded-2xl relative border border-fuchsia-400/40 bg-[#0c1220] shadow-2xl flex flex-col overflow-hidden text-slate-200">
+      <header class="shrink-0 flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-700 bg-[#121a2b]">
+        <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-500 to-violet-700 flex items-center justify-center"><i class="fa-solid fa-pen-ruler text-white text-lg"></i></div><div><h2 class="text-base sm:text-lg font-black text-fuchsia-200">PTOS ANIMATION STUDIO</h2><p class="text-[9px] text-slate-400">Bàn vẽ hoạt hình · từng khung hình · công cụ sáng tạo</p></div></div>
+        <div class="flex items-center gap-2"><span id="animation-frame-count" class="text-[10px] text-fuchsia-200 bg-fuchsia-500/10 border border-fuchsia-400/20 rounded-lg px-3 py-2">0 khung hình</span><button onclick="toggleApp('app-animation-draw')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-500 text-white"><i class="fa-solid fa-xmark"></i></button></div>
+      </header>
+      <div class="shrink-0 flex flex-wrap items-center gap-2 px-3 py-2 bg-[#172033] border-b border-slate-700">
+        <span class="anim-panel-title mr-1">Công cụ</span>
+        <button class="studio-tool active" data-animation-tool="brush" onclick="setAnimationTool('brush')" title="Bút vẽ"><i class="fa-solid fa-paintbrush"></i><span class="hidden sm:inline">Bút</span></button>
+        <button class="studio-tool" data-animation-tool="eraser" onclick="setAnimationTool('eraser')" title="Tẩy"><i class="fa-solid fa-eraser"></i><span class="hidden sm:inline">Tẩy</span></button>
+        <button class="studio-tool" data-animation-tool="line" onclick="setAnimationTool('line')" title="Đường thẳng"><i class="fa-solid fa-minus"></i></button>
+        <button class="studio-tool" data-animation-tool="rect" onclick="setAnimationTool('rect')" title="Hình chữ nhật"><i class="fa-regular fa-square"></i></button>
+        <span class="h-7 w-px bg-slate-600 mx-1"></span>
+        <label class="text-[10px] text-slate-300 flex items-center gap-2">Màu <input id="animation-color" type="color" value="#202a44" class="w-8 h-8 rounded cursor-pointer bg-transparent"></label>
+        <label class="text-[10px] text-slate-300 flex items-center gap-2">Cỡ <input id="animation-size" type="range" min="1" max="60" value="5" class="w-20"><b id="animation-size-label" class="w-5">5</b></label>
+        <label class="text-[10px] text-slate-300 flex items-center gap-2">Mờ <input id="animation-opacity" type="range" min="10" max="100" value="100" class="w-16"><b id="animation-opacity-label" class="w-7">100%</b></label>
+        <span class="h-7 w-px bg-slate-600 mx-1"></span>
+        <button onclick="undoAnimationDraw()" class="studio-tool" title="Hoàn tác"><i class="fa-solid fa-rotate-left"></i></button>
+        <button onclick="redoAnimationDraw()" class="studio-tool" title="Làm lại"><i class="fa-solid fa-rotate-right"></i></button>
+        <button onclick="clearAnimationFrame()" class="studio-tool" title="Xóa khung"><i class="fa-solid fa-trash-can"></i></button>
+        <label class="studio-tool cursor-pointer" title="Chèn ảnh"><i class="fa-solid fa-image"></i><span>Ảnh</span><input id="animation-image-import" type="file" accept="image/*" class="hidden" onchange="importAnimationImage(event)"></label>
+        <label class="text-[10px] flex items-center gap-1 ml-auto"><input id="animation-grid-toggle" type="checkbox" checked onchange="toggleAnimationGrid(this.checked)"> Lưới</label>
+        <label class="text-[10px] flex items-center gap-1"><input id="animation-onion-toggle" type="checkbox" onchange="toggleAnimationOnion(this.checked)"> Bóng khung trước</label>
+      </div>
+      <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_230px]">
+        <main class="min-h-0 flex flex-col p-3 gap-3">
+          <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400"><span><i class="fa-solid fa-crosshairs text-fuchsia-300 mr-1"></i> Điểm vẽ bám theo đúng tâm con trỏ</span><span>Canvas 900 × 520</span></div>
+          <div class="flex-1 min-h-0 flex items-center justify-center rounded-xl bg-[#080d17] border border-slate-700 p-2 overflow-hidden">
+            <div id="animation-stage" class="animation-stage grid-on"><canvas id="animation-onion-canvas" class="animation-onion-layer" width="900" height="520"></canvas><canvas id="animation-draw-canvas" width="900" height="520" class="animation-canvas"></canvas></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2"><button onclick="previousAnimationFrame()" class="studio-tool"><i class="fa-solid fa-backward-step"></i></button><button onclick="nextAnimationFrame()" class="studio-tool"><i class="fa-solid fa-forward-step"></i></button><button onclick="addAnimationFrame()" class="studio-tool active"><i class="fa-solid fa-plus"></i> Khung mới</button><button onclick="duplicateAnimationFrame()" class="studio-tool"><i class="fa-regular fa-copy"></i> Nhân đôi</button><button onclick="deleteAnimationFrame()" class="studio-tool"><i class="fa-solid fa-trash"></i> Xóa khung</button><button onclick="saveAnimationFrame()" class="studio-tool"><i class="fa-solid fa-floppy-disk"></i> Lưu khung</button><button onclick="downloadAnimationPNG()" class="studio-tool"><i class="fa-solid fa-download"></i> Xuất PNG</button><button onclick="exportAnimationWebM()" class="studio-tool"><i class="fa-solid fa-film"></i> Xuất video</button></div>
+          <div><div class="anim-panel-title mb-2">Dải khung hình · chọn một khung để chỉnh sửa</div><div id="animation-filmstrip" class="flex gap-2 overflow-x-auto pb-2"><span class="text-[10px] text-slate-500">Chưa có khung hình</span></div></div>
+        </main>
+        <aside class="hidden lg:flex flex-col gap-3 border-l border-slate-700 bg-[#111a2a] p-3 overflow-auto">
+          <section><div class="anim-panel-title mb-2">Thuộc tính nét vẽ</div><div class="rounded-lg border border-slate-700 bg-slate-900/70 p-3 space-y-2 text-[10px]"><div class="flex justify-between"><span class="text-slate-400">Công cụ</span><b id="animation-tool-name">Bút vẽ</b></div><div class="flex justify-between"><span class="text-slate-400">Màu</span><span id="animation-color-name">#202A44</span></div><div class="flex justify-between"><span class="text-slate-400">Kích thước</span><b id="animation-size-value">5 px</b></div><div class="flex justify-between"><span class="text-slate-400">Khung hiện tại</span><b id="animation-current-frame">0</b></div></div></section>
+          <section><div class="anim-panel-title mb-2">Quản lý dự án</div><div class="grid grid-cols-2 gap-2"><button onclick="addAnimationLayer()" class="studio-tool !w-full"><i class="fa-solid fa-layer-group"></i> Lớp mới</button><button onclick="saveAnimationFrame()" class="studio-tool !w-full"><i class="fa-solid fa-floppy-disk"></i> Lưu</button></div><p class="text-[9px] leading-relaxed text-slate-500 mt-2">Các lớp và khung hình được lưu trong trình duyệt. Mở Animator để xem timeline và phát hoạt ảnh.</p></section>
+          <section class="mt-auto rounded-xl border border-fuchsia-500/20 bg-fuchsia-500/5 p-3"><i class="fa-solid fa-lightbulb text-fuchsia-300"></i><b class="block text-[10px] text-fuchsia-100 mt-2">Mẹo vẽ</b><p class="text-[9px] text-slate-400 mt-1">Vẽ một chút ở mỗi khung, sau đó bấm Phát trong Animator. Bật “Bóng khung trước” để canh chuyển động.</p></section>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <!-- APP: PTOS ANIMATOR - TIMELINE WORKSPACE INSPIRED BY THE REFERENCE -->
+  <div id="app-animator" class="fixed inset-0 z-50 flex items-center justify-center p-1 sm:p-3 bg-black/85 backdrop-blur-md hidden">
+    <section class="w-full max-w-[1600px] h-[98vh] rounded-xl relative border border-slate-600 bg-[#0b101a] shadow-2xl flex flex-col overflow-hidden text-slate-200">
+      <header class="shrink-0 h-12 flex items-center justify-between gap-2 px-3 bg-[#171e2a] border-b border-slate-600">
+        <div class="flex items-center gap-2"><div class="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center"><i class="fa-solid fa-film text-white"></i></div><div><b class="text-xs sm:text-sm text-violet-200">PTOS ANIMATOR</b><p class="text-[8px] text-slate-500">Animation workspace · Timeline · Stage</p></div></div>
+        <div class="flex items-center gap-1"><button onclick="addAnimationLayer()" class="studio-tool"><i class="fa-solid fa-layer-group"></i><span class="hidden sm:inline">Thêm lớp</span></button><button onclick="playAnimation()" class="studio-tool !bg-emerald-700 !text-white"><i class="fa-solid fa-play"></i></button><button onclick="stopAnimationPlayback()" class="studio-tool"><i class="fa-solid fa-stop"></i></button><button onclick="exportAnimationWebM()" class="studio-tool"><i class="fa-solid fa-file-video"></i><span class="hidden sm:inline">Xuất video</span></button><button onclick="toggleApp('app-animator')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-500 text-white ml-2"><i class="fa-solid fa-xmark"></i></button></div>
+      </header>
+      <div class="flex-1 min-h-0 grid grid-cols-[126px_minmax(0,1fr)_190px] sm:grid-cols-[158px_minmax(0,1fr)_220px] grid-rows-[184px_minmax(0,1fr)_28px]">
+        <aside class="row-span-2 border-r border-slate-700 bg-[#151c28] p-2 flex flex-col gap-3 overflow-auto">
+          <section><div class="anim-panel-title mb-2">Color / Swatches</div><input id="animator-color" type="color" value="#22b8e8" class="w-full h-9 rounded bg-slate-800 cursor-pointer" onchange="syncAnimatorColor(this.value)"><div class="grid grid-cols-5 gap-1 mt-2" id="animator-swatches"><button style="background:#111827" class="h-5 rounded" onclick="syncAnimatorColor('#111827')"></button><button style="background:#ef4444" class="h-5 rounded" onclick="syncAnimatorColor('#ef4444')"></button><button style="background:#f59e0b" class="h-5 rounded" onclick="syncAnimatorColor('#f59e0b')"></button><button style="background:#22c55e" class="h-5 rounded" onclick="syncAnimatorColor('#22c55e')"></button><button style="background:#22b8e8" class="h-5 rounded" onclick="syncAnimatorColor('#22b8e8')"></button><button style="background:#3b82f6" class="h-5 rounded" onclick="syncAnimatorColor('#3b82f6')"></button><button style="background:#8b5cf6" class="h-5 rounded" onclick="syncAnimatorColor('#8b5cf6')"></button><button style="background:#ec4899" class="h-5 rounded" onclick="syncAnimatorColor('#ec4899')"></button><button style="background:#fff" class="h-5 rounded" onclick="syncAnimatorColor('#ffffff')"></button><button style="background:#a16207" class="h-5 rounded" onclick="syncAnimatorColor('#a16207')"></button></div></section>
+          <section><div class="anim-panel-title mb-2">Tools</div><div class="grid grid-cols-2 gap-1"><button class="studio-tool active !w-full" data-animation-tool="brush" onclick="setAnimationTool('brush')" title="Pen tool"><i class="fa-solid fa-pen"></i></button><button class="studio-tool !w-full" data-animation-tool="eraser" onclick="setAnimationTool('eraser')" title="Eraser"><i class="fa-solid fa-eraser"></i></button><button class="studio-tool !w-full" data-animation-tool="line" onclick="setAnimationTool('line')" title="Line"><i class="fa-solid fa-minus"></i></button><button class="studio-tool !w-full" data-animation-tool="rect" onclick="setAnimationTool('rect')" title="Rectangle"><i class="fa-regular fa-square"></i></button></div><label class="block text-[9px] text-slate-400 mt-3">Kích thước bút <input id="animator-size" type="range" min="1" max="60" value="5" class="w-full" oninput="syncAnimatorSize(this.value)"></label></section>
+          <section class="mt-auto"><div class="anim-panel-title mb-2">Align / Transform</div><div class="grid grid-cols-2 gap-1"><button onclick="centerAnimatorStage()" class="studio-tool !w-full"><i class="fa-solid fa-crosshairs"></i> Tâm</button><button onclick="clearAnimationFrame()" class="studio-tool !w-full"><i class="fa-solid fa-trash"></i> Xóa</button></div></section>
+        </aside>
+        <section class="min-w-0 border-b border-slate-700 bg-[#121a27] flex flex-col overflow-hidden">
+          <div class="shrink-0 flex items-center justify-between px-2 py-1 border-b border-slate-700"><div class="flex items-center gap-2"><b class="text-[10px] text-slate-200">Timeline</b><span id="animator-frame-count" class="text-[9px] text-violet-300">0 khung hình</span></div><div class="flex gap-1"><button onclick="addAnimationFrame()" class="studio-tool !h-7"><i class="fa-solid fa-plus"></i> Khung</button><button onclick="duplicateAnimationFrame()" class="studio-tool !h-7"><i class="fa-regular fa-copy"></i></button><button onclick="deleteAnimationFrame()" class="studio-tool !h-7"><i class="fa-solid fa-trash"></i></button></div></div>
+          <div id="animator-timeline" class="anim-timeline flex-1 min-h-0 overflow-auto m-1"><div class="text-[10px] text-slate-500 p-3">Timeline sẽ xuất hiện khi mở Animator.</div></div>
+        </section>
+        <aside class="row-span-2 border-l border-slate-700 bg-[#151c28] flex flex-col overflow-auto">
+          <section class="p-3 border-b border-slate-700"><div class="flex items-center justify-between mb-2"><b class="anim-panel-title">Properties</b><i class="fa-solid fa-sliders text-slate-500 text-xs"></i></div><div class="text-[10px] space-y-2"><div class="flex justify-between"><span class="text-slate-400">Công cụ</span><b id="animator-property-tool">Pen Tool</b></div><div class="flex justify-between"><span class="text-slate-400">Frame</span><b id="animator-property-frame">1</b></div><div class="flex justify-between"><span class="text-slate-400">Layer</span><b id="animator-property-layer">Layer 1</b></div><div class="flex justify-between"><span class="text-slate-400">Stage</span><b>900 × 520</b></div><label class="block text-slate-400 pt-2">Frame rate <div class="flex items-center gap-2 mt-1"><input id="animation-fps" type="range" min="1" max="60" value="12" class="flex-1" oninput="updateAnimationFPS(this.value)"><b id="animation-fps-label" class="text-violet-200 w-6">12</b></div></label></div></section>
+          <section class="p-3 flex-1 min-h-0 flex flex-col"><div class="flex items-center justify-between mb-2"><b class="anim-panel-title">Library</b><i class="fa-solid fa-photo-film text-slate-500 text-xs"></i></div><div id="animator-library" class="flex-1 overflow-auto space-y-2"><p class="text-[9px] text-slate-500">Các khung hình đã lưu sẽ hiển thị tại đây.</p></div></section>
+        </aside>
+        <main class="min-w-0 min-h-0 flex flex-col bg-[#252b35] overflow-hidden">
+          <div class="shrink-0 h-7 px-3 flex items-center justify-between bg-[#1a222e] border-b border-slate-700 text-[9px] text-slate-400"><span><i class="fa-solid fa-vector-square mr-1"></i> Scene 1 / Stage</span><span>Zoom <b id="animator-zoom-label">100%</b> · <button onclick="zoomAnimatorStage(-10)" class="px-1 hover:text-white">−</button><button onclick="zoomAnimatorStage(10)" class="px-1 hover:text-white">＋</button></span></div>
+          <div class="flex-1 min-h-0 flex items-center justify-center p-3 overflow-auto"><div id="animator-stage-wrap" class="animation-stage" ><canvas id="animator-preview" width="900" height="520" class="animation-canvas"></canvas><canvas id="animator-draw-overlay" width="900" height="520" class="animator-draw-overlay"></canvas></div></div>
+          <div class="shrink-0 px-3 py-1 border-t border-slate-700 bg-[#151c28] text-[9px] text-slate-400 flex justify-between"><span id="animator-status">Sẵn sàng · Thêm khung hình trong Vẽ Animation.</span><span id="animator-coordinates">X: — · Y: —</span></div>
+        </main>
+        <div class="col-span-3 bg-[#111722] border-t border-slate-700 px-3 text-[8px] text-slate-500 flex items-center justify-between"><span>PTOS ANIMATOR · Timeline-based 2D workspace</span><span>Đã lưu cục bộ trên thiết bị</span></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MAIN · NEXORA CONTINUOUS ANIMATION DISPLAY -->
+  <main class="relative z-10 w-full h-full p-3 sm:p-4 flex flex-col items-center justify-center max-w-[1400px]">
+    <header id="nexora-workspace-header">
+      <div class="nx-workspace-brand">
+        <div class="nx-workspace-brand-mark" aria-hidden="true">✦</div>
+        <div class="min-w-0">
+          <div class="nx-workspace-brand-name">NEXORA OS</div>
+          <div class="nx-workspace-brand-caption">PERSONAL WORKSPACE · CONTINUOUS MOTION</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="header-device-pill" type="button" onclick="toggleApp('app-device')" title="Mở ứng dụng Thiết bị (Chế độ PC / Laptop / Điện thoại)" class="py-1.5 px-3 text-xs rounded-xl bg-indigo-500/15 border border-indigo-400/40 text-indigo-200 hover:bg-indigo-500/25 transition flex items-center gap-1.5 font-semibold">
+          <i id="header-device-icon" class="fa-solid fa-desktop"></i> <span id="header-device-label">Thiết bị: PC</span>
+        </button>
+        <button id="header-conn-pill" type="button" onclick="toggleApp('app-connectivity')" title="Mở ứng dụng Kết nối" class="py-1.5 px-3 text-xs rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 transition flex items-center gap-1.5 font-semibold">
+          <i class="fa-solid fa-wifi"></i> <span id="header-conn-label">Không Internet · Sẵn sàng</span>
+        </button>
+        <button type="button" onclick="toggleApp('app-security')" title="Cài đặt mật khẩu & Bảo mật" class="py-1.5 px-3 text-xs rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/25 transition flex items-center gap-1.5 font-semibold">
+          <i class="fa-solid fa-shield-halved"></i> <span class="hidden sm:inline">Bảo mật</span>
+        </button>
+        <button onclick="lockSystem()" title="Khóa hệ thống" class="py-1.5 px-3 text-xs rounded-xl bg-rose-500/20 border border-rose-500/50 text-rose-300 hover:bg-rose-500 hover:text-white transition flex items-center gap-1.5 font-semibold">
+          <i class="fa-solid fa-lock"></i> <span>Khóa</span>
+        </button>
+      </div>
+    </header>
+
+    <section id="nexora-ambient-display" aria-label="Màn hình vũ trụ NEXORA OS với hoạt ảnh liên tục">
+      <div class="nx-cosmos-backdrop" aria-hidden="true">
+        <i class="nx-ref-star" aria-hidden="true" style="--x:4%;--y:18%;--s:2px;--t:2.8s;--delay:-1.2s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:8%;--y:68%;--s:2px;--t:3.8s;--delay:-2.5s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:12%;--y:34%;--s:2px;--t:4.5s;--delay:-0.4s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:17%;--y:12%;--s:1px;--t:3.2s;--delay:-2.1s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:21%;--y:79%;--s:2px;--t:3.6s;--delay:-1.7s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:25%;--y:29%;--s:2px;--t:4.2s;--delay:-3.1s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:29%;--y:57%;--s:1px;--t:3.1s;--delay:-0.8s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:33%;--y:9%;--s:2px;--t:4.7s;--delay:-2.8s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:38%;--y:73%;--s:2px;--t:3.9s;--delay:-1.9s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:42%;--y:21%;--s:1px;--t:3.4s;--delay:-0.3s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:47%;--y:11%;--s:2px;--t:4.1s;--delay:-2.2s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:52%;--y:82%;--s:1px;--t:3.5s;--delay:-1.5s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:57%;--y:28%;--s:2px;--t:4.4s;--delay:-3.0s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:62%;--y:66%;--s:2px;--t:3.2s;--delay:-0.7s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:67%;--y:14%;--s:1px;--t:4.8s;--delay:-2.6s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:72%;--y:48%;--s:2px;--t:3.7s;--delay:-1.4s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:77%;--y:75%;--s:1px;--t:4.0s;--delay:-0.5s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:81%;--y:23%;--s:2px;--t:3.3s;--delay:-2.4s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:86%;--y:58%;--s:2px;--t:4.6s;--delay:-1.1s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:91%;--y:35%;--s:1px;--t:3.5s;--delay:-3.2s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:95%;--y:12%;--s:2px;--t:4.3s;--delay:-1.8s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:14%;--y:91%;--s:1px;--t:3.8s;--delay:-0.9s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:36%;--y:91%;--s:2px;--t:4.9s;--delay:-2.7s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:74%;--y:92%;--s:2px;--t:3.6s;--delay:-1.3s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:89%;--y:86%;--s:1px;--t:4.2s;--delay:-2.0s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:5%;--y:43%;--s:1px;--t:3.1s;--delay:-0.6s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:55%;--y:46%;--s:1px;--t:4.7s;--delay:-2.9s"></i>
+        <i class="nx-ref-star" aria-hidden="true" style="--x:97%;--y:70%;--s:2px;--t:3.4s;--delay:-1.6s"></i>
+        <i class="nx-ref-spark spark-a"></i><i class="nx-ref-spark spark-b"></i>
+        <i class="nx-ref-spark spark-c"></i><i class="nx-ref-spark spark-d"></i>
+        <div class="nx-cosmos-nebula nebula-a"></div>
+        <div class="nx-cosmos-nebula nebula-b"></div>
+        <div class="nx-cosmos-wide-orbit orbit-a"></div>
+        <div class="nx-cosmos-wide-orbit orbit-b"></div>
+        <div class="nx-cosmos-wide-orbit orbit-c"></div>
+      </div>
+      <div class="nx-ref-lockup">
+        <div class="nx-ref-emblem" aria-hidden="true">
+          <div class="nx-ref-emblem-orbit">
+            <span class="nx150-orbit-motion motion-a"><i class="nx-ref-emblem-satellite satellite-a"></i></span>
+            <span class="nx150-orbit-motion motion-b"><i class="nx-ref-emblem-satellite satellite-b"></i></span>
+          </div>
+          <div class="nx-ref-emblem-star"></div>
+          <div class="nx-ref-emblem-aura"></div>
+        </div>
+        <div class="nx-ref-wordmark"><span>NEXORA</span><b>OS</b></div>
+        <div class="nx-ref-tagline"><i></i><span>NEXT GENERATION OPERATING SYSTEM</span><i></i></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DOCK (THANH ỨNG DỤNG) -->
+  <div id="dock-bar" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 glass-panel rounded-3xl flex flex-col items-center border border-slate-700 shadow-[0_0_30px_rgba(0,0,0,0.8)]">
+    <button id="dock-swipe-handle" type="button" aria-label="Vuốt lên để xem tất cả ứng dụng" title="Vuốt lên hoặc chạm để xem ứng dụng">
+      <span class="dock-grip" aria-hidden="true"></span><i class="fa-solid fa-chevron-up" aria-hidden="true"></i><span>VUỐT LÊN · ỨNG DỤNG</span>
+    </button>
+    <div id="dock-apps" class="flex items-center"></div>
+  </div>
+
+  <!-- KHO ỨNG DỤNG (App Drawer) -->
+  <div id="app-drawer-panel" class="glass-panel rounded-2xl p-4 border border-slate-600 shadow-2xl overflow-hidden flex flex-col">
+    <div class="flex items-center justify-between mb-2">
+      <h3 class="text-sm font-bold text-white flex items-center gap-2">
+        <span class="inline-flex w-6 h-6 rounded-md bg-slate-800 border border-slate-600 items-center justify-center">
+          <span class="dock-drawer-glyph" style="width:12px;height:12px;gap:2px"><span></span><span></span><span></span><span>+</span></span>
+        </span>
+        Kho Ứng Dụng
+      </h3>
+      <button onclick="closeAppDrawer()" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-red-500 text-slate-300 hover:text-white flex items-center justify-center text-xs transition"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <p class="text-[10px] text-slate-400 mb-3">Tất cả ứng dụng được hiển thị kèm tên. Chạm vào biểu tượng để mở.</p>
+    <div id="app-drawer-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 overflow-auto flex-1 pr-1"></div>
+    <div class="pt-2 mt-2 border-t border-white/10 text-center text-[9px] text-slate-500">Vuốt xuống hoặc nhấn ✕ để đóng</div>
+  </div>
+
+  <!-- APP: PTOS APP STORE — ỨNG DỤNG CÀI SẴN DUY NHẤT -->
+  <div id="app-download-center" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#020617]/90 backdrop-blur-md hidden">
+    <section class="ptos-store-shell glass-panel w-full max-w-[1250px] h-[95vh] rounded-3xl border border-cyan-400/25 shadow-2xl flex flex-col overflow-hidden">
+      <header class="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-cyan-400/15 bg-[#071225]/90">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="ptos-store-icon bg-gradient-to-br from-cyan-400 to-blue-700 text-white text-xl"><i class="fa-solid fa-cloud-arrow-down"></i></div>
+          <div class="min-w-0"><div class="text-[9px] tracking-[.22em] font-black text-cyan-300">PTOS · NOVAOS</div><h2 class="text-lg sm:text-2xl font-black text-white">CỬA HÀNG ỨNG DỤNG</h2><p class="text-[10px] text-slate-400">Tải về để PTOS tự cài đặt · Cài xong sẽ xuất hiện trong Ứng dụng của tôi</p></div>
+        </div>
+        <button onclick="toggleApp('app-download-center')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-red-500 text-white border border-white/5" title="Đóng cửa hàng"><i class="fa-solid fa-xmark"></i></button>
+      </header>
+      <div class="px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400 border-b border-white/5">
+        <span id="ptos-store-count">Đang tải danh sách ứng dụng...</span>
+        <span>Tốc độ tải/cài đặt <b class="text-emerald-200">×1,9</b> · Thường <b class="text-cyan-200">15,8 giây</b> · PRO <b class="text-violet-200">7,9 giây</b></span>
+      </div>
+      <div class="ptos-store-scroll flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 space-y-4" tabindex="0" aria-label="Danh sách ứng dụng, cuộn để xem thêm">
+        <div class="ptos-store-search-wrap relative">
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm pointer-events-none"></i>
+            <input id="ptos-store-search" class="ptos-store-search pl-10 pr-10" type="search" placeholder="Tìm theo tên hoặc chức năng ứng dụng..." autocomplete="off" aria-label="Tìm ứng dụng trong kho" aria-controls="ptos-store-suggestions" aria-autocomplete="list" />
+          </div>
+          <div id="ptos-store-suggestions" class="ptos-store-suggestions hidden" role="listbox" aria-label="Ứng dụng phù hợp"></div>
+          <p id="ptos-store-search-status" class="ptos-store-status mt-2">Có thể tìm bằng tên, chức năng hoặc từ khóa liên quan.</p>
+          <section id="ptos-store-easter-egg" class="ptos-store-egg hidden mt-3" aria-live="polite">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-9 h-9 rounded-xl bg-violet-500/20 border border-violet-300/20 flex items-center justify-center text-violet-200"><i class="fa-solid fa-mug-hot"></i></span>
+              <div><div class="text-[9px] tracking-[.18em] font-black text-violet-300">PTOS SECRET LAB</div><h3 class="text-sm font-black text-white">Bạn tìm thấy Easter Egg bí mật!</h3></div>
+            </div>
+            <p class="text-[10px] leading-relaxed text-slate-300 mb-3">Chọn một ứng dụng NovaOS để xuất thành tệp <b class="text-violet-200">.html đầy đủ mã nguồn</b>, có giao diện, CSS và JavaScript để mở bằng trình duyệt.</p>
+            <label for="ptos-store-egg-app" class="block text-[9px] font-bold text-slate-400 mb-1.5">ỨNG DỤNG MUỐN XUẤT</label>
+            <select id="ptos-store-egg-app" class="ptos-store-egg-select"></select>
+            <button id="ptos-store-egg-export" type="button" class="ptos-store-egg-export mt-3"><i class="fa-solid fa-file-code mr-2"></i>Tải ứng dụng HTML đầy đủ (.html)</button>
+            <p id="ptos-store-egg-status" class="text-[9px] text-violet-200/80 mt-2" role="status">Tệp HTML chứa mã nguồn PTOS và tự mở ứng dụng đã chọn sau khi đăng nhập.</p>
+          </section>
+          <section id="ptos-vietnam-easter-egg" class="hidden mt-3 rounded-2xl border border-emerald-300/30 bg-gradient-to-br from-emerald-950/95 via-slate-950 to-cyan-950/95 p-4 shadow-xl" aria-live="polite" aria-label="Tín hiệu Việt Nam đã mở khóa">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-red-600 to-emerald-600 flex items-center justify-center text-white text-xl shadow-lg"><i class="fa-solid fa-star"></i></div>
+              <div class="min-w-0"><div class="text-[9px] tracking-[.2em] font-black text-emerald-300">NEXORA · VIETNAM SIGNAL</div><h3 class="text-base font-black text-white">Tín hiệu Việt Nam đã được xác nhận!</h3><p class="text-[10px] text-slate-300">Thành tựu bí mật thứ ba đã mở khóa.</p></div>
+            </div>
+            <div class="rounded-xl border border-emerald-300/20 bg-black/35 p-3"><div class="text-[9px] font-bold tracking-widest text-emerald-200">MẬT MÃ ĐƯỢC CHẤP NHẬN</div><div class="mt-1 text-2xl font-black tracking-[.22em] text-white">VIETNAM</div><p class="mt-1 text-[10px] text-slate-300">Đã mở ứng dụng CHỈNH MÀU MÀN HÌNH. Hãy vào Kho Ứng dụng để sử dụng.</p></div>
+          </section>
+          <section id="ptos-son-collab-easter-egg" class="ptos-collab-egg hidden mt-3" aria-live="polite" aria-label="Easter Egg hợp tác PTOS và NOVAOS">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="ptos-collab-seal">P×N</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 text-[9px] tracking-[.2em] font-black text-cyan-300"><span class="ptos-signal-dot"></span> SECRET TRANSMISSION</div>
+                <h3 class="text-base font-black text-white">Tín hiệu hợp tác đã được giải mã</h3>
+                <p class="text-[10px] text-slate-400">Một thông điệp bí mật từ PTOS gửi đến NOVAOS.</p>
+              </div>
+            </div>
+            <div class="rounded-xl border border-cyan-300/15 bg-slate-950/65 p-3 mb-3">
+              <div class="text-[9px] tracking-[.16em] text-slate-500 font-bold mb-2">MÃ MORSE · BẢN TRUYỀN</div>
+              <div class="ptos-morse-line text-sm sm:text-base" id="ptos-son-collab-morse">.--. - --- ... / .... --- .--. / - .- -.-. / -. --- ...- .- --- ...</div>
+            </div>
+            <div class="flex items-center justify-between gap-3 rounded-xl bg-cyan-300/10 border border-cyan-300/20 px-3 py-3">
+              <div><div class="text-[9px] text-cyan-200/70 font-bold tracking-wider">GIẢI MÃ THÀNH CÔNG</div><div class="text-lg sm:text-xl font-black text-cyan-100">PTOS HỢP TÁC NOVAOS</div></div>
+              <i class="fa-solid fa-handshake text-2xl text-cyan-200"></i>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-3">PTOS 🤝 NOVAOS · Hai hệ điều hành, một thông điệp.</p>
+          </section>
+        </div>
+        <div id="ptos-store-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+        <div id="ptos-store-empty" class="hidden rounded-2xl border border-dashed border-slate-700 bg-slate-900/40 p-10 text-center"><i class="fa-solid fa-box-open text-3xl text-slate-600"></i><p class="text-xs font-bold text-slate-300 mt-3">Không tìm thấy ứng dụng</p></div>
+        <p class="text-[9px] leading-relaxed text-slate-500">Các ứng dụng hệ thống đã tích hợp sẵn trong PTOS: chọn <b class="text-cyan-300">Mở ứng dụng</b> để dùng ngay. Khi tải ứng dụng ra máy, PTOS xuất tệp <b class="text-cyan-300">.html</b> có đầy đủ mã nguồn, không xuất manifest .ptosapp.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- APP: PTOS WORLD ATLAS — TRUE GEOGRAPHIC BOUNDARIES -->
+  <div id="app-world-map" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md hidden">
+    <section class="world-app-shell glass-panel w-full max-w-[1500px] h-[96vh] rounded-2xl border border-cyan-400/25 shadow-2xl flex flex-col overflow-hidden">
+      <header class="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-indigo-400/15 bg-[#080d20]/95">
+        <div class="flex items-center gap-3 min-w-0"><div class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-cyan-400 to-violet-700 flex items-center justify-center shadow-lg shadow-violet-600/20"><i class="fa-solid fa-earth-americas text-white text-lg"></i></div><div><h2 class="text-base sm:text-lg font-black tracking-wide text-cyan-100">PTOS WORLD ATLAS <span class="text-violet-300">50M</span></h2><p class="text-[9px] text-slate-500">Địa hình và biên giới quốc gia · Phép chiếu Equal Earth · Có thể chọn quốc gia</p></div></div>
+        <div class="flex items-center gap-2"><span class="hidden sm:inline-flex world-pill"><i class="world-legend-dot text-cyan-300 bg-cyan-300"></i> Biên giới quốc gia</span><button onclick="toggleApp('app-world-map')" class="w-9 h-9 shrink-0 rounded-lg bg-slate-800 hover:bg-red-500 text-white"><i class="fa-solid fa-xmark"></i></button></div>
+      </header>
+      <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_300px] gap-3">
+        <div class="min-w-0 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2"><div><div class="world-dashboard-title">BẢN ĐỒ ĐỊA LÝ TOÀN CẦU</div><p class="text-[9px] text-slate-500 mt-1">Dữ liệu biên giới Natural Earth 1:110m · Equal Earth giữ tương quan diện tích giữa các quốc gia; hình dạng và khoảng cách vẫn có biến dạng như mọi bản đồ phẳng.</p></div><div class="flex flex-wrap gap-2 text-[8px] text-slate-400"><span><i class="world-legend-dot bg-cyan-400 text-cyan-400"></i>Có dữ liệu PTOS</span><span><i class="world-legend-dot bg-violet-500 text-violet-500"></i>Quốc gia khác</span><span><i class="world-legend-dot bg-amber-300 text-amber-300"></i>Đang chọn</span></div></div>
+          <div id="worldmap-stage" class="world-map-stage" aria-label="Bản đồ thế giới với đường biên giới quốc gia"><div class="world-map-foot">NATURAL EARTH · 1:110M · NATURAL EARTH PROJECTION</div></div>
+          <div class="flex flex-wrap items-center gap-2"><button class="world-action-btn bg-cyan-900/70 hover:bg-cyan-800" onclick="worldMapSelect('USA')">🇺🇸 Hoa Kỳ</button><button class="world-action-btn bg-violet-900/70 hover:bg-violet-800" onclick="worldMapSelect('CHN')">🇨🇳 Trung Quốc</button><button class="world-action-btn bg-cyan-900/70 hover:bg-cyan-800" onclick="worldMapSelect('VNM')">🇻🇳 Việt Nam</button><button class="world-action-btn bg-slate-800 hover:bg-slate-700" onclick="worldMapReset()"><i class="fa-solid fa-rotate-left mr-1"></i>Bỏ chọn</button></div>
+        </div>
+        <aside class="min-w-0 flex flex-col gap-3">
+          <section class="world-dashboard-panel p-3"><h3 class="text-[10px] font-black text-white mb-2"><i class="fa-solid fa-magnifying-glass text-cyan-300 mr-1"></i>TÌM KIẾM QUỐC GIA</h3><input id="worldmap-search" class="world-input mb-2" placeholder="Tên quốc gia hoặc mã ISO..." oninput="worldMapFilterCountries()"><select id="worldmap-country-select" class="world-input" onchange="worldMapSelect(this.value)"></select><p class="text-[8px] text-slate-500 mt-2">Bấm trực tiếp vào một vùng quốc gia có dữ liệu để xem hồ sơ.</p></section>
+          <section class="world-map-selection-card flex-1 min-h-[220px]"><div class="world-dashboard-title text-cyan-300 mb-3">HỒ SƠ QUỐC GIA</div><div id="worldmap-country-info" class="text-slate-300 text-xs">Đang tải dữ liệu địa lý...</div></section>
+          <section class="world-dashboard-panel p-3"><div class="world-dashboard-title mb-2">PHẠM VI DỮ LIỆU</div><div class="text-[9px] text-slate-400 leading-relaxed">Bản đồ hiển thị đường biên giới của nhiều quốc gia trên thế giới. Các chỉ số kinh tế và sandbox hiện được thiết lập cho 42 quốc gia; quốc gia chưa có hồ sơ vẫn hiển thị trên bản đồ nhưng chưa thể mô phỏng.</div><div id="worldmap-data-status" class="text-[8px] text-cyan-300 mt-2">Đang kết nối dữ liệu bản đồ...</div></section>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <!-- APP: PTOS WORLD SIMULATOR — GEOPOLITICAL ANALYTICS DASHBOARD -->
+  <div id="app-world-sim" class="fixed inset-0 z-50 flex items-center justify-center p-1 sm:p-3 bg-black/90 backdrop-blur-md hidden">
+    <section class="world-app-shell glass-panel w-full max-w-[1580px] h-[98vh] rounded-2xl border border-violet-400/25 shadow-2xl flex flex-col overflow-hidden">
+      <header class="shrink-0 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-2.5 border-b border-indigo-400/15 bg-[#080b1d]/95">
+        <div class="flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-600 to-violet-700 flex items-center justify-center shadow-lg shadow-violet-700/25"><i class="fa-solid fa-earth-americas text-white"></i></div><div><h2 class="text-sm sm:text-base font-black tracking-wider text-white">PTOS <span class="text-violet-300">WORLD SIMULATOR</span></h2><p class="text-[8px] text-slate-500">GLOBAL INTELLIGENCE · ECONOMY · HISTORY · SANDBOX</p></div></div>
+        <nav class="hidden lg:flex items-center gap-4 text-[8px] font-bold tracking-widest text-slate-500"><span class="text-violet-300">OVERVIEW</span><a href="#worldsim-analytics" class="hover:text-white">ANALYTICS</a><a href="#worldsim-controls" class="hover:text-white">SCENARIOS</a><a href="#worldsim-timeline" class="hover:text-white">TIMELINE</a></nav>
+        <div class="flex items-center gap-2"><span id="worldsim-year-badge" class="world-pill text-violet-200">Năm 2026</span><button onclick="toggleApp('app-world-sim')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-500 text-white"><i class="fa-solid fa-xmark"></i></button></div>
+      </header>
+      <div class="flex-1 min-h-0 overflow-y-auto p-2 sm:p-3 space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2 px-1"><div class="text-[8px] text-slate-500 tracking-widest">GLOBAL STATUS / LIVE SIMULATION STATE</div><div class="text-[8px] text-amber-200/70"><i class="fa-solid fa-flask mr-1"></i>Mô hình giả tưởng, không phải dự báo hoặc dữ liệu trực tiếp</div></div>
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-2" id="worldsim-global-stats">
+          <div class="world-stat-card"><div class="text-[8px] tracking-widest text-slate-500">QUỐC GIA TRONG SANDBOX</div><div id="worldsim-stat-count" class="world-kpi-value">42</div><div class="text-[8px] text-cyan-300 mt-1">Hồ sơ mô phỏng</div></div>
+          <div class="world-stat-card"><div class="text-[8px] tracking-widest text-slate-500">NĂM HIỆN TẠI</div><div id="worldsim-stat-year" class="world-kpi-value text-cyan-300">2026</div><div class="text-[8px] text-slate-500 mt-1">Thời gian của thế giới</div></div>
+          <div class="world-stat-card"><div class="text-[8px] tracking-widest text-slate-500">TỔNG GDP MÔ PHỎNG</div><div id="worldsim-stat-gdp" class="world-kpi-value text-emerald-300">—</div><div class="text-[8px] text-slate-500 mt-1">Tổng hợp các quốc gia</div></div>
+          <div class="world-stat-card"><div class="text-[8px] tracking-widest text-slate-500">TỔNG DÂN SỐ MÔ PHỎNG</div><div id="worldsim-stat-pop" class="world-kpi-value text-fuchsia-200">—</div><div class="text-[8px] text-slate-500 mt-1">Đơn vị: triệu người</div></div>
+        </div>
+        <div class="grid grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_310px] gap-3">
+          <section class="world-dashboard-panel p-2 sm:p-3 min-w-0">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-2"><div><div class="world-dashboard-title text-cyan-200">WORLD GEOGRAPHIC THEATER</div><p class="text-[8px] text-slate-500 mt-1">Bản đồ tương tác theo biên giới quốc gia · Chạm vào vùng để chọn hồ sơ mô phỏng</p></div><div class="flex gap-2 text-[8px] text-slate-500"><span><i class="world-legend-dot bg-cyan-400 text-cyan-400"></i>Hồ sơ PTOS</span><span><i class="world-legend-dot bg-violet-500 text-violet-500"></i>Quốc gia khác</span><span><i class="world-legend-dot bg-amber-300 text-amber-300"></i>Đang chọn</span></div></div>
+            <div id="worldsim-map-stage" class="world-map-stage" style="height:clamp(340px,52vh,590px)" aria-label="Bản đồ tương tác của mô phỏng thế giới"><div class="world-map-foot">GLOBAL MAP · NATURAL EARTH 1:110M · SIMULATION VIEW</div></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-2"><div class="flex flex-wrap gap-2"><span class="world-pill"><i class="fa-solid fa-circle text-cyan-300"></i>Chọn quốc gia trên bản đồ</span><span class="world-pill"><i class="fa-solid fa-bolt text-violet-300"></i>Chỉ số thay đổi theo thời gian</span></div><button onclick="worldSimExport()" class="text-[9px] text-cyan-300 hover:text-white"><i class="fa-solid fa-file-export mr-1"></i>Xuất báo cáo</button></div>
+          </section>
+          <aside class="space-y-3 min-w-0">
+            <section class="world-map-selection-card"><div class="flex items-center justify-between gap-2"><div class="world-dashboard-title text-cyan-200">COUNTRY PROFILE</div><span id="worldsim-focus-status" class="world-pill">Ổn định</span></div><div class="grid grid-cols-[auto_1fr] gap-3 items-center mt-3"><div id="worldsim-focus-flag" class="text-4xl">🇺🇸</div><div class="min-w-0"><div id="worldsim-focus-name" class="text-base font-black text-white truncate">Hoa Kỳ</div><div id="worldsim-focus-continent" class="text-[8px] text-cyan-300 mt-1">Bắc Mỹ</div></div></div><label class="block text-[8px] text-slate-500 mt-3 mb-1">CHỌN QUỐC GIA</label><select id="worldsim-focus-country" class="world-input" onchange="worldSimRender()"></select><div id="worldsim-country-dashboard" class="grid grid-cols-2 gap-2 mt-3"></div></section>
+            <section class="world-dashboard-panel p-3"><div class="world-dashboard-title mb-2">ECONOMIC RANKING</div><div id="worldsim-leaderboard" class="space-y-1.5"></div></section>
+            <section class="world-dashboard-panel p-3"><div class="world-dashboard-title mb-2">STABILITY INDEX</div><div id="worldsim-stability-ring" class="flex items-center gap-3"><div class="text-3xl font-black text-cyan-200">—</div><div class="text-[9px] text-slate-500">Đang tổng hợp chỉ số ổn định</div></div></section>
+          </aside>
+        </div>
+        <div id="worldsim-analytics" class="grid grid-cols-1 lg:grid-cols-3 gap-3 world-section-anchor">
+          <section class="world-dashboard-panel p-3 min-w-0"><div class="flex justify-between items-center gap-2"><div class="world-dashboard-title">GDP DISTRIBUTION</div><span class="text-[8px] text-violet-300">Top 8</span></div><div id="worldsim-gdp-chart" class="mt-2"></div></section>
+          <section class="world-dashboard-panel p-3 min-w-0"><div class="flex justify-between items-center gap-2"><div class="world-dashboard-title">ECONOMIC COMPARISON</div><span class="text-[8px] text-cyan-300">Tỷ USD</span></div><div id="worldsim-economy-chart" class="mt-2"></div></section>
+          <section class="world-dashboard-panel p-3 min-w-0"><div class="flex justify-between items-center gap-2"><div class="world-dashboard-title">COUNTRY DEVELOPMENT</div><span class="text-[8px] text-fuchsia-300">Điểm / 100</span></div><div id="worldsim-development-chart" class="mt-2"></div></section>
+        </div>
+        <section id="worldsim-controls" class="world-dashboard-panel p-3 sm:p-4 world-section-anchor">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3"><div><div class="world-dashboard-title text-violet-200">SIMULATION CONTROL CENTER</div><p class="text-[8px] text-slate-500 mt-1">Tạo kịch bản và điều chỉnh các chỉ số quốc gia trong sandbox</p></div><span class="world-pill"><i class="fa-solid fa-flask text-violet-300"></i>Sandbox mode</span></div>
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
+            <section class="world-sim-control"><div class="text-[9px] font-black text-emerald-200 mb-2"><i class="fa-solid fa-coins mr-1"></i>ECONOMY / AID</div><label class="text-[8px] text-slate-500">VIỆN TRỢ / TIỀN (TỶ USD)</label><div class="flex gap-2 mt-1"><input id="worldsim-aid-amount" class="world-input" type="number" min="1" max="1000000" value="100"><button onclick="worldSimGiveMoney()" class="world-action-btn bg-emerald-800 hover:bg-emerald-700 shrink-0">+ TIỀN</button></div><p class="text-[8px] text-slate-500 mt-2">Tăng ngân quỹ, GDP và độ ổn định của quốc gia đang chọn.</p></section>
+            <section class="world-sim-control"><div class="text-[9px] font-black text-sky-200 mb-2"><i class="fa-solid fa-shield-halved mr-1"></i>DEFENSE / EQUIPMENT</div><label class="text-[8px] text-slate-500">TĂNG CHỈ SỐ QUỐC PHÒNG</label><div class="flex gap-2 mt-1"><input id="worldsim-weapon-amount" class="world-input" type="number" min="1" max="50" value="10"><button onclick="worldSimGiveDefense()" class="world-action-btn bg-sky-800 hover:bg-sky-700 shrink-0">+ TRANG BỊ</button></div><p class="text-[8px] text-slate-500 mt-2">Chỉ tăng điểm sức mạnh trừu tượng trong trò chơi.</p></section>
+            <section class="world-sim-control"><div class="text-[9px] font-black text-amber-200 mb-2"><i class="fa-solid fa-triangle-exclamation mr-1"></i>WORLD EVENTS</div><label class="text-[8px] text-slate-500">SỰ KIỆN ĐẶC BIỆT</label><div class="flex gap-2 mt-1"><select id="worldsim-crisis-type" class="world-input"><option value="disaster">🌪️ Thảm họa</option><option value="economic">📉 Khủng hoảng kinh tế</option><option value="collapse">💥 Sụp đổ quốc gia (giả lập)</option></select><button onclick="worldSimApplyCrisis()" class="world-action-btn bg-amber-800 hover:bg-amber-700 shrink-0">KÍCH HOẠT</button></div><p class="text-[8px] text-slate-500 mt-2">Sự kiện chỉ tác động lên chỉ số giả tưởng.</p></section>
+          </div>
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-3 mt-3">
+            <section class="world-sim-control"><div class="text-[9px] font-black text-rose-200 mb-2"><i class="fa-solid fa-arrows-left-right mr-1"></i>CONFLICT SCENARIO</div><div class="grid grid-cols-[1fr_auto_1fr] gap-2 items-end"><div><label class="text-[8px] text-slate-500">QUỐC GIA A</label><select id="worldsim-attacker" class="world-input mt-1"></select></div><div class="text-rose-400 font-black pb-2">VS</div><div><label class="text-[8px] text-slate-500">QUỐC GIA B</label><select id="worldsim-defender" class="world-input mt-1"></select></div></div><button onclick="worldSimStartWar()" class="w-full mt-3 rounded-lg bg-gradient-to-r from-rose-700 to-violet-700 hover:brightness-110 text-white py-2.5 text-[10px] font-black"><i class="fa-solid fa-bolt mr-2"></i>CHẠY KỊCH BẢN XUNG ĐỘT GIẢ LẬP</button></section>
+            <section id="worldsim-timeline" class="world-sim-control world-section-anchor"><div class="flex flex-wrap justify-between items-center gap-2 mb-2"><div class="text-[9px] font-black text-cyan-200"><i class="fa-solid fa-hourglass-half mr-1"></i>TIME MACHINE</div><span id="worldsim-time-note" class="text-[8px] text-cyan-300">Năm 2026</span></div><div class="grid grid-cols-[1fr_auto] gap-2 items-end"><div><label class="text-[8px] text-slate-500">TUA BAO NHIÊU NĂM? (1–2.000)</label><input id="worldsim-years" class="world-input mt-1" type="number" min="1" max="2000" value="10"></div><button onclick="worldSimAdvanceFromInput()" class="world-action-btn bg-cyan-800 hover:bg-cyan-700 py-2.5"><i class="fa-solid fa-forward mr-1"></i>TUA</button></div><div class="flex flex-wrap gap-2 mt-2"><button onclick="worldSimAdvance(1)" class="world-action-btn bg-slate-800">+1 năm</button><button onclick="worldSimAdvance(10)" class="world-action-btn bg-slate-800">+10 năm</button><button onclick="worldSimAdvance(50)" class="world-action-btn bg-slate-800">+50 năm</button><button onclick="worldSimAdvance(100)" class="world-action-btn bg-indigo-900">+1 thế kỷ</button><button onclick="worldSimAdvance(500)" class="world-action-btn bg-violet-900">+5 thế kỷ</button></div></section>
+          </div>
+        </section>
+        <div class="grid grid-cols-1 xl:grid-cols-[1.1fr_.9fr] gap-3">
+          <section class="world-dashboard-panel p-3"><div class="flex justify-between items-center gap-2 mb-2"><div class="world-dashboard-title">GLOBAL EVENT STREAM</div><button onclick="worldSimClearHistory()" class="text-[8px] text-slate-500 hover:text-rose-300">Xóa nhật ký</button></div><div id="worldsim-history" class="space-y-1.5 max-h-[280px] overflow-y-auto pr-1"></div></section>
+          <section class="world-dashboard-panel p-3"><div class="world-dashboard-title mb-2">SYSTEM MANAGEMENT</div><div class="text-[8px] leading-relaxed text-slate-500 mb-3">Dữ liệu được lưu trên trình duyệt. Các số liệu là dữ liệu nền minh họa, không phải thống kê chính thức hoặc dự báo tương lai. Xóa dữ liệu trang web hoặc đổi thiết bị có thể làm mất bản lưu.</div><div class="flex flex-wrap gap-2"><button onclick="worldSimReset()" class="world-action-btn bg-slate-800 hover:bg-slate-700"><i class="fa-solid fa-rotate-left mr-1"></i>Đặt lại thế giới</button><button onclick="worldSimExport()" class="world-action-btn bg-emerald-900 hover:bg-emerald-800"><i class="fa-solid fa-download mr-1"></i>Xuất báo cáo</button><button onclick="toggleApp('app-world-map')" class="world-action-btn bg-cyan-900 hover:bg-cyan-800"><i class="fa-solid fa-map mr-1"></i>Mở bản đồ</button></div></section>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- VIEWER ỨNG DỤNG TỪ TỆP -->
+  <div id="app-file-viewer" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+    <div class="glass-panel w-full max-w-2xl max-h-[80vh] rounded-3xl p-6 relative border border-violet-500/40 shadow-2xl flex flex-col overflow-hidden">
+      <button onclick="closeFileApp()" class="absolute top-4 right-4 z-50 w-8 h-8 rounded-full bg-slate-800 hover:bg-red-500 text-white flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+      <h2 id="file-app-title" class="text-lg font-bold text-violet-300 mb-3 flex items-center gap-2 pr-10"><i class="fa-solid fa-cube"></i> <span>Ứng dụng</span></h2>
+      <div id="file-app-body" class="flex-1 overflow-auto bg-slate-950/50 rounded-xl border border-slate-700 p-4 min-h-[200px]"></div>
+      <div class="mt-3 flex gap-2">
+        <a id="file-app-download" href="#" download class="px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-2"><i class="fa-solid fa-download"></i> Tải về</a>
+        <button onclick="uninstallFileApp()" id="file-app-uninstall-btn" class="px-4 py-2 bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white rounded-xl text-xs font-bold transition flex items-center gap-2"><i class="fa-solid fa-trash"></i> Gỡ ứng dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP 1: PHÒNG THÍ NGHIỆM -->
+  <div id="app-chem" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+    <div class="glass-panel w-full max-w-3xl h-[80vh] rounded-3xl p-6 relative border border-emerald-500/40 shadow-2xl flex flex-col overflow-hidden">
+      <button onclick="toggleApp('app-chem')" class="absolute top-4 right-4 z-50 w-8 h-8 rounded-full bg-slate-800 hover:bg-red-500 text-white flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+      <h2 class="text-xl font-bold text-emerald-400 mb-4 flex items-center gap-2"><i class="fa-solid fa-flask"></i> Lò Phản Ứng Hóa Học</h2>
+      <p class="text-[11px] text-slate-400 mb-3">Nhập <b class="text-emerald-400">số lượng</b> + chọn nguyên tố. Hệ thống ưu tiên nhận diện phản ứng đã có; mọi tổ hợp khác vẫn tạo ra <b class="text-cyan-400">sản phẩm sáng tạo mô phỏng</b>.</p>
+      
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+        <div class="flex gap-2 items-center bg-slate-900/80 border border-slate-700 rounded-xl p-2">
+          <input type="number" id="chem-qty-1" min="1" max="20" value="1" class="w-14 bg-slate-800 border border-slate-600 text-white text-center text-sm rounded-lg py-1.5 font-mono focus:outline-none focus:border-emerald-400" title="Số lượng">
+          <select id="chem-el-1" class="flex-1 bg-slate-900 border-0 text-xs text-white outline-none focus:ring-0"><option value="">Nguyên tố 1</option></select>
+        </div>
+        <div class="flex gap-2 items-center bg-slate-900/80 border border-slate-700 rounded-xl p-2">
+          <input type="number" id="chem-qty-2" min="1" max="20" value="1" class="w-14 bg-slate-800 border border-slate-600 text-white text-center text-sm rounded-lg py-1.5 font-mono focus:outline-none focus:border-emerald-400" title="Số lượng">
+          <select id="chem-el-2" class="flex-1 bg-slate-900 border-0 text-xs text-white outline-none focus:ring-0"><option value="">Nguyên tố 2</option></select>
+        </div>
+        <div class="flex gap-2 items-center bg-slate-900/80 border border-slate-700 rounded-xl p-2">
+          <input type="number" id="chem-qty-3" min="1" max="20" value="1" class="w-14 bg-slate-800 border border-slate-600 text-white text-center text-sm rounded-lg py-1.5 font-mono focus:outline-none focus:border-emerald-400" title="Số lượng">
+          <select id="chem-el-3" class="flex-1 bg-slate-900 border-0 text-xs text-white outline-none focus:ring-0"><option value="">Nguyên tố 3 (Tùy chọn)</option></select>
+        </div>
+      </div>
+      <button onclick="combineElements()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-white font-bold text-sm transition shadow-[0_0_15px_rgba(16,185,129,0.4)]">KẾT HỢP THEO TỈ LỆ</button>
+      
+      <div class="mt-4 flex-1 overflow-auto bg-slate-950/50 rounded-xl border border-slate-700 p-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h3 class="text-xs text-slate-400 font-mono">KHO LƯU TRỮ PHẢN ỨNG (Lưu trên thiết bị):</h3>
+          <button type="button" onclick="clearChemHistory()" class="shrink-0 px-3 py-2 rounded-lg bg-rose-600/20 border border-rose-500/50 text-rose-300 hover:bg-rose-600 hover:text-white text-[11px] font-bold transition">
+            <i class="fa-solid fa-trash-can mr-1"></i> XÓA KHO
+          </button>
+        </div>
+        <ul id="chem-history" class="flex flex-col gap-2"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP 2: TRUNG TÂM TRÒ CHƠI TRÍ TUỆ -->
+  <div id="app-games" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+    <div class="glass-panel w-full max-w-5xl h-[85vh] rounded-3xl p-6 relative border border-amber-500/40 shadow-2xl flex flex-col overflow-hidden">
+      <button onclick="toggleApp('app-games')" class="absolute top-4 right-4 z-50 w-8 h-8 rounded-full bg-slate-800 hover:bg-red-500 text-white flex items-center justify-center transition shadow-lg"><i class="fa-solid fa-xmark"></i></button>
+      <h2 class="text-xl font-bold text-amber-400 mb-4 flex items-center gap-2"><i class="fa-solid fa-chess-knight"></i> Thư viện 20 trò chơi</h2>
+      
+      <!-- Lưới danh sách game -->
+      <div id="games-grid" class="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-4 overflow-auto flex-1 p-2">
+      </div>
+
+      <!-- Khung chơi game trực tiếp -->
+      <div id="active-game-area" class="absolute inset-0 bg-[#070913]/95 backdrop-blur-md z-40 hidden flex-col">
+        <div class="p-4 border-b border-slate-700/50 flex justify-between items-center bg-slate-900/50 shadow-md">
+          <h3 id="active-game-title" class="text-lg font-bold text-amber-400 flex items-center gap-2">Tên Trò Chơi</h3>
+          <button onclick="closeActiveGame()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-xl text-white text-xs font-bold transition flex items-center gap-2"><i class="fa-solid fa-arrow-left"></i> Quay lại Thư viện</button>
+        </div>
+        <div id="active-game-content" class="flex-1 overflow-auto p-3 sm:p-4 flex flex-col items-center justify-start focus:outline-none" tabindex="0">
+          <!-- Logic game sẽ render nội dung vào đây -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP 3: QUẢN LÝ TỆP TIN -->
+  <div id="app-files" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+    <div class="glass-panel w-full max-w-3xl h-[70vh] rounded-3xl p-6 relative border border-blue-500/40 shadow-2xl flex flex-col overflow-hidden">
+      <button onclick="toggleApp('app-files')" class="absolute top-4 right-4 z-50 w-8 h-8 rounded-full bg-slate-800 hover:bg-red-500 text-white flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+      <h2 class="text-xl font-bold text-blue-400 mb-4 flex items-center gap-2"><i class="fa-solid fa-hard-drive"></i> Hệ Thống Tệp & Cài Ứng Dụng</h2>
+      <p class="text-[11px] text-slate-400 mb-3">Tải tệp lên → tự động <b class="text-cyan-400">cài thành ứng dụng</b> trên thanh dock. Từ 4 ứng dụng trở lên sẽ có <b class="text-amber-400">Kho ứng dụng</b>.</p>
+      
+      <div class="flex gap-2 mb-4">
+        <label class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold cursor-pointer transition flex items-center gap-2">
+          <i class="fa-solid fa-puzzle-piece"></i> Cài ứng dụng từ tệp
+          <input type="file" id="file-upload" class="hidden" onchange="handleFileUpload(event)">
+        </label>
+        <button onclick="clearFiles()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition">Gỡ toàn bộ app tệp</button>
+      </div>
+
+      <div class="flex-1 overflow-auto bg-slate-900/60 rounded-xl border border-slate-700 p-2">
+        <div id="file-list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          <!-- Các ứng dụng từ tệp sẽ hiện ở đây -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KHO ỨNG DỤNG: ANTIVIRUS + DUNG LƯỢNG -->
+  <div id="app-antivirus" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/90 backdrop-blur-md hidden">
+    <div class="w-full max-w-6xl h-[94vh] rounded-2xl relative border border-cyan-500/30 bg-[#07111f] shadow-[0_0_50px_rgba(6,182,212,.12)] flex overflow-hidden text-slate-200">
+      <aside class="hidden md:flex w-44 shrink-0 flex-col border-r border-slate-800 bg-[#081526] p-3">
+        <div class="flex items-center gap-2 px-2 py-3 mb-3"><div class="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-400/40 flex items-center justify-center text-cyan-300"><i class="fa-solid fa-shield-halved"></i></div><div><div class="text-xs font-black tracking-wide text-white">PTOS SHIELD</div><div class="text-[9px] text-slate-500">Protect. Detect. Perform.</div></div></div>
+        <div class="text-[9px] uppercase tracking-widest text-slate-500 px-2 mb-2">Bảo vệ</div>
+        <button onclick="scanAllFiles()" class="text-left text-xs rounded-lg px-3 py-2.5 bg-blue-600/20 border border-blue-500/30 text-cyan-200"><i class="fa-solid fa-gauge-high w-5"></i> Dashboard</button>
+        <button onclick="scanAllFiles()" class="text-left text-xs rounded-lg px-3 py-2.5 hover:bg-slate-800 text-slate-300"><i class="fa-solid fa-magnifying-glass w-5"></i> Quét nhanh</button>
+        <button onclick="scanAllFiles()" class="text-left text-xs rounded-lg px-3 py-2.5 hover:bg-slate-800 text-slate-300"><i class="fa-solid fa-user-shield w-5"></i> Quyền riêng tư</button>
+        <button onclick="scanAllFiles()" class="text-left text-xs rounded-lg px-3 py-2.5 hover:bg-slate-800 text-slate-300"><i class="fa-solid fa-bug-slash w-5"></i> Lỗ hổng</button>
+        <button onclick="scanAllFiles()" class="text-left text-xs rounded-lg px-3 py-2.5 hover:bg-slate-800 text-slate-300"><i class="fa-solid fa-virus-slash w-5"></i> Diệt mã độc</button>
+        <div class="mt-auto rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-3"><i class="fa-solid fa-shield-heart text-cyan-300"></i><p class="text-[10px] font-bold text-white mt-2">PTOS Shield</p><p class="text-[9px] text-slate-500">Bảo vệ ứng dụng trong PTOS</p></div>
+      </aside>
+      <main class="flex-1 min-w-0 flex flex-col overflow-hidden">
+        <header class="h-12 shrink-0 border-b border-slate-800 flex items-center justify-between px-4 sm:px-5 bg-[#091727]"><div class="text-xs text-slate-400">PTOS Security Center <span class="text-slate-600">/</span> <b class="text-cyan-300">Dashboard</b></div><div class="flex items-center gap-3"><span class="text-[10px] text-emerald-400"><i class="fa-solid fa-circle text-[6px] mr-1"></i> Giám sát nền đang bật</span><button onclick="toggleApp('app-antivirus')" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-red-500 text-white"><i class="fa-solid fa-xmark"></i></button></div></header>
+        <div class="flex-1 overflow-auto p-3 sm:p-5 space-y-4">
+          <section class="grid grid-cols-1 lg:grid-cols-[1.7fr_1fr] gap-3">
+            <div class="rounded-2xl border border-blue-500/20 bg-gradient-to-br from-[#102b4b] to-[#0a1729] p-4 sm:p-5 relative overflow-hidden"><div class="relative z-10"><div class="text-[10px] text-cyan-300 mb-2">Xin chào!</div><h2 class="text-lg sm:text-xl font-black text-white">Máy tính của bạn đang được<br class="hidden sm:block"> PTOS Shield bảo vệ</h2><p class="text-[10px] text-slate-400 mt-2">Quét nội dung mã trước khi cài, chặn mẫu nguy hiểm và giám sát ứng dụng đã thêm. Premium tăng cường quét sâu và tần suất giám sát.</p><div class="flex flex-wrap gap-2 mt-4"><span class="text-[9px] rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 px-3 py-1"><i class="fa-solid fa-shield-check mr-1"></i>Quét trước cài đặt: BẬT</span><span class="text-[9px] rounded-full bg-slate-800 border border-slate-700 text-slate-300 px-3 py-1">Tệp đã cài: <b id="av-file-count">0</b></span><span class="text-[9px] rounded-full bg-slate-800 border border-slate-700 text-slate-300 px-3 py-1">Lần quét: <b id="av-last-scan">Chưa có</b></span></div></div><i class="fa-solid fa-shield-halved absolute right-5 top-7 text-7xl sm:text-8xl text-cyan-400/10"></i><i class="fa-solid fa-check absolute right-10 top-12 text-4xl text-cyan-300/30"></i></div>
+            <div class="rounded-2xl border border-slate-800 bg-[#0b1a2b] p-4 flex items-center gap-4"><div class="relative w-24 h-24 shrink-0 rounded-full flex items-center justify-center" style="background:conic-gradient(#22d3ee 0deg,#2563eb 300deg,#1e293b 300deg)"><div class="absolute inset-2 rounded-full bg-[#0b1a2b] flex flex-col items-center justify-center"><strong id="av-health-score" class="text-2xl text-white">100</strong><span class="text-[8px] text-emerald-300">ĐIỂM</span></div></div><div><div class="text-xs font-bold text-white">System Health Score</div><div id="av-health-label" class="text-[10px] text-emerald-300 mt-1">Tốt</div><p class="text-[9px] text-slate-500 mt-2">Điểm dựa trên ứng dụng được quét, đang giám sát và bị chặn.</p></div></div>
+          </section>
+          <section><div class="flex items-center justify-between mb-2"><h3 class="text-xs font-bold text-white">Quick Actions</h3><span class="text-[9px] text-slate-500">Công cụ bảo vệ</span></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2"><button onclick="scanAllFiles()" class="rounded-xl border border-cyan-500/20 bg-[#0c2034] p-3 text-left hover:border-cyan-400/60"><i class="fa-solid fa-magnifying-glass text-cyan-300"></i><b class="block text-[10px] text-white mt-2">Quick Scan</b><span class="text-[9px] text-slate-500">Quét ứng dụng</span></button><button onclick="scanAllFiles()" class="rounded-xl border border-teal-500/20 bg-[#0c2034] p-3 text-left hover:border-teal-400/60"><i class="fa-solid fa-user-shield text-teal-300"></i><b class="block text-[10px] text-white mt-2">Privacy Scan</b><span class="text-[9px] text-slate-500">Kiểm tra quyền riêng tư</span></button><button onclick="scanAllFiles()" class="rounded-xl border border-amber-500/20 bg-[#0c2034] p-3 text-left hover:border-amber-400/60"><i class="fa-solid fa-bug-slash text-amber-300"></i><b class="block text-[10px] text-white mt-2">Vulnerability</b><span class="text-[9px] text-slate-500">Tìm dấu hiệu rủi ro</span></button><button onclick="scanAllFiles()" class="rounded-xl border border-emerald-500/20 bg-[#0c2034] p-3 text-left hover:border-emerald-400/60"><i class="fa-solid fa-shield-virus text-emerald-300"></i><b class="block text-[10px] text-white mt-2">Malware Removal</b><span class="text-[9px] text-slate-500">Quét và cách ly</span></button></div></section>
+          <section class="grid grid-cols-1 lg:grid-cols-2 gap-3"><div class="rounded-xl border border-slate-800 bg-[#0b1a2b] p-3"><div class="flex justify-between items-center mb-3"><h3 class="text-xs font-bold text-white">Scan Overview</h3><span class="text-[9px] text-cyan-300">PTOS Apps</span></div><div class="flex items-center gap-4"><div class="w-20 h-20 rounded-full border-[7px] border-cyan-500/70 border-r-rose-500/70 flex items-center justify-center"><div class="text-center"><b id="av-risk-count" class="text-xl text-white">0</b><div class="text-[8px] text-slate-500">RỦI RO</div></div></div><div class="flex-1 space-y-2 text-[10px]"><div class="flex justify-between"><span class="text-slate-400">Đã quét</span><b id="av-scanned-count" class="text-white">0</b></div><div class="flex justify-between"><span class="text-slate-400">An toàn theo kiểm tra</span><b id="av-safe-count" class="text-emerald-300">0</b></div><div class="flex justify-between"><span class="text-slate-400">Cần xem xét</span><b id="av-warning-count" class="text-rose-300">0</b></div></div></div><div id="antivirus-status" class="mt-3 rounded-lg bg-slate-950/70 border border-slate-800 p-2 text-[10px] text-slate-400">PTOS Shield sẽ tự quét khi có tệp mới và giám sát kho ứng dụng.</div></div>
+          <div class="rounded-xl border border-slate-800 bg-[#0b1a2b] p-3"><div class="flex justify-between items-center mb-2"><h3 class="text-xs font-bold text-white">Recent Activity</h3><button onclick="renderAntivirusResults()" class="text-[9px] text-cyan-300">Làm mới</button></div><div id="antivirus-results" class="max-h-44 overflow-auto space-y-2"><p class="text-[10px] text-slate-500 py-4 text-center">Nhấn Quick Scan để bắt đầu kiểm tra.</p></div></div></section>
+          <div class="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 text-[9px] text-amber-200/80"><i class="fa-solid fa-triangle-exclamation mr-1"></i> PTOS Shield quét tĩnh nội dung văn bản/mã, chặn định dạng thực thi và giám sát thay đổi trong kho PTOS. Vì đây là ứng dụng HTML chạy trong trình duyệt, nó không thể thay thế antivirus của hệ điều hành, không phân tích được mọi tệp nhị phân và không thể cam kết phát hiện 100% mã độc.</div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="app-storage" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#030712]/90 backdrop-blur-md hidden">
+    <div class="w-full max-w-6xl h-[94vh] rounded-2xl border border-slate-700 bg-[#0b1020] shadow-2xl overflow-hidden flex text-slate-200">
+      <aside class="hidden md:flex w-48 shrink-0 bg-[#0d1425] border-r border-slate-800 flex-col p-3">
+        <div class="flex items-center gap-2 px-2 py-3 mb-3"><span class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-white"><i class="fa-solid fa-chart-pie"></i></span><div><b class="text-sm text-white">PTOS Storage</b><div class="text-[9px] text-slate-500">Disk Analyzer</div></div></div>
+        <div class="space-y-1 text-[11px]">
+          <div class="rounded-lg bg-slate-800/90 text-white px-3 py-2 flex items-center gap-2"><i class="fa-solid fa-chart-pie text-cyan-400"></i> Disk Analyzer</div>
+          <div class="px-3 py-2 text-slate-500 flex items-center gap-2"><i class="fa-solid fa-box-archive"></i> Kho ứng dụng</div>
+        </div>
+        <div class="mt-auto text-[10px] text-slate-600 px-2">Giới hạn PTOS: <span id="storage-limit-sidebar">500 MB</span></div>
+      </aside>
+      <main class="min-w-0 flex-1 flex flex-col">
+        <header class="h-12 shrink-0 border-b border-slate-800 flex items-center justify-between px-4 bg-[#0d1425]">
+          <div class="text-xs text-slate-400"><i class="fa-solid fa-hard-drive mr-2 text-cyan-400"></i>Storage Center <span class="text-slate-600">/</span> <b class="text-white">Disk Analyzer</b></div>
+          <button onclick="toggleApp('app-storage')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-600 text-white"><i class="fa-solid fa-xmark"></i></button>
+        </header>
+        <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 space-y-4">
+          <section class="rounded-2xl border border-slate-700 bg-[#171f36] p-4 sm:p-5">
+            <div class="grid grid-cols-1 sm:grid-cols-[minmax(180px,1fr)_minmax(220px,1fr)] gap-4 sm:gap-6 items-center">
+              <div class="flex justify-center">
+                <div id="storage-donut" class="relative w-44 h-44 sm:w-52 sm:h-52 rounded-full flex items-center justify-center" style="background:conic-gradient(#38bdf8 0% 0%,#30394f 0% 100%)">
+                  <div class="w-[62%] h-[62%] rounded-full bg-[#171f36] flex flex-col items-center justify-center shadow-inner">
+                    <strong id="storage-percent" class="text-2xl font-black text-white">0%</strong><span class="text-[10px] text-slate-400">Đã sử dụng</span>
+                  </div>
+                </div>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Disk Usage</div>
+                <div id="storage-used-label" class="text-2xl sm:text-3xl font-black text-white font-mono">0 MB</div>
+                <div class="text-xs text-slate-400 mt-1">trên tổng <b id="storage-limit-main">500 MB</b></div>
+                <div class="h-px bg-slate-700 my-3"></div>
+                <div class="flex justify-between items-center text-xs"><span class="text-emerald-400"><i class="fa-solid fa-circle text-[7px] mr-2"></i>Còn trống</span><b id="storage-free" class="text-white font-mono">500 MB</b></div>
+                <div class="flex justify-between items-center text-[10px] text-slate-500 mt-3"><span><i class="fa-solid fa-cubes mr-1"></i>Ứng dụng đã cài</span><b id="storage-app-count" class="text-slate-300">0 ứng dụng</b></div>
+              </div>
+            </div>
+            <div id="storage-legend" class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 border-t border-slate-700 mt-5 pt-4 text-[10px]"></div>
+          </section>
+          <section class="rounded-2xl border border-slate-700 bg-[#171f36] p-4">
+            <div class="flex justify-between items-center mb-3"><b class="text-xs text-white">Storage Overview</b><span id="storage-limit-overview" class="text-[10px] text-slate-500">500 MB</span></div>
+            <div id="storage-overview-bar" class="h-4 rounded-md overflow-hidden flex bg-slate-800"></div>
+            <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[9px] text-slate-400"><span><i class="fa-solid fa-circle text-cyan-400 mr-1"></i>Đã sử dụng: <b id="storage-overview-used">0 MB</b></span><span><i class="fa-solid fa-circle text-slate-600 mr-1"></i>Còn trống: <b id="storage-overview-free">500 MB</b></span></div>
+          </section>
+          <section>
+            <div class="flex items-center justify-between mb-3"><h3 class="text-xs font-bold text-white">Categories</h3><span class="text-[10px] text-slate-500">Phân loại theo tệp đã cài</span></div>
+            <div id="storage-category-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+          </section>
+          <section class="rounded-2xl border border-slate-700 bg-[#171f36] overflow-hidden">
+            <div class="flex items-center justify-between p-3 border-b border-slate-700"><div><b class="text-xs text-white">Kho lưu trữ ứng dụng</b><p class="text-[9px] text-slate-500 mt-1">Các ứng dụng được thêm từ ứng dụng Tệp</p></div><span id="storage-list-count" class="text-[10px] text-cyan-300">0 mục</span></div>
+            <div id="storage-details" class="p-3 space-y-2 text-xs text-slate-300"></div>
+          </section>
+          <p class="text-[9px] text-amber-300/80"><i class="fa-solid fa-circle-info mr-1"></i>Đây là dung lượng logic dành cho các tệp ứng dụng được lưu trong PTOS. Trình duyệt có thể có giới hạn lưu trữ riêng.</p>
+        </div>
+        <footer class="h-10 shrink-0 border-t border-slate-800 bg-[#0d1425] flex items-center justify-between px-4"><span class="text-[10px] text-slate-400">PTOS Storage <b id="storage-limit-footer" class="text-white">500 MB</b></span><button onclick="refreshStorageApp()" class="rounded-full bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-[10px] text-white"><i class="fa-solid fa-rotate mr-1"></i>Refresh</button></footer>
+      </main>
+    </div>
+  </div>
+
+
+  <!-- APP: THƯ VIỆN ẢNH -->
+  <div id="app-image-switcher" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-md hidden">
+    <div class="glass-panel w-full max-w-5xl h-[88vh] rounded-3xl p-5 sm:p-6 relative border border-fuchsia-500/40 shadow-2xl flex flex-col overflow-hidden">
+      <button onclick="toggleApp('app-image-switcher')" class="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-slate-800 hover:bg-red-500 text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      <div class="flex items-center gap-3 mb-3 pr-10">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-500 to-violet-600 flex items-center justify-center text-white"><i class="fa-solid fa-images"></i></div>
+        <div><h2 class="text-lg font-black text-fuchsia-300">THƯ VIỆN ẢNH</h2><p class="text-[10px] text-slate-400">Thêm ảnh, xem trước và chuyển nhanh giữa các ảnh đã chọn.</p></div>
+      </div>
+      <div class="flex flex-wrap gap-2 mb-3">
+        <label class="cursor-pointer rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 px-4 py-2 text-xs font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-plus"></i> Thêm ảnh
+          <input id="image-switcher-upload" type="file" accept="image/*" multiple class="hidden" onchange="addSwitcherImages(event)">
+        </label>
+        <button onclick="clearSwitcherImages()" class="rounded-xl bg-slate-800 hover:bg-rose-600 px-4 py-2 text-xs font-bold text-slate-200"><i class="fa-solid fa-trash mr-1"></i> Xóa tất cả</button>
+        <span id="image-switcher-count" class="self-center text-[10px] text-slate-400 ml-auto">0 ảnh</span>
+      </div>
+      <div id="image-switcher-drop" class="flex-1 min-h-0 rounded-2xl border border-dashed border-slate-600 bg-slate-950/60 p-3 flex flex-col overflow-hidden">
+        <div id="image-switcher-empty" class="flex-1 flex flex-col items-center justify-center text-center text-slate-500">
+          <i class="fa-regular fa-image text-5xl mb-3 text-fuchsia-400/70"></i>
+          <b class="text-sm text-slate-300">Thả ảnh vào đây hoặc nhấn “Thêm ảnh”</b>
+          <span class="text-[10px] mt-2">Hỗ trợ PNG, JPG, GIF, WEBP và các định dạng ảnh trình duyệt đọc được.</span>
+        </div>
+        <div id="image-switcher-view" class="hidden flex-1 min-h-0 flex flex-col">
+          <div class="flex-1 min-h-0 flex items-center justify-center relative">
+            <img id="image-switcher-main" alt="Ảnh đang xem" class="max-w-full max-h-full object-contain rounded-xl shadow-2xl cursor-context-menu" draggable="false" oncontextmenu="event.preventDefault(); nextSwitcherImage();">
+            <button onclick="previousSwitcherImage()" title="Ảnh trước" class="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/60 hover:bg-fuchsia-600 text-white w-10 h-10"><i class="fa-solid fa-chevron-left"></i></button>
+            <button onclick="nextSwitcherImage()" title="Ảnh tiếp theo" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/60 hover:bg-fuchsia-600 text-white w-10 h-10"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+          <div class="flex items-center justify-between gap-2 mt-3 text-[10px] text-slate-300">
+            <span id="image-switcher-name" class="truncate">Tên ảnh</span>
+            <span id="image-switcher-index" class="shrink-0 font-mono text-fuchsia-300">1 / 1</span>
+          </div>
+          <div id="image-switcher-thumbs" class="flex gap-2 overflow-x-auto pt-3 pb-1"></div>
+        </div>
+      </div>
+      <p class="text-[10px] text-slate-500 mt-2">Chọn một ảnh thu nhỏ để xem ảnh đó trong khung xem trước.</p>
+      <section class="mt-3 shrink-0 rounded-2xl border border-fuchsia-400/25 bg-[#090f20]/95 p-3 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div><h3 class="text-xs font-black tracking-wide text-fuchsia-200"><i class="fa-brands fa-youtube mr-1.5"></i>GẮN VIDEO YOUTUBE / VIDEO BẰNG LIÊN KẾT</h3><p class="text-[9px] text-slate-400 mt-1">Chọn ảnh này làm ảnh liên kết, sau đó dán URL YouTube hoặc đường dẫn tệp video.</p></div>
+          <span id="nexora-image-video-source" class="max-w-[48%] truncate text-[9px] text-fuchsia-200/80">Chưa chọn ảnh</span>
+        </div>
+        <label class="block text-[10px] text-slate-300">Liên kết video
+          <input id="nexora-image-video-link-input" class="ptos-video-control-input mt-1 w-full" type="url" inputmode="url" placeholder="https://youtu.be/... hoặc https://.../video.mp4" autocomplete="url">
+        </label>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="text-[10px] text-slate-300">Thời điểm bắt đầu (giây)<input id="nexora-image-video-start" class="ptos-video-control-input mt-1" type="number" min="0" step="0.1" value="0" oninput="updateNexoraImageVideoDuration()"></label>
+          <label class="text-[10px] text-slate-300">Thời điểm kết thúc (giây)<input id="nexora-image-video-end" class="ptos-video-control-input mt-1" type="number" min="0.1" step="0.1" value="10" oninput="updateNexoraImageVideoDuration()"></label>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[9px]">
+          <span id="nexora-image-video-duration" class="text-slate-400">Độ dài đoạn chọn: 10,0 giây</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="nexoraConnectFromImageLibrary()" class="rounded-xl bg-gradient-to-r from-fuchsia-600 to-violet-600 hover:brightness-110 px-4 py-2.5 text-[10px] font-black text-white"><i class="fa-solid fa-play mr-1.5"></i>Kết nối & xem đoạn</button>
+          <button type="button" onclick="nexoraSaveVideoLinkFromImageLibrary()" class="rounded-xl border border-emerald-400/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-4 py-2.5 text-[10px] font-bold text-emerald-200"><i class="fa-solid fa-link mr-1"></i>Lưu liên kết cho ảnh</button>
+        </div>
+        <p id="nexora-image-video-status" class="text-[9px] text-slate-400" aria-live="polite">Liên kết sẽ được lưu cùng ảnh đang chọn. YouTube được phát nhúng; NEXORA không tải tệp video từ YouTube.</p>
+      </section>
+    </div>
+  </div>
+
+  <!-- APP: NEXORA VIDEO CLIP LIBRARY — LƯU CLIP CỤC BỘ -->
+  <div id="app-video-wallpaper" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md hidden">
+    <section class="glass-panel w-full max-w-4xl h-[92vh] rounded-3xl relative border border-sky-400/35 shadow-2xl flex flex-col overflow-hidden">
+      <header class="shrink-0 flex items-center justify-between gap-3 px-5 py-4 border-b border-sky-400/15 bg-[#071225]/90">
+        <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-700 grid place-items-center text-white"><i class="fa-solid fa-film text-xl"></i></div><div><h2 class="text-lg font-black text-sky-200">NEXORA VIDEO LIBRARY</h2><p class="text-[10px] text-slate-400">Kết nối YouTube / URL video · chọn đoạn · lưu liên kết</p></div></div>
+        <button onclick="toggleApp('app-video-wallpaper')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-red-500 text-white"><i class="fa-solid fa-xmark"></i></button>
+      </header>
+      <div class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4">
+        <label class="block rounded-xl border border-dashed border-sky-500/40 bg-slate-950/60 p-4 text-center cursor-pointer hover:bg-sky-950/20"><i class="fa-solid fa-cloud-arrow-up text-2xl text-sky-300"></i><b class="block text-xs text-white mt-2">Chọn video từ thiết bị</b><span class="block text-[9px] text-slate-500 mt-1">MP4, WebM hoặc định dạng video trình duyệt hỗ trợ</span><input id="ptos-wallpaper-file" type="file" accept="video/*" class="hidden" onchange="ptosHandleWallpaperVideoInput(event)"></label>
+        <div class="rounded-2xl border border-slate-700 bg-[#050b17] p-2 sm:p-3"><video id="ptos-wallpaper-preview" class="w-full max-h-[42vh] object-contain rounded-xl bg-black" controls playsinline muted preload="metadata"></video><div id="ptos-wallpaper-file-name" class="text-[10px] text-slate-400 mt-2 truncate">Chưa chọn video</div></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="text-[10px] text-slate-300">Điểm bắt đầu (giây)<input id="ptos-wallpaper-start" class="ptos-video-control-input mt-1" type="number" min="0" step="0.1" value="0"></label>
+          <label class="text-[10px] text-slate-300">Điểm kết thúc (giây)<input id="ptos-wallpaper-end" class="ptos-video-control-input mt-1" type="number" min="0.1" step="0.1" value="10"></label>
+        </div>
+        <div id="ptos-wallpaper-duration" class="text-[9px] text-slate-500">Thời lượng video: chưa xác định</div>
+        <div class="flex flex-wrap gap-2"><button onclick="ptosPreviewWallpaperClip()" class="rounded-xl bg-slate-700 hover:bg-slate-600 px-4 py-2.5 text-xs font-bold text-white"><i class="fa-solid fa-play mr-1"></i>Xem thử đoạn đã chọn</button><button onclick="ptosApplyVideoWallpaper()" class="rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2.5 text-xs font-bold text-white"><i class="fa-solid fa-floppy-disk mr-1"></i>Lưu clip vào thư viện</button><button onclick="ptosClearVideoWallpaper()" class="rounded-xl bg-rose-950/70 hover:bg-rose-700 border border-rose-700/50 px-4 py-2.5 text-xs font-bold text-rose-200"><i class="fa-solid fa-trash mr-1"></i>Xóa clip đã lưu</button></div>
+        <p id="ptos-wallpaper-status" class="text-[10px] text-slate-400" aria-live="polite">Chọn một video, đặt thời gian bắt đầu và kết thúc, sau đó lưu clip vào thư viện cục bộ (IndexedDB). Hoạt ảnh NEXORA trên màn hình chính luôn tiếp tục chạy.</p>
+        <p class="text-[9px] text-amber-200/70">Lưu ý: Trình duyệt phải hỗ trợ định dạng video đã chọn và còn đủ dung lượng IndexedDB. Clip được lưu trên thiết bị hiện tại, không tải lên máy chủ.</p>
+        <section class="rounded-2xl border border-red-400/30 bg-[#120b14] p-3 sm:p-4 space-y-3">
+          <div class="flex items-center gap-2"><span class="w-9 h-9 rounded-xl bg-red-600/20 grid place-items-center text-red-300"><i class="fa-brands fa-youtube text-xl"></i></span><div><h3 class="text-xs font-black text-red-200">KẾT NỐI YOUTUBE / LIÊN KẾT VIDEO</h3><p class="text-[9px] text-slate-400 mt-1">Dán link YouTube hoặc URL trực tiếp đến MP4 / WebM / video công khai.</p></div></div>
+          <label class="block text-[10px] text-slate-300">Liên kết video
+            <input id="nexora-video-link-input" class="ptos-video-control-input mt-1 w-full" type="url" inputmode="url" placeholder="Dán link YouTube hoặc liên kết video tại đây" autocomplete="url">
+          </label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="text-[10px] text-slate-300">Thời điểm bắt đầu (giây)<input id="nexora-video-link-start" class="ptos-video-control-input mt-1" type="number" min="0" step="0.1" value="0"></label>
+            <label class="text-[10px] text-slate-300">Thời điểm kết thúc (giây)<input id="nexora-video-link-end" class="ptos-video-control-input mt-1" type="number" min="0.1" step="0.1" value="10"></label>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="nexoraConnectVideoLink('video', false)" class="rounded-xl bg-red-600 hover:bg-red-500 px-4 py-2.5 text-[10px] font-black text-white"><i class="fa-solid fa-link mr-1"></i>Kết nối video</button>
+            <button type="button" onclick="nexoraConnectVideoLink('video', true)" class="rounded-xl bg-slate-700 hover:bg-slate-600 px-4 py-2.5 text-[10px] font-bold text-white"><i class="fa-solid fa-play mr-1"></i>Xem đoạn đã chọn</button>
+            <button type="button" onclick="nexoraSaveVideoLinkFromVideoLibrary()" class="rounded-xl border border-emerald-400/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-4 py-2.5 text-[10px] font-bold text-emerald-200"><i class="fa-solid fa-bookmark mr-1"></i>Lưu liên kết</button>
+            <a id="nexora-video-link-open-external" href="#" target="_blank" rel="noopener noreferrer" class="hidden rounded-xl border border-sky-400/40 bg-sky-500/10 px-4 py-2.5 text-[10px] font-bold text-sky-200"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Mở video gốc</a>
+          </div>
+          <div class="rounded-xl border border-slate-700 bg-black p-2">
+            <div id="nexora-video-link-frame-wrap" class="hidden aspect-video w-full overflow-hidden rounded-lg"><iframe id="nexora-video-link-frame" class="h-full w-full" title="Trình phát video liên kết" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+            <video id="nexora-video-link-player" class="hidden w-full max-h-[42vh] rounded-lg bg-black" controls playsinline preload="metadata"></video>
+            <div id="nexora-video-link-empty" class="flex min-h-28 items-center justify-center text-center text-[10px] text-slate-500"><span><i class="fa-solid fa-circle-play text-2xl block mb-2 text-sky-300/70"></i>Trình phát sẽ xuất hiện sau khi bạn kết nối liên kết.</span></div>
+          </div>
+          <p id="nexora-video-link-status" class="text-[10px] text-slate-400" aria-live="polite">YouTube sẽ phát trong khung nhúng. Với URL video trực tiếp, NEXORA sẽ dùng trình phát video của trình duyệt.</p>
+          <p class="text-[9px] text-amber-200/80">YouTube cần nhận diện trang nhúng qua HTTP Referer. Hãy mở NEXORA từ website HTTPS (ví dụ GitHub Pages), không mở tệp HTML bằng file:// nếu muốn phát YouTube ngay trong cửa sổ. Một số video có thể chặn nhúng; khi đó dùng nút “Mở video gốc”. NEXORA không tải hoặc trích xuất tệp video từ YouTube. Mốc YouTube được làm tròn đến giây nguyên.</p>
+          <div class="border-t border-slate-700/70 pt-3"><div class="flex items-center justify-between gap-2 mb-2"><b class="text-[10px] text-emerald-200">CÁC LIÊN KẾT ĐÃ LƯU</b><button type="button" onclick="nexoraRenderSavedVideoLinks()" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-[9px] font-bold text-white"><i class="fa-solid fa-rotate mr-1"></i>Làm mới</button></div><div id="nexora-saved-video-links-list" class="space-y-2"><p class="text-[10px] text-slate-500">Đang tải liên kết đã lưu…</p></div></div>
+        </section>
+        <section class="rounded-2xl border border-fuchsia-400/25 bg-[#090f20] p-3 sm:p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2"><div><h3 class="text-xs font-black text-fuchsia-200"><i class="fa-solid fa-photo-film mr-1.5"></i>VIDEO ĐƯỢC TẠO TỪ THƯ VIỆN ẢNH</h3><p class="text-[9px] text-slate-500 mt-1">Các clip đã tạo được lưu tại thiết bị này và giữ liên kết với ảnh gốc.</p></div><button type="button" onclick="nexoraLoadImageVideoLibrary()" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-2 text-[9px] font-bold text-white"><i class="fa-solid fa-rotate mr-1"></i>Làm mới</button></div>
+          <div id="nexora-image-video-library-list" class="space-y-2"><p class="text-[10px] text-slate-500">Đang tải video đã tạo…</p></div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <!-- APP: PTOS QUAY VIDEO SIÊU NÉT -->
+  <div id="app-video-recorder" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md hidden">
+    <section class="glass-panel w-full max-w-5xl h-[92vh] rounded-3xl relative border border-rose-500/40 shadow-2xl flex flex-col overflow-hidden text-slate-200">
+      <header class="shrink-0 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 border-b border-slate-700/80 bg-[#120b18]">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-red-700 flex items-center justify-center shadow-lg shadow-rose-600/30">
+            <i class="fa-solid fa-video text-white text-lg"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-rose-200 tracking-wide">PTOS QUAY VIDEO</h2>
+            <p class="text-[10px] text-slate-400">Quay 1 cửa sổ · Toàn màn hình · Tiếng hệ thống + Micro · 4K 60FPS mượt mà</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="vr-live-badge" class="hidden items-center gap-1.5 rounded-full border border-rose-500/50 bg-rose-500/15 px-3 py-1 text-[10px] font-black text-rose-300">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+            <span id="vr-timer">00:00:00</span>
+          </span>
+          <button onclick="toggleApp('app-video-recorder')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-500 text-white flex items-center justify-center transition" title="Đóng ứng dụng">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 text-[11px]">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="flex items-center gap-1.5 text-slate-300 font-semibold">
+            <i class="fa-solid fa-display text-cyan-400"></i> Độ phân giải:
+            <select id="vr-resolution" class="rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white outline-none focus:border-rose-400">
+              <option value="2160" selected>4K Ultra HD (3840×2160)</option>
+              <option value="1440">2K QHD (2560×1440)</option>
+              <option value="1080">Full HD (1920×1080)</option>
+            </select>
+          </label>
+          <label class="flex items-center gap-1.5 text-slate-300 font-semibold">
+            <i class="fa-solid fa-gauge-high text-emerald-400"></i> Tốc độ khung hình:
+            <select id="vr-fps" class="rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white outline-none focus:border-rose-400">
+              <option value="60" selected>60 FPS (Siêu mượt)</option>
+              <option value="30">30 FPS (Tiết kiệm CPU)</option>
+            </select>
+          </label>
+        </div>
+        <div id="vr-stream-info" class="text-[10px] font-mono text-slate-400">
+          Ưu tiên độ nét chữ · Bitrate cao · Kiểm tra độ phân giải nguồn thực tế
+        </div>
+      </div>
+
+      <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 flex flex-col gap-4 bg-[#070a14]">
+        <div class="relative w-full min-h-[270px] sm:min-h-[340px] rounded-2xl border border-slate-700/80 bg-slate-950 overflow-hidden flex items-center justify-center shadow-inner">
+          <video id="vr-preview" class="w-full h-full max-h-[44vh] object-contain hidden" autoplay muted playsinline></video>
+
+          <div id="vr-idle-panel" class="flex flex-col items-center justify-center text-center p-5 max-w-xl">
+            <div class="w-16 h-16 rounded-2xl bg-rose-500/15 border border-rose-400/40 flex items-center justify-center text-rose-400 text-2xl mb-3 shadow-lg shadow-rose-500/10">
+              <i class="fa-solid fa-clapperboard"></i>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-white">Sẵn sàng ghi hình độ phân giải cao</h3>
+            <p class="text-xs text-slate-400 mt-1 mb-5">Nhấn nút <b class="text-rose-300">Quay</b> bên dưới để mở 3 chế độ ghi hình chuyên biệt.</p>
+
+            <button id="vr-main-record-btn" type="button" onclick="toggleVideoRecordMenu()"
+              class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 hover:brightness-110 active:scale-95 text-white font-black text-sm tracking-wide shadow-[0_0_25px_rgba(225,29,72,0.45)] transition flex items-center gap-2.5">
+              <span class="w-3 h-3 rounded-full bg-white animate-pulse"></span>
+              <span>QUAY</span>
+              <i class="fa-solid fa-chevron-down text-xs opacity-80"></i>
+            </button>
+
+            <div id="vr-options-menu" class="hidden w-full mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+              <button type="button" onclick="startPTOSVideoRecording('single')"
+                class="rounded-2xl border border-cyan-500/40 bg-slate-900/95 hover:bg-cyan-950/40 hover:border-cyan-400 p-4 transition flex flex-col gap-2 shadow-lg group">
+                <div class="flex items-center justify-between">
+                  <span class="w-9 h-9 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center font-black text-sm group-hover:scale-110 transition">1</span>
+                  <i class="fa-regular fa-window-maximize text-cyan-400 text-lg"></i>
+                </div>
+                <b class="text-xs sm:text-sm text-white">1. Quay 1 thứ</b>
+                <p class="text-[10px] text-slate-400 leading-relaxed">Chọn riêng 1 cửa sổ ứng dụng hoặc 1 thẻ trình duyệt cụ thể để quay tập trung.</p>
+              </button>
+
+              <button type="button" onclick="startPTOSVideoRecording('fullscreen')"
+                class="rounded-2xl border border-indigo-500/40 bg-slate-900/95 hover:bg-indigo-950/40 hover:border-indigo-400 p-4 transition flex flex-col gap-2 shadow-lg group">
+                <div class="flex items-center justify-between">
+                  <span class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center font-black text-sm group-hover:scale-110 transition">2</span>
+                  <i class="fa-solid fa-desktop text-indigo-400 text-lg"></i>
+                </div>
+                <b class="text-xs sm:text-sm text-white">2. Quay toàn màn hình</b>
+                <p class="text-[10px] text-slate-400 leading-relaxed">Ghi lại toàn bộ màn hình hiển thị ở độ phân giải tối đa và khung hình mượt.</p>
+              </button>
+
+              <button type="button" onclick="startPTOSVideoRecording('audio_mix')"
+                class="rounded-2xl border border-emerald-500/40 bg-slate-900/95 hover:bg-emerald-950/40 hover:border-emerald-400 p-4 transition flex flex-col gap-2 shadow-lg group">
+                <div class="flex items-center justify-between">
+                  <span class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-black text-sm group-hover:scale-110 transition">3</span>
+                  <i class="fa-solid fa-microphone-lines text-emerald-400 text-lg"></i>
+                </div>
+                <b class="text-xs sm:text-sm text-white">3. Quay tiếng &amp; thu âm thanh</b>
+                <p class="text-[10px] text-slate-400 leading-relaxed">Thu đồng thời âm thanh hệ thống (tiếng máy/video) và giọng nói từ Micro.</p>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="vr-active-controls" class="hidden flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-500/30 bg-slate-900/90 px-4 py-3">
+          <div class="flex items-center gap-3">
+            <span id="vr-mode-label" class="text-xs font-bold text-rose-300">Đang quay...</span>
+            <div id="vr-mic-meter-wrap" class="hidden items-center gap-2 text-[10px] text-emerald-300">
+              <i class="fa-solid fa-microphone"></i>
+              <div class="w-24 h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div id="vr-mic-bar" class="h-full w-0 bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-75"></div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="vr-pause-btn" type="button" onclick="togglePausePTOSVideo()"
+              class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition flex items-center gap-1.5" title="Phím cách: tạm dừng / tiếp tục">
+              <i class="fa-solid fa-pause"></i> <span>Tạm dừng</span>
+            </button>
+            <span id="vr-space-shortcut-hint" class="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-950/70 px-2.5 py-2 text-[10px] font-bold text-slate-300 whitespace-nowrap">
+              <kbd class="rounded border border-slate-500 bg-slate-800 px-1.5 py-0.5 text-white">SPACE</kbd>
+              <span>Tạm dừng / tiếp tục</span>
+            </span>
+            <button type="button" onclick="stopPTOSVideoRecording()"
+              class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black transition flex items-center gap-1.5 shadow-lg shadow-rose-600/30">
+              <i class="fa-solid fa-stop"></i> <span>Dừng &amp; Lưu video</span>
+            </button>
+          </div>
+        </div>
+
+        <section class="rounded-2xl border border-slate-800 bg-slate-900/60 p-3 sm:p-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-xs font-black tracking-wide text-white flex items-center gap-2">
+              <i class="fa-solid fa-film text-rose-400"></i> VIDEO ĐÃ QUAY TRONG PHIÊN
+            </h3>
+            <span id="vr-clip-count" class="text-[10px] text-slate-400">0 video</span>
+          </div>
+          <div id="vr-recordings-list" class="space-y-2.5">
+            <p class="text-[11px] text-slate-500 text-center py-4">Chưa có bản quay nào. Nhấn <b>Quay</b> để bắt đầu ghi hình.</p>
+          </div>
+        </section>
+
+        <p class="text-[9px] text-slate-500 leading-relaxed">
+          Lưu ý trình duyệt: Khi chọn chế độ quay, trình duyệt sẽ mở hộp thoại để bạn xác nhận cửa sổ, màn hình hoặc tích chọn ô <b>"Chia sẻ âm thanh"</b>. Để thu tiếng hệ thống ổn định nhất, hãy dùng Chrome hoặc Edge trên máy tính.
+        </p>
+      </div>
+    </section>
+  </div>
+
+
+  <!-- APP: BẢO MẬT & CÀI ĐẶT MẬT KHẨU -->
+  <div id="app-security" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md hidden">
+    <section class="glass-panel w-full max-w-xl max-h-[90vh] rounded-3xl relative border border-cyan-400/40 shadow-2xl flex flex-col overflow-hidden text-slate-200">
+      <header class="shrink-0 flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-700/80 bg-[#081326]">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center shadow-lg shadow-cyan-600/30">
+            <i class="fa-solid fa-shield-halved text-white text-lg"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-cyan-200">BẢO MẬT &amp; MẬT KHẨU PTOS</h2>
+            <p class="text-[10px] text-slate-400">Quản lý đăng nhập 1-chạm hoặc đặt mật khẩu bảo vệ</p>
+          </div>
+        </div>
+        <button onclick="toggleApp('app-security')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-500 text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </header>
+
+      <div class="flex-1 min-h-0 overflow-y-auto p-5 space-y-4 bg-[#070b18]">
+        <div id="sec-status-card" class="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Trạng thái đăng nhập hiện tại</div>
+            <div id="sec-mode-title" class="text-sm sm:text-base font-black text-white mt-0.5">Đăng nhập nhanh (Không cần mật khẩu)</div>
+            <p id="sec-mode-desc" class="text-[11px] text-slate-300 mt-1">Khi mở PTOS, chỉ cần bấm nút <b>ĐĂNG NHẬP</b> là vào thẳng hệ thống.</p>
+          </div>
+          <i id="sec-mode-icon" class="fa-solid fa-lock text-2xl text-emerald-400"></i>
+        </div>
+
+        <section class="rounded-2xl border border-slate-700/80 bg-slate-900/90 p-4 space-y-3">
+          <h3 class="text-xs font-black text-cyan-300 uppercase tracking-wide flex items-center gap-2">
+            <i class="fa-solid fa-key"></i> Cài đặt / Đổi mật khẩu đăng nhập
+          </h3>
+          <p class="text-[11px] text-slate-400">Nhập mật khẩu bạn muốn dùng (tối thiểu 4 ký tự). Mật khẩu được mã hóa SHA-256 ngay trên thiết bị.</p>
+          <div class="space-y-2.5">
+            <input id="sec-new-pass" type="password" autocomplete="new-password" placeholder="Nhập mật khẩu mới..."
+              class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 font-mono" />
+            <input id="sec-confirm-pass" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu để xác nhận..."
+              class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 font-mono" />
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="savePTOSCustomPassword()"
+              class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:brightness-110 text-white text-xs font-black transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-floppy-disk"></i> Lưu &amp; Bật mật khẩu
+            </button>
+            <button id="sec-remove-pass-btn" type="button" onclick="removePTOSCustomPassword()"
+              class="py-2.5 px-4 rounded-xl bg-rose-600/20 border border-rose-500/50 hover:bg-rose-600 text-rose-200 hover:text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-trash-can"></i> Xóa mật khẩu
+            </button>
+          </div>
+          <p id="sec-feedback" class="text-[11px] text-slate-400" aria-live="polite"></p>
+        </section>
+
+        <section class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <b class="text-xs text-white block">Thao tác nhanh</b>
+            <span class="text-[10px] text-slate-400">Kiểm tra màn hình đăng nhập hoặc mở trung tâm diệt mã độc PTOS Shield.</span>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="toggleApp('app-security'); toggleApp('app-antivirus');"
+              class="px-3.5 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600 hover:text-white text-xs font-bold transition">
+              <i class="fa-solid fa-shield-virus mr-1"></i> PTOS Shield
+            </button>
+            <button type="button" onclick="toggleApp('app-security'); lockSystem();"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
+              <i class="fa-solid fa-lock mr-1"></i> Khóa ngay
+            </button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <!-- APP: KẾT NỐI MẠNG & CHẾ ĐỘ KHÔNG INTERNET -->
+  <div id="app-connectivity" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md hidden">
+    <section class="glass-panel w-full max-w-2xl max-h-[90vh] rounded-3xl relative border border-emerald-400/40 shadow-2xl flex flex-col overflow-hidden text-slate-200">
+      <header class="shrink-0 flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-700/80 bg-[#081a18]">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-600/30">
+            <i class="fa-solid fa-wifi text-white text-lg"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-emerald-200">ỨNG DỤNG KẾT NỐI PTOS</h2>
+            <p class="text-[10px] text-slate-400">Tự động phát hiện mất mạng &amp; bật chế độ Không Internet để vào dùng ngay</p>
+          </div>
+        </div>
+        <button onclick="toggleApp('app-connectivity')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-500 text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </header>
+
+      <div class="flex-1 min-h-0 overflow-y-auto p-5 space-y-4 bg-[#070d14]">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-2xl border border-slate-700 bg-slate-900/90 p-4">
+            <div class="text-[10px] text-slate-400 uppercase font-bold">Trạng thái mạng thiết bị</div>
+            <div id="conn-hardware-status" class="text-base font-black text-amber-300 mt-1">Đang kiểm tra...</div>
+            <p id="conn-hardware-desc" class="text-[10px] text-slate-400 mt-1">Hệ thống giám sát liên tục kết nối Internet.</p>
+          </div>
+          <div class="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4">
+            <div class="text-[10px] text-emerald-300 uppercase font-bold">Chế độ vận hành PTOS</div>
+            <div id="conn-ptos-mode" class="text-base font-black text-white mt-1">Chế độ Không Internet: BẬT</div>
+            <p id="conn-ptos-desc" class="text-[10px] text-emerald-200/80 mt-1">Tất cả ứng dụng chạy hoàn toàn cục bộ, không cần Wi-Fi.</p>
+          </div>
+        </div>
+
+        <section class="rounded-2xl border border-slate-700/80 bg-slate-900/90 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <b class="text-xs text-white block">Tự động bật Không Internet khi mất Wi-Fi</b>
+              <span class="text-[10px] text-slate-400">Khi phát hiện không có Internet, PTOS tự kích hoạt chế độ Offline để bạn vào dùng bình thường.</span>
+            </div>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-emerald-300">
+              <input id="conn-auto-toggle" type="checkbox" checked onchange="setPTOSAutoOffline(this.checked)" class="w-4 h-4 accent-emerald-500">
+              <span>Tự động</span>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
+            <button type="button" onclick="forcePTOSOfflineMode(true)"
+              class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition">
+              <i class="fa-solid fa-plane mr-1"></i> Bật Không Internet ngay
+            </button>
+            <button type="button" onclick="forcePTOSOfflineMode(false)"
+              class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">
+              <i class="fa-solid fa-globe mr-1"></i> Chế độ Trực tuyến
+            </button>
+            <button type="button" onclick="checkPTOSConnectivityNow(true)"
+              class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition ml-auto">
+              <i class="fa-solid fa-rotate mr-1"></i> Quét lại mạng
+            </button>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+          <h3 class="text-xs font-black text-white mb-2.5 flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i> Ứng dụng sẵn sàng khi Không Internet (100%)
+          </h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[10px] text-slate-300">
+            <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-2.5 py-2">✅ PTOS AI Ultra Bot</div>
+            <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-2.5 py-2">✅ Quay Video 4K/60FPS</div>
+            <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-2.5 py-2">✅ Bảng Tuần Hoàn 118</div>
+            <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-2.5 py-2">✅ Thư viện 20 trò chơi &amp; 3D</div>
+            <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-2.5 py-2">✅ Phòng Thí Nghiệm</div>
+            <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-2.5 py-2">✅ Thời Tiết</div>
+            <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-2.5 py-2">✅ Bản Đồ &amp; Mô Phỏng</div>
+            <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-2.5 py-2">✅ Vẽ Animation Studio</div>
+            <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-2.5 py-2">✅ Code Lab &amp; Tệp PTOS</div>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-black text-slate-300">Nhật ký kết nối</h3>
+            <button type="button" onclick="clearPTOSConnLog()" class="text-[10px] text-slate-500 hover:text-rose-300">Xóa nhật ký</button>
+          </div>
+          <div id="conn-log-list" class="space-y-1.5 max-h-36 overflow-y-auto text-[10px] text-slate-400"></div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+
+  <!-- APP: THIẾT BỊ (CHẾ ĐỘ LAPTOP / PC) -->
+  <div id="app-device" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md hidden">
+    <section class="glass-panel w-full max-w-2xl max-h-[90vh] rounded-3xl relative border border-indigo-400/40 shadow-2xl flex flex-col overflow-hidden text-slate-200">
+      <header class="shrink-0 flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-700/80 bg-[#0c1129]">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-indigo-600/30">
+            <i class="fa-solid fa-laptop text-white text-lg"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-indigo-200">ỨNG DỤNG THIẾT BỊ PTOS</h2>
+            <p class="text-[10px] text-slate-400">Chuyển đổi giao diện PC, Laptop và Điện thoại</p>
+          </div>
+        </div>
+        <button onclick="toggleApp('app-device')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-500 text-white flex items-center justify-center transition" title="Đóng ứng dụng Thiết bị">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </header>
+
+      <div class="flex-1 min-h-0 overflow-y-auto p-5 space-y-4 bg-[#070a18]">
+        <div id="device-status-banner" class="rounded-2xl border border-cyan-500/40 bg-cyan-500/10 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-cyan-300 font-bold">Chế độ hiển thị đang áp dụng</div>
+            <div id="device-active-title" class="text-sm sm:text-base font-black text-white mt-0.5">Chế độ PC (100% — Giữ nguyên)</div>
+            <p id="device-active-desc" class="text-[11px] text-slate-300 mt-1">Giữ nguyên toàn bộ kích thước tiêu chuẩn cho màn hình lớn / máy tính để bàn.</p>
+          </div>
+          <div class="text-right">
+            <span class="text-[10px] text-slate-400 block">Khung hình hiện tại</span>
+            <span id="device-viewport-info" class="text-xs font-mono font-bold text-cyan-300">—</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <button id="device-card-laptop" type="button" onclick="setPTOSDeviceMode('laptop')"
+            class="rounded-2xl border-2 border-slate-700 bg-slate-900/90 hover:border-indigo-400 p-5 text-left transition flex flex-col gap-3 shadow-lg group cursor-pointer">
+            <div class="flex items-center justify-between w-full">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-indigo-300 text-2xl group-hover:scale-105 transition">
+                <i class="fa-solid fa-laptop"></i>
+              </div>
+              <span id="device-badge-laptop" class="px-2.5 py-1 rounded-full text-[10px] font-black bg-slate-800 text-slate-400">CHƯA CHỌN</span>
+            </div>
+            <div>
+              <h3 class="text-base font-black text-white">Chế độ Laptop</h3>
+              <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">Chỉ thu nhỏ các cửa sổ ứng dụng và thanh Dock cho vừa màn hình Laptop; ảnh nền và màn hình chính giữ nguyên 100%.</p>
+            </div>
+            <div class="mt-auto pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] font-bold text-indigo-300">
+              <span>Tỷ lệ thu nhỏ: <b id="device-laptop-pct-label">82%</b></span>
+              <span>Bấm để chọn →</span>
+            </div>
+          </button>
+
+          <button id="device-card-pc" type="button" onclick="setPTOSDeviceMode('pc')"
+            class="rounded-2xl border-2 border-cyan-400 bg-cyan-500/15 p-5 text-left transition flex flex-col gap-3 shadow-lg group cursor-pointer">
+            <div class="flex items-center justify-between w-full">
+              <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 text-2xl group-hover:scale-105 transition">
+                <i class="fa-solid fa-desktop"></i>
+              </div>
+              <span id="device-badge-pc" class="px-2.5 py-1 rounded-full text-[10px] font-black bg-cyan-500 text-slate-950">ĐANG DÙNG</span>
+            </div>
+            <div>
+              <h3 class="text-base font-black text-white">Chế độ PC</h3>
+              <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">Giữ nguyên toàn bộ kích thước gốc (100%), không thu nhỏ — tối ưu cho màn hình PC, desktop hoặc màn hình rời lớn.</p>
+            </div>
+            <div class="mt-auto pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] font-bold text-cyan-300">
+              <span>Tỷ lệ hiển thị: <b>100% (Giữ nguyên)</b></span>
+              <span>Bấm để chọn →</span>
+            </div>
+          </button>
+
+          <button id="device-card-phone" type="button" onclick="setPTOSDeviceMode('phone')"
+            class="rounded-2xl border-2 border-slate-700 bg-slate-900/90 hover:border-fuchsia-400 p-5 text-left transition flex flex-col gap-3 shadow-lg group cursor-pointer">
+            <div class="flex items-center justify-between w-full">
+              <div class="w-12 h-12 rounded-2xl bg-fuchsia-500/20 border border-fuchsia-400/40 flex items-center justify-center text-fuchsia-300 text-2xl group-hover:scale-105 transition">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+              </div>
+              <span id="device-badge-phone" class="px-2.5 py-1 rounded-full text-[10px] font-black bg-slate-800 text-slate-400">CHƯA CHỌN</span>
+            </div>
+            <div>
+              <h3 class="text-base font-black text-white">Chế độ Điện thoại</h3>
+              <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">Mở ứng dụng toàn màn hình, thu gọn thanh Dock và tối ưu vùng chạm cho màn hình điện thoại.</p>
+            </div>
+            <div class="mt-auto pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] font-bold text-fuchsia-300">
+              <span>Giao diện cảm ứng</span>
+              <span>Bấm để chọn →</span>
+            </div>
+          </button>
+        </div>
+
+        <section id="device-laptop-fine-tune" class="rounded-2xl border border-slate-700/80 bg-slate-900/90 p-4 space-y-3 hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <b class="text-xs text-white block">Mức thu nhỏ riêng cho Chế độ Laptop</b>
+              <span class="text-[10px] text-slate-400">Chọn nhanh theo kích thước màn hình Laptop của bạn (mặc định 82%).</span>
+            </div>
+            <span id="device-zoom-readout" class="text-xs font-mono font-black text-indigo-300">82%</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="setPTOSLaptopZoom(0.75)" data-laptop-zoom="0.75" class="device-zoom-preset px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600 text-xs font-bold text-slate-200 transition">75% (13 inch)</button>
+            <button type="button" onclick="setPTOSLaptopZoom(0.80)" data-laptop-zoom="0.80" class="device-zoom-preset px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600 text-xs font-bold text-slate-200 transition">80% (14 inch)</button>
+            <button type="button" onclick="setPTOSLaptopZoom(0.82)" data-laptop-zoom="0.82" class="device-zoom-preset px-3 py-1.5 rounded-xl bg-indigo-600 text-xs font-bold text-white transition">82% (Chuẩn Laptop)</button>
+            <button type="button" onclick="setPTOSLaptopZoom(0.86)" data-laptop-zoom="0.86" class="device-zoom-preset px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600 text-xs font-bold text-slate-200 transition">86% (15.6 inch)</button>
+            <button type="button" onclick="setPTOSLaptopZoom(0.90)" data-laptop-zoom="0.90" class="device-zoom-preset px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600 text-xs font-bold text-slate-200 transition">90% (16 inch)</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL BẢNG TUẦN HOÀN -->
+  <div id="element-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md hidden">
+    <div class="glass-panel w-full max-w-xl rounded-3xl p-6 relative border border-slate-700 shadow-2xl">
+      <button onclick="closeElementModal()" class="absolute top-4 right-4 z-50 w-8 h-8 rounded-full bg-slate-800 hover:bg-red-500 text-slate-300 hover:text-white flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+        <div class="flex flex-col items-center justify-center bg-slate-950/60 rounded-2xl p-4 border border-slate-800">
+          <div class="flex items-center justify-between w-full px-2 mb-2">
+            <span class="text-[11px] font-mono text-cyan-400 font-semibold">Mô hình Bohr</span>
+            <span id="modal-e-count" class="text-[11px] font-mono bg-cyan-950 text-cyan-300 px-2 py-0.5 rounded border border-cyan-800/40">e⁻: 0</span>
+          </div>
+          <div class="relative w-52 h-52 flex items-center justify-center my-2">
+            <div id="bohr-orbits-container" class="absolute inset-0"></div>
+            <div id="bohr-nucleus" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full flex flex-col items-center justify-center text-white font-bold shadow-xl z-20 bg-gradient-to-tr from-purple-600 to-indigo-600">
+              <span id="nuc-symbol" class="text-xs font-black leading-tight">H</span>
+              <span id="nuc-z" class="text-[8px] text-amber-200 font-mono leading-none">1p⁺</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-3 text-xs">
+          <div id="modal-radiation-warning" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-green-500/15 border border-green-500/40 text-green-300 text-xs font-semibold">
+            <i class="fa-solid fa-radiation text-sm text-green-400"></i>
+            <span>Kim loại phóng xạ!</span>
+          </div>
+
+          <div class="flex items-baseline gap-3">
+            <h2 id="modal-name" class="text-xl font-black text-white">Hydrogen</h2>
+            <span id="modal-symbol" class="text-base font-mono font-bold text-cyan-400">H</span>
+            <span id="modal-number" class="text-xs font-mono text-slate-400">#1</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2 rounded-xl bg-slate-900 border border-slate-800">
+              <span class="text-slate-400 block text-[9px] uppercase font-mono">Khối lượng (u)</span>
+              <span id="modal-mass" class="text-slate-100 font-semibold text-sm">1.008</span>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-900 border border-slate-800">
+              <span class="text-slate-400 block text-[9px] uppercase font-mono">Phân loại</span>
+              <span id="modal-group-name" class="text-cyan-300 font-semibold text-xs truncate block">-</span>
+            </div>
+          </div>
+
+          <div class="p-2 rounded-xl bg-slate-900 border border-slate-800">
+            <span class="text-slate-400 block text-[9px] uppercase font-mono mb-1">Cấu hình electron</span>
+            <span id="modal-electron-config" class="font-mono text-cyan-300 text-xs font-semibold">1s¹</span>
+          </div>
+
+          <button onclick="copyElementData()" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center justify-center gap-2 transition mt-1">
+            <i class="fa-regular fa-copy"></i> <span>Sao chép thông tin</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-modal" class="fixed top-6 right-6 z-50 flex items-center gap-3 py-2.5 px-4 rounded-xl glass-panel text-white text-xs border border-cyan-500/40 shadow-2xl transition-all duration-300 transform translate-y-[-150%] pointer-events-none">
+    <i class="fa-solid fa-circle-check text-cyan-400 text-sm"></i>
+    <span id="toast-message">Thông báo</span>
+  </div>
+
+  <script src="./assets/js/07-desktop-application.js"></script>
+
+  
+  <script id="ptos-v114-window-manager" src="./assets/js/08-window-manager.js"></script>
+
+  <script id="nexora-brand-layer" src="./assets/js/09-brand-layer.js"></script>
+
+
+  <!-- NEXORA IDLE SLEEP SCREEN -->
+  <section id="nexora-sleep-screen" class="hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="nexora-sleep-title">
+    <div id="nexora-sleep-card">
+      <div style="font-size:42px;line-height:1;margin-bottom:22px;color:#a5f3fc;" aria-hidden="true">☾</div>
+      <h2 id="nexora-sleep-title">NEXORA OS đang ngủ</h2>
+      <p>Hệ thống đã tạm nghỉ sau 20 phút không hoạt động.<br>Chạm hoặc nhấn phím để đánh thức.</p>
+      <button id="nexora-wake-button" type="button">ĐÁNH THỨC NEXORA</button>
+    </div>
+  </section>
+
+  <script id="nexora-startup-sleep-controller" src="./assets/js/10-sleep-controller.js"></script>
+
+
+<script id="nexora-real-boot-sequence" src="./assets/js/11-boot-sequence.js"></script>
+
+<!-- NEXORA OS BUILT-IN APP: ACHIEVEMENTS -->
+  <div id="app-achievements" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/90 backdrop-blur-md hidden" aria-label="Thành tựu NEXORA">
+    <section class="w-full max-w-3xl h-[min(78vh,680px)] rounded-2xl border border-amber-400/25 bg-[#090f1d] text-slate-100 shadow-2xl overflow-hidden flex flex-col">
+      <header class="shrink-0 flex items-center gap-3 px-5 py-5 border-b border-slate-700/80 bg-gradient-to-r from-slate-900 to-[#17223a]">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center bg-gradient-to-br from-amber-400 to-orange-700 text-white text-xl"><i class="fa-solid fa-trophy"></i></div>
+        <div class="min-w-0"><div class="text-[9px] tracking-[.22em] font-black text-amber-300">NEXORA OS · REWARDS</div><h2 class="text-xl font-black text-white">Thành tựu NEXORA</h2><p class="text-[10px] text-slate-400">Khám phá bí mật, chinh phục thử thách và mở khóa giao diện hiếm.</p></div>
+      </header>
+      <div id="nexora-achievements-content" class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6"></div>
+    </section>
+  </div>
+
+  <!-- NEXORA OS BUILT-IN APP: ACHIEVEMENT-UNLOCKED THEME CHANGER -->
+  <div id="app-theme-changer" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/90 backdrop-blur-md hidden" aria-label="Đổi màu màn hình NEXORA">
+    <section class="w-full max-w-3xl h-[min(78vh,680px)] rounded-2xl border border-rose-400/25 bg-[#090f1d] text-slate-100 shadow-2xl overflow-hidden flex flex-col">
+      <header class="shrink-0 flex items-center gap-3 px-5 py-5 border-b border-slate-700/80 bg-gradient-to-r from-slate-900 to-[#251528]">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center bg-gradient-to-br from-rose-500 to-violet-700 text-white text-xl"><i class="fa-solid fa-palette"></i></div>
+        <div class="min-w-0"><div class="text-[9px] tracking-[.22em] font-black text-rose-300">NEXORA OS · PERSONALIZATION</div><h2 class="text-xl font-black text-white">Đổi màu màn hình</h2><p class="text-[10px] text-slate-400">Chọn giao diện đã mở khóa cho toàn bộ NEXORA OS.</p></div>
+      </header>
+      <div id="nexora-theme-changer-content" class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6"></div>
+    </section>
+  </div>
+
+  <!-- NEXORA OS SECRET REWARD APP: VIETNAM COLOR STUDIO -->
+  <div id="app-color-studio" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/90 backdrop-blur-md hidden" aria-label="Chỉnh màu màn hình NEXORA">
+    <section class="w-full max-w-3xl h-[min(78vh,680px)] rounded-2xl border border-emerald-400/25 bg-[#090f1d] text-slate-100 shadow-2xl overflow-hidden flex flex-col">
+      <header class="shrink-0 flex items-center gap-3 px-5 py-5 border-b border-emerald-400/20 bg-gradient-to-r from-slate-900 to-[#0b2b2a]">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center bg-gradient-to-br from-emerald-500 to-cyan-700 text-white text-xl"><i class="fa-solid fa-swatchbook"></i></div>
+        <div class="min-w-0"><div class="text-[9px] tracking-[.22em] font-black text-emerald-300">NEXORA OS · COLOR STUDIO</div><h2 class="text-xl font-black text-white">Chỉnh màu màn hình</h2><p class="text-[10px] text-slate-300">Tạo bảng màu riêng cho giao diện NEXORA.</p></div>
+      </header>
+      <div id="nexora-color-studio-content" class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6"></div>
+    </section>
+  </div>
+
+  <!-- NEXORA COLOR VISION APP PAYLOAD: installed only after App Store download -->
+  <div id="app-color-vision" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/90 backdrop-blur-md hidden" aria-label="Ứng dụng Mù màu NEXORA">
+    <section class="w-full max-w-5xl h-[min(90vh,860px)] rounded-2xl border border-rose-400/25 bg-[#080f1d] text-slate-100 shadow-2xl overflow-hidden flex flex-col">
+      <header class="shrink-0 flex items-center gap-3 px-4 sm:px-5 py-3 border-b border-slate-700/80 bg-gradient-to-r from-slate-900 via-[#142033] to-[#15302c]">
+        <div class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center bg-gradient-to-br from-rose-500 to-emerald-600 text-white text-xl"><i class="fa-solid fa-eye"></i></div>
+        <div class="min-w-0 flex-1"><div class="text-[9px] tracking-[.22em] font-black text-rose-300">NEXORA OS · COLOR VISION LAB</div><h2 class="text-lg sm:text-xl font-black text-white">Mù màu – Trung tâm thị giác màu</h2><p class="text-[10px] text-slate-300">Luyện tập · Mô phỏng · Độ tương phản · Hướng dẫn</p></div>
+        <span class="hidden sm:inline-flex rounded-full border border-emerald-400/20 bg-emerald-500/10 px-3 py-1 text-[9px] font-black text-emerald-300">XỬ LÝ TRÊN THIẾT BỊ</span>
+      </header>
+      <div class="shrink-0 grid grid-cols-2 lg:grid-cols-4 gap-2 p-3 sm:p-4 border-b border-slate-800 bg-[#0a1424]">
+        <button type="button" onclick="nexoraColorVisionSetMode('test')" id="nexora-cv-tab-test" class="rounded-xl border border-cyan-300/40 bg-cyan-500/15 px-3 py-2.5 text-left transition"><span class="flex items-center gap-2 text-xs font-black text-cyan-200"><i class="fa-solid fa-clipboard-check"></i> Luyện nhận biết</span><span class="block mt-1 text-[9px] text-slate-300">12 câu, có kết quả</span></button>
+        <button type="button" onclick="nexoraColorVisionSetMode('simulate')" id="nexora-cv-tab-simulate" class="rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2.5 text-left transition"><span class="flex items-center gap-2 text-xs font-black text-violet-200"><i class="fa-solid fa-palette"></i> Mô phỏng màu</span><span class="block mt-1 text-[9px] text-slate-300">Protan · Deutan</span></button>
+        <button type="button" onclick="nexoraColorVisionSetMode('contrast')" id="nexora-cv-tab-contrast" class="rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2.5 text-left transition"><span class="flex items-center gap-2 text-xs font-black text-emerald-200"><i class="fa-solid fa-circle-half-stroke"></i> Độ tương phản</span><span class="block mt-1 text-[9px] text-slate-300">Kiểm tra chữ và nền</span></button>
+        <button type="button" onclick="nexoraColorVisionSetMode('guide')" id="nexora-cv-tab-guide" class="rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2.5 text-left transition"><span class="flex items-center gap-2 text-xs font-black text-amber-200"><i class="fa-solid fa-book-open"></i> Hướng dẫn</span><span class="block mt-1 text-[9px] text-slate-300">Giải thích dễ hiểu</span></button>
+      </div>
+      <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5">
+        <section id="nexora-cv-test-panel" class="space-y-4">
+          <div class="rounded-xl border border-cyan-400/20 bg-[#0e1b2d] p-3 sm:p-4">
+            <div class="flex items-start gap-3"><span class="w-9 h-9 shrink-0 rounded-lg bg-cyan-500/10 text-cyan-200 flex items-center justify-center"><i class="fa-solid fa-circle-info"></i></span><div><h3 class="text-sm font-black text-white">Bài luyện nhận biết màu – 12 câu</h3><p class="mt-1 text-[10px] leading-relaxed text-slate-300">Nhìn ô màu mẫu rồi chọn ô giống nhất. Vị trí đáp án được xáo trộn khi làm lại. Hãy dùng màn hình ở chế độ màu bình thường, tắt bộ lọc màu ban đêm nếu có.</p></div></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3 text-[10px]"><div class="rounded-lg bg-slate-900/70 p-2"><b class="text-cyan-200">Bước 1</b><p class="text-slate-300 mt-1">Nhìn màu mẫu.</p></div><div class="rounded-lg bg-slate-900/70 p-2"><b class="text-cyan-200">Bước 2</b><p class="text-slate-300 mt-1">Chọn màu giống nhất.</p></div><div class="rounded-lg bg-slate-900/70 p-2"><b class="text-cyan-200">Bước 3</b><p class="text-slate-300 mt-1">Xem điểm và câu trả lời.</p></div></div>
+          </div>
+          <div id="nexora-cv-test-content" class="rounded-2xl border border-slate-700 bg-[#0d192a] p-4 sm:p-6 min-h-[300px]"></div>
+          <div class="rounded-xl border border-amber-400/20 bg-amber-500/5 p-3 text-[10px] leading-relaxed text-amber-100/90"><i class="fa-solid fa-triangle-exclamation mr-1 text-amber-300"></i><b>Lưu ý:</b> Đây là bài luyện/tự kiểm tra không chuẩn hóa, không thể xác định bạn có mù màu hay không và không nhận diện chính xác loại mù màu. Kết quả bị ảnh hưởng bởi màn hình, độ sáng và ánh sáng xung quanh. Muốn đánh giá y khoa, hãy khám mắt và làm kiểm tra chuẩn hóa như Ishihara theo hướng dẫn chuyên môn.</div>
+        </section>
+        <section id="nexora-cv-simulate-panel" class="hidden space-y-4">
+          <div class="rounded-xl border border-violet-400/20 bg-[#14152b] p-3 sm:p-4"><h3 class="text-sm font-black text-white">Xem màu có thể thay đổi như thế nào</h3><p class="mt-1 text-[10px] leading-relaxed text-slate-300">Chọn một kiểu mô phỏng hoặc tải ảnh của bạn. Xử lý diễn ra ngay trên thiết bị; ảnh không được gửi lên máy chủ. Mô phỏng chỉ gần đúng, không đại diện chính xác cho mọi người.</p></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" onclick="nexoraColorVisionSetSimulation('normal')" data-cv-sim="normal" class="rounded-xl border border-cyan-300/40 bg-cyan-500/15 p-3 text-left"><span class="block text-xs font-black text-cyan-200">Màu bình thường</span><span class="block mt-1 text-[9px] text-slate-300">Ảnh gốc, không biến đổi</span></button>
+            <button type="button" onclick="nexoraColorVisionSetSimulation('protan')" data-cv-sim="protan" class="rounded-xl border border-slate-700 bg-slate-900/70 p-3 text-left"><span class="block text-xs font-black text-rose-200">Protan · giảm cảm nhận đỏ</span><span class="block mt-1 text-[9px] text-slate-300">Mô phỏng dạng đỏ yếu/khuyết</span></button>
+            <button type="button" onclick="nexoraColorVisionSetSimulation('deutan')" data-cv-sim="deutan" class="rounded-xl border border-slate-700 bg-slate-900/70 p-3 text-left"><span class="block text-xs font-black text-emerald-200">Deutan · giảm cảm nhận xanh lá</span><span class="block mt-1 text-[9px] text-slate-300">Mô phỏng dạng xanh lá yếu/khuyết</span></button>
+          </div>
+          <div class="rounded-2xl border border-slate-700 bg-[#0b1728] p-3 sm:p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div><h3 class="text-xs font-black text-white">Khung xem trước</h3><p id="nexora-cv-sim-label" class="mt-1 text-[9px] text-cyan-200">Đang xem: Màu bình thường</p></div><div class="flex flex-wrap gap-2"><label class="cursor-pointer rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-[10px] font-bold text-slate-100 hover:bg-slate-700"><i class="fa-solid fa-image mr-1"></i>Chọn ảnh<input type="file" accept="image/*" class="hidden" onchange="nexoraColorVisionLoadImage(event)"></label><button type="button" onclick="nexoraColorVisionResetSample()" class="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-[10px] font-bold text-slate-100 hover:bg-slate-700">Dùng ảnh mẫu</button><button type="button" onclick="nexoraColorVisionDownloadImage()" class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-[10px] font-bold text-emerald-100 hover:bg-emerald-500/20"><i class="fa-solid fa-download mr-1"></i>Lưu ảnh PNG</button></div></div>
+            <canvas id="nexora-cv-canvas" width="1100" height="620" class="block w-full h-auto rounded-xl border border-slate-700 bg-slate-950" aria-label="Ảnh xem trước mô phỏng màu"></canvas>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2"><label for="nexora-cv-intensity" class="text-[10px] font-bold text-slate-300">Mức mô phỏng</label><span id="nexora-cv-intensity-value" class="text-[10px] font-black text-cyan-200">100%</span></div><input id="nexora-cv-intensity" type="range" min="0" max="100" value="100" step="5" class="mt-2 w-full accent-cyan-400" oninput="nexoraColorVisionSetIntensity(this.value)">
+            <p id="nexora-cv-image-name" class="mt-2 text-[9px] text-slate-400">Đang dùng bảng màu minh họa có sẵn.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><article class="rounded-xl border border-rose-400/20 bg-rose-500/5 p-3"><h4 class="text-xs font-black text-rose-200">Protan</h4><p class="mt-1 text-[10px] leading-relaxed text-slate-300">Liên quan đến tế bào nón L nhạy với bước sóng dài. Một số sắc đỏ có thể tối hơn hoặc khó phân biệt với xanh lá/nâu.</p></article><article class="rounded-xl border border-emerald-400/20 bg-emerald-500/5 p-3"><h4 class="text-xs font-black text-emerald-200">Deutan</h4><p class="mt-1 text-[10px] leading-relaxed text-slate-300">Liên quan đến tế bào nón M nhạy với bước sóng trung bình. Một số sắc đỏ, xanh lá, nâu và cam có thể gần nhau hơn.</p></article></div>
+        </section>
+        <section id="nexora-cv-contrast-panel" class="hidden space-y-4">
+          <div class="rounded-xl border border-emerald-400/20 bg-[#0d211f] p-3 sm:p-4"><h3 class="text-sm font-black text-white">Kiểm tra độ tương phản chữ và nền</h3><p class="mt-1 text-[10px] leading-relaxed text-slate-300">Công cụ này giúp kiểm tra xem chữ có đủ nổi bật so với nền hay không. Hữu ích khi thiết kế giao diện dễ đọc cho nhiều người.</p></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="rounded-xl border border-slate-700 bg-slate-900/70 p-3"><span class="block text-[10px] font-bold text-slate-300 mb-2">Màu chữ</span><div class="flex items-center gap-3"><input id="nexora-cv-fg" type="color" value="#ffffff" class="w-12 h-10 rounded cursor-pointer" oninput="nexoraColorVisionUpdateContrast()"><code id="nexora-cv-fg-label" class="text-xs text-white">#FFFFFF</code></div></label>
+            <label class="rounded-xl border border-slate-700 bg-slate-900/70 p-3"><span class="block text-[10px] font-bold text-slate-300 mb-2">Màu nền</span><div class="flex items-center gap-3"><input id="nexora-cv-bg" type="color" value="#142033" class="w-12 h-10 rounded cursor-pointer" oninput="nexoraColorVisionUpdateContrast()"><code id="nexora-cv-bg-label" class="text-xs text-white">#142033</code></div></label>
+          </div>
+          <div class="flex flex-wrap gap-2"><button type="button" onclick="nexoraColorVisionContrastPreset('#ffffff','#142033')" class="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-[10px] font-bold text-slate-200">Trắng trên xanh đậm</button><button type="button" onclick="nexoraColorVisionContrastPreset('#111827','#f8fafc')" class="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-[10px] font-bold text-slate-200">Đen trên trắng</button><button type="button" onclick="nexoraColorVisionContrastPreset('#fef08a','#312e81')" class="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-[10px] font-bold text-slate-200">Vàng trên tím</button><button type="button" onclick="nexoraColorVisionSwapContrast()" class="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-2 text-[10px] font-bold text-cyan-100">Đổi chỗ màu</button></div>
+          <div id="nexora-cv-contrast-preview" class="rounded-2xl border border-slate-600 p-5 sm:p-8" style="background:#142033;color:#ffffff"><div class="text-2xl sm:text-3xl font-black">NEXORA OS</div><p class="mt-2 text-sm">Đây là ví dụ xem trước độ rõ của chữ trên nền.</p><span class="mt-4 inline-block rounded-lg border border-current/30 px-3 py-2 text-xs font-bold">Nút minh họa</span></div>
+          <div class="rounded-xl border border-slate-700 bg-slate-900/80 p-4"><div class="flex items-end justify-between gap-3"><div><div class="text-[9px] tracking-widest font-black text-slate-400">TỶ LỆ TƯƠNG PHẢN</div><div id="nexora-cv-contrast-ratio" class="mt-1 text-4xl font-black text-white tabular-nums">—</div></div><div id="nexora-cv-contrast-grade" class="rounded-lg px-3 py-2 text-xs font-black bg-slate-800 text-slate-200">Đang tính</div></div><p id="nexora-cv-contrast-detail" class="mt-3 text-[10px] leading-relaxed text-slate-300"></p><p class="mt-3 text-[9px] text-slate-500">Tham chiếu WCAG: chữ thường AA ≥ 4,5:1; AAA ≥ 7:1. Chữ lớn AA ≥ 3:1. Đây là công cụ hỗ trợ thiết kế, không đánh giá sức khỏe mắt.</p></div>
+        </section>
+        <section id="nexora-cv-guide-panel" class="hidden space-y-4">
+          <div class="rounded-xl border border-amber-400/20 bg-[#241d10] p-3 sm:p-4"><h3 class="text-sm font-black text-white">Mù màu là gì?</h3><p class="mt-1 text-[10px] leading-relaxed text-slate-200">Rối loạn sắc giác là tình trạng mắt nhận biết hoặc phân biệt một số màu khác với đa số mọi người. Không phải ai cũng nhìn thế giới thành đen trắng; nhiều người vẫn thấy nhiều màu nhưng một số cặp màu khó phân biệt.</p></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><article class="rounded-xl border border-rose-400/20 bg-rose-500/5 p-4"><div class="text-xs font-black text-rose-200">Protan · nhóm đỏ</div><p class="mt-2 text-[10px] leading-relaxed text-slate-300">Giảm hoặc mất chức năng tế bào nón L. Có thể khó phân biệt đỏ với một số sắc xanh lá, nâu; đỏ đôi khi trông tối hơn.</p></article><article class="rounded-xl border border-emerald-400/20 bg-emerald-500/5 p-4"><div class="text-xs font-black text-emerald-200">Deutan · nhóm xanh lá</div><p class="mt-2 text-[10px] leading-relaxed text-slate-300">Giảm hoặc mất chức năng tế bào nón M. Có thể khó phân biệt một số sắc xanh lá, đỏ, nâu và cam.</p></article></div>
+          <div class="rounded-xl border border-slate-700 bg-slate-900/70 p-4"><h4 class="text-xs font-black text-white">Mẹo giúp giao diện dễ nhìn hơn</h4><ul class="mt-2 space-y-2 text-[10px] leading-relaxed text-slate-300 list-disc pl-5"><li>Đừng dùng màu sắc làm dấu hiệu duy nhất; thêm chữ, biểu tượng hoặc hình dạng.</li><li>Dùng đường viền, hoa văn hoặc nhãn để phân biệt trạng thái.</li><li>Chọn chữ và nền có độ tương phản cao.</li><li>Cho phép người dùng tự chọn màu và không ép buộc phân biệt đỏ–xanh lá.</li></ul></div>
+          <div class="rounded-xl border border-amber-400/20 bg-amber-500/5 p-3 text-[10px] leading-relaxed text-amber-100/90"><b>Quan trọng:</b> Ứng dụng không chẩn đoán bệnh. Nếu khó phân biệt màu mới xuất hiện, thay đổi đột ngột hoặc chỉ xảy ra ở một mắt, hãy đi khám chuyên khoa mắt sớm.</div>
+        </section>
+      </div>
+      <footer class="shrink-0 border-t border-slate-800 bg-[#091321] px-4 py-2 flex items-center justify-between gap-2"><span class="text-[9px] text-slate-400">NEXORA COLOR VISION LAB · Hỗ trợ thị giác</span><button type="button" onclick="toggleApp('app-color-vision')" class="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-[10px] font-bold text-slate-200 hover:bg-slate-700">Đóng</button></footer>
+    </section>
+  </div>
+
+  <!-- NEXORA OS BUILT-IN APP: SETTINGS -->
+  <div id="app-settings" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#020617]/90 backdrop-blur-md hidden" aria-label="Cài đặt NEXORA OS">
+    <section class="w-full max-w-3xl h-[min(76vh,650px)] rounded-2xl border border-slate-700 bg-[#0b1222] text-slate-100 shadow-2xl overflow-hidden flex flex-col">
+      <div class="shrink-0 flex items-center gap-3 px-5 py-5 border-b border-slate-700/80 bg-gradient-to-r from-slate-900 to-[#10223a]">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center bg-gradient-to-br from-slate-500 to-slate-800 text-white text-xl"><i class="fa-solid fa-gear"></i></div>
+        <div><div class="text-[9px] tracking-[.22em] font-black text-cyan-300">NEXORA OS · SYSTEM</div><h2 class="text-xl font-black text-white">Cài đặt</h2><p class="text-[10px] text-slate-400">Tùy chỉnh hiệu ứng và trải nghiệm hệ điều hành</p></div>
+      </div>
+      <div class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-4">
+        <section class="rounded-2xl border border-cyan-400/20 bg-[#101d32] p-4 sm:p-5">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 shrink-0 rounded-xl bg-cyan-400/10 border border-cyan-300/20 text-cyan-200 flex items-center justify-center"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <div class="min-w-0 flex-1">
+              <h3 class="text-sm font-bold text-white">Animation ứng dụng</h3>
+              <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">Hiệu ứng xuất hiện khi mở cửa sổ ứng dụng và thu lại khi đóng. Cài đặt này áp dụng cho các ứng dụng trong NEXORA OS.</p>
+            </div>
+          </div>
+          <div class="mt-5 flex items-center justify-between gap-4 rounded-xl border border-slate-700 bg-slate-950/50 p-3 sm:p-4">
+            <div class="min-w-0"><label for="nexora-app-motion-toggle" class="text-sm font-bold text-white cursor-pointer">Bật animation khi mở/đóng ứng dụng</label><p id="nexora-app-motion-status" class="text-[10px] text-emerald-300 mt-1" role="status">Đang bật · mục tiêu 60 FPS · chuyển động liên tục</p></div>
+            <label class="relative inline-flex items-center shrink-0 cursor-pointer" aria-label="Bật hoặc tắt animation ứng dụng">
+              <input id="nexora-app-motion-toggle" type="checkbox" class="sr-only peer" checked>
+              <span class="w-12 h-7 rounded-full bg-slate-700 peer-checked:bg-cyan-500 transition-colors duration-200"></span>
+              <span class="absolute left-1 top-1 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200 peer-checked:translate-x-5"></span>
+            </label>
+          </div>
+          <div class="mt-3 grid grid-cols-2 gap-2">
+            <div class="rounded-xl border border-slate-700 bg-slate-950/40 p-3"><div class="text-[9px] text-slate-500 uppercase tracking-wider">Tốc độ mục tiêu</div><div class="text-xl font-black text-cyan-200 tabular-nums">60 FPS</div></div>
+            <div class="rounded-xl border border-slate-700 bg-slate-950/40 p-3"><div class="text-[9px] text-slate-500 uppercase tracking-wider">Thời lượng mỗi chiều</div><div class="text-xl font-black text-white tabular-nums">~0,52 giây</div></div>
+          </div>
+          <p class="text-[9px] text-slate-500 mt-3">Hiệu ứng dùng chuyển động liên tục, tối ưu transform và opacity theo mục tiêu 60 FPS. FPS thực tế phụ thuộc tần số quét màn hình, trình duyệt và hiệu năng thiết bị.</p>
+        </section>
+        <div class="rounded-xl border border-slate-700/70 bg-slate-900/60 p-3 flex items-center gap-2 text-[10px] text-slate-400"><i class="fa-solid fa-hard-drive text-cyan-300"></i><span>Lựa chọn được lưu trên thiết bị này và tự áp dụng khi mở NEXORA OS lần tiếp theo.</span></div>
+      </div>
+    </section>
+  </div>
+
+
+  
+
+  
+
+  <script id="nexora-settings-and-app-motion" src="./assets/js/12-settings-motion.js"></script>
+
+
+
+
+
+<script id="nexora-v137-lock-wait-clock" src="./assets/js/13-lock-clock.js"></script>
+
+
+<script id="nexora-achievements-and-theme-unlocks" src="./assets/js/14-achievements-themes.js"></script>
+
+
+
+
+
+
+<script id="nexora-color-vision-app-v144" src="./assets/js/15-color-vision-lab.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script id="nexora-v158-background-frame-throttle" src="./assets/js/16-frame-throttle.js"></script>
+
+
+
+
+
+<script id="nexora-v166-youtube-video-link-library" src="./assets/js/17-video-library.js"></script>
+
 </body>
+
+
+
+
+
+
 </html>

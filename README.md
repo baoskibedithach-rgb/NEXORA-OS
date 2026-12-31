@@ -1,12 +1,18 @@
-# NEXORA OS v1.6.8
+# NEXORA OS v1.7.0 — Modular Codebase
 
-NEXORA OS v1.6.8 static web app. `index.html` loads the app source in ordered text chunks (`app.part01`–`app.part20`) so the full app can be published through GitHub Pages.
+This experimental branch reorganizes the v1.6.8 application into a static GitHub Pages layout.
 
+## Structure
 
-Latest Video Library update: auto-connect on Enter/change, selected-range looping, and fullscreen playback controls.
+- `index.html`: full application document served directly by GitHub Pages.
+- `assets/css/nexora.css`: consolidated CSS from the original 36 style blocks, in original cascade order.
+- `assets/js/01-*.js` through `17-*.js`: extracted runtime scripts, loaded as classic scripts in their original document positions and order to preserve global functions and inline event handlers.
+- `app.part01`–`app.part20`: retained as legacy source fragments for comparison and recovery; the new page does not load them.
 
+## Deployment
 
-Video wallpaper update: the Video Library can now set a linked YouTube/MP4/WebM clip as the NEXORA desktop background, with precise start-to-end looping and an option to restore the default NEXORA animated background. Uploaded local video clips can also be used as a wallpaper and restored from IndexedDB.
+The existing GitHub Pages workflow can publish the repository root; no runtime server is required.
 
+## Compatibility note
 
-NEXORA OS v1.6.8 fixes hidden video/YouTube wallpaper player layers overriding the hidden state and keeps the existing animated background visible until the replacement video is actually playing.
+This is a low-risk source-layout refactor, not a complete Blazor/C# port. Existing JavaScript behavior is retained intentionally while the app is split into maintainable files. A full framework migration should follow only after each feature has an equivalent component and passes tests.
