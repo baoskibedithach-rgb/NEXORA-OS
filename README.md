@@ -24,3 +24,10 @@ The validation workflow runs `node --check` over every JavaScript file and verif
 - The Screen Recorder has been moved into `assets/js/features/screen-recorder.js`.
 - Public function names remain unchanged so the existing recorder controls and inline handlers keep their contract.
 - The recorder module loads immediately after the desktop runtime and before user interaction is possible.
+
+
+## Night Ward extraction
+
+- Night Ward gameplay and its bundled offline 3D renderer now live in `assets/js/features/night-ward-3d.js`.
+- The Night Ward feature is loaded before the desktop runtime because the game registry references `playHorror3D` during startup.
+- The desktop runtime keeps its existing game registry and calls the same public feature function.
