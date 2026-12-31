@@ -7640,7 +7640,7 @@
       const canvas=document.getElementById('h3-canvas');if(!canvas||!window.THREE)return;
       const T=THREE,scene=new T.Scene();scene.background=new T.Color(0x03060a);scene.fog=new T.FogExp2(0x03060a,.0082);
       const camera=new T.PerspectiveCamera(66,1,.1,300);camera.position.set(0,1.68,12);
-      const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:"high-performance",depth:true,stencil:false,preserveDrawingBuffer:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,.68));renderer.shadowMap.enabled=false;
+      const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:"high-performance",depth:true,stencil:false,preserveDrawingBuffer:false});renderer.setPerformanceLevel(renderer.gl?2:0);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,renderer.gl?.70:.46));renderer.shadowMap.enabled=false;
       if(renderer.info)renderer.info.autoReset=true;
       if('outputColorSpace' in renderer&&T.SRGBColorSpace)renderer.outputColorSpace=T.SRGBColorSpace;
       const hemi=new T.HemisphereLight(0x91a9c1,0x090b10,.34);scene.add(hemi);
@@ -8017,23 +8017,27 @@
         const renderCost=performance.now()-renderStarted;
         // Adaptive render scale responds to actual render cost; it never changes the game's
         // simulation speed or falsely reports a target FPS as achieved FPS.
-        if(t-lastQualityAdjust>1100){
-          if(renderCost>14){slowRenderFrames++;fastRenderFrames=0;}
+        if(t-lastQualityAdjust>650){
+          if(renderCost>38){slowRenderFrames+=2;fastRenderFrames=0;}
+          else if(renderCost>20){slowRenderFrames++;fastRenderFrames=0;}
           else if(renderCost<8){fastRenderFrames++;slowRenderFrames=0;}
           else{slowRenderFrames=Math.max(0,slowRenderFrames-1);fastRenderFrames=0;}
-          if(slowRenderFrames>=4&&renderer.pixelRatio>.42){
-            renderer.setPixelRatio(Math.max(.42,renderer.pixelRatio-.08));resize();
-            slowRenderFrames=0;lastQualityAdjust=t;
-          }else if(fastRenderFrames>=150&&renderer.pixelRatio<.92){
-            renderer.setPixelRatio(Math.min(.92,renderer.pixelRatio+.04));resize();
-            fastRenderFrames=0;lastQualityAdjust=t;
+          if(slowRenderFrames>=2&&renderer.pixelRatio>.38){
+            const nextScale=Math.max(.38,renderer.pixelRatio-(renderCost>38?.16:.10));
+            renderer.setPixelRatio(nextScale);
+            if(renderer.performanceLevel>0)renderer.setPerformanceLevel(renderer.performanceLevel-1);
+            resize();slowRenderFrames=0;lastQualityAdjust=t;
+          }else if(fastRenderFrames>=120&&renderer.pixelRatio<.82){
+            renderer.setPixelRatio(Math.min(.82,renderer.pixelRatio+.03));
+            if(renderer.performanceLevel<2)renderer.setPerformanceLevel(renderer.performanceLevel+1);
+            resize();fastRenderFrames=0;lastQualityAdjust=t;
           }
         }
         fpsWindowFrames++;if(!fpsWindowStart)fpsWindowStart=t;
         if(t-fpsWindowStart>=500){
           const fps=Math.round(fpsWindowFrames*1000/(t-fpsWindowStart));
           const fpsEl=document.getElementById('h3-fps');
-          if(fpsEl){fpsEl.textContent=String(fps);fpsEl.style.color=fps>=55?'#86efac':fps>=45?'#fbbf24':'#fca5a5';}
+          if(fpsEl){fpsEl.textContent=String(fps)+' FPS · '+renderer.backend;fpsEl.style.color=fps>=55?'#86efac':fps>=45?'#fbbf24':'#fca5a5';}
           fpsWindowFrames=0;fpsWindowStart=t;
         }
         horror3D.raf=requestAnimationFrame(tick);
@@ -10077,7 +10081,7 @@ for so in range(1, 11):
           // so the game's renderer.info.autoReset assignment cannot abort startup.
           this.info={autoReset:true,render:{calls:0,triangles:0,points:0,lines:0},memory:{geometries:0,textures:0}};
           this.shadowMap={enabled:false,type:null};this.pixelRatio=1;this._frame=0;this._dust=Array.from({length:18},(_,i)=>({x:((i*73)%997)/997,y:((i*193)%991)/991,r:.35+(i%4)*.2,a:.08+(i%5)*.025,s:.0005+(i%7)*.00018}));
-          this._geometryCache=new Map();this._glProgram=null;this._glBuffer=null;
+          this._geometryCache=new Map();this._glProgram=null;this._glBuffer=null;this._frameData=new Float32Array(131072);this._frameLength=0;this._canvasRenderDistance=72;this._canvasFaceLimit=1800;this.backend=this.gl?"WebGL":"Canvas2D";this.performanceLevel=2;
           if(this.gl)this._initWebGL();
         }
         _initWebGL(){
@@ -10119,11 +10123,11 @@ for so in range(1, 11):
         _renderWebGL(scene,camera){
           const gl=this.gl,w=this.domElement.width,h=this.domElement.height;if(!gl||!w||!h)return;
           this._frame++;gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(this._glProgram);
-          const data=[];const tan=Math.tan(((camera.fov||66)*Math.PI/180)*.5),aspect=w/h,near=.14,far=300;
+          let frameData=this._frameData,frameLength=0;const push8=(a,b,c,d,e,f,g,h)=>{const need=frameLength+8;if(need>frameData.length){let size=frameData.length;while(size<need)size*=2;const grown=new Float32Array(size);grown.set(frameData);frameData=grown;this._frameData=grown;}frameData[frameLength++]=a;frameData[frameLength++]=b;frameData[frameLength++]=c;frameData[frameLength++]=d;frameData[frameLength++]=e;frameData[frameLength++]=f;frameData[frameLength++]=g;frameData[frameLength++]=h;};const tan=Math.tan(((camera.fov||66)*Math.PI/180)*.5),aspect=w/h,near=.14,far=300;
           const cy=Math.cos(camera.rotation.y||0),sy=Math.sin(camera.rotation.y||0),cp=Math.cos(-(camera.rotation.x||0)),sp=Math.sin(-(camera.rotation.x||0));
           const camX=camera.position.x,camY=camera.position.y,camZ=camera.position.z;
           const clip=(x,y,z)=>{const dx=x-camX,dy=y-camY,dz=z-camZ;const rx=dx*cy-dz*sy,rz1=dx*sy+dz*cy,ry=dy*cp-rz1*sp,rz=dy*sp+rz1*cp,depth=-rz;if(depth<=near||depth>=far)return null;const inv=1/depth;return[(rx*inv)/(tan*aspect),(ry*inv)/tan,(far+near)/(far-near)-(2*far*near/(far-near))*inv,1,depth];};
-          const bg=(x,y,r,g,b)=>data.push(x,y,1,1,r,g,b,1);
+          const bg=(x,y,r,g,b)=>push8(x,y,1,1,r,g,b,1);
           // Two triangles form a subtle dark sky-to-floor gradient behind all geometry.
           bg(-1,1,.012,.025,.043);bg(1,1,.012,.025,.043);bg(1,-1,.035,.047,.058);
           bg(-1,1,.012,.025,.043);bg(1,-1,.035,.047,.058);bg(-1,-1,.012,.020,.031);
@@ -10136,15 +10140,15 @@ for so in range(1, 11):
             const alpha=mat.transparent?Math.max(.32,Math.min(1,mat.opacity??1)):1;
             const len=template.length;
             for(let i=0;i<len;i+=12){
-              const triOut=[];let ok=true;
+              const start=frameLength;let ok=true;
               for(let k=0;k<12;k+=4){
                 let lx=template[i+k]*wsx,ly=template[i+k+1]*wsy,lz=template[i+k+2]*wsz;
                 const rr=rotate(lx,ly,lz,wrx,wry,wrz);const p=clip(wx+rr[0],wy+rr[1],wz+rr[2]);
                 if(!p){ok=false;break;}
                 const shade=template[i+k+3],fog=Math.max(.18,Math.min(1,1-p[4]/(flashOn?92:68))),boost=flashOn?1.18:(lanternOn?1.06:.78),mul=fog*shade*boost;
-                triOut.push(p[0],p[1],p[2],1,Math.min(255,baseR*mul+emR*.72)/255,Math.min(255,baseG*mul+emG*.72)/255,Math.min(255,baseB*mul+emB*.72)/255,alpha);
+                push8(p[0],p[1],p[2],1,Math.min(255,baseR*mul+emR*.72)/255,Math.min(255,baseG*mul+emG*.72)/255,Math.min(255,baseB*mul+emB*.72)/255,alpha);
               }
-              if(ok)data.push(...triOut);
+              if(!ok)frameLength=start;
             }
           };
           const walk=(obj,px,py,pz,prx,pry,prz,psx,psy,psz)=>{
@@ -10160,12 +10164,13 @@ for so in range(1, 11):
             for(const child of obj.children)walk(child,wx,wy,wz,wrx,wry,wrz,wsx,wsy,wsz);
           };
           walk(scene,0,0,0,0,0,0,1,1,1);
-          const array=new Float32Array(data);gl.bindBuffer(gl.ARRAY_BUFFER,this._glBuffer);gl.bufferData(gl.ARRAY_BUFFER,array,gl.DYNAMIC_DRAW);
+          const array=frameData.subarray(0,frameLength);this._frameLength=frameLength;gl.bindBuffer(gl.ARRAY_BUFFER,this._glBuffer);gl.bufferData(gl.ARRAY_BUFFER,array,gl.DYNAMIC_DRAW);
           const stride=8*4;gl.enableVertexAttribArray(this._glAClip);gl.vertexAttribPointer(this._glAClip,4,gl.FLOAT,false,stride,0);gl.enableVertexAttribArray(this._glAColor);gl.vertexAttribPointer(this._glAColor,4,gl.FLOAT,false,stride,16);
           gl.drawArrays(gl.TRIANGLES,0,array.length/8);
           this.info.render.calls=1;this.info.render.triangles=Math.max(0,array.length/24-2);
         }
-        setPixelRatio(r){this.pixelRatio=Math.max(.42,Math.min(.92,Number(r)||1));if(this.ctx){this.ctx.imageSmoothingEnabled=true;this.ctx.imageSmoothingQuality="high";}}
+        setPixelRatio(r){this.pixelRatio=Math.max(.38,Math.min(.92,Number(r)||1));if(this.ctx){this.ctx.imageSmoothingEnabled=true;this.ctx.imageSmoothingQuality="low";}}
+        setPerformanceLevel(level){const n=Math.max(0,Math.min(2,Math.round(Number(level)||0)));this.performanceLevel=n;this._canvasRenderDistance=[38,54,72][n];this._canvasFaceLimit=[700,1100,1800][n];return n;}
         setSize(w,h,updateStyle){const rw=Math.max(1,Math.round(w*this.pixelRatio)),rh=Math.max(1,Math.round(h*this.pixelRatio));if(this.domElement.width!==rw)this.domElement.width=rw;if(this.domElement.height!==rh)this.domElement.height=rh;if(this.gl)this.gl.viewport(0,0,rw,rh);if(updateStyle!==false){this.domElement.style.width=w+'px';this.domElement.style.height=h+'px';}}
         dispose(){if(this.gl){if(this._glBuffer)this.gl.deleteBuffer(this._glBuffer);if(this._glProgram)this.gl.deleteProgram(this._glProgram);}}
         render(scene,camera){if(this.gl){this._renderWebGL(scene,camera);return;}this._renderCanvas(scene,camera);}
@@ -10202,7 +10207,7 @@ for so in range(1, 11):
             if(obj.target&&obj.intensity>.5)flashOn=true;
             if(!obj.target&&obj.intensity>.8&&obj.distance===11)lanternOn=true;
             const wx=ox+obj.position.x,wy=oy+obj.position.y,wz=oz+obj.position.z;
-            if(obj!==scene){const cdx=wx-camera.position.x,cdz=wz-camera.position.z;if(cdx*cdx+cdz*cdz>96*96)return;}
+            if(obj!==scene){const cdx=wx-camera.position.x,cdz=wz-camera.position.z;const renderLimit=this._canvasRenderDistance||52;if(cdx*cdx+cdz*cdz>renderLimit*renderLimit)return;}
             if(obj.geometry&&obj.material&&!obj.isGrid){
               const geo=obj.geometry,m=obj.material;
               if(geo.shape==='sphere'){
@@ -10233,7 +10238,8 @@ for so in range(1, 11):
           // allocations per frame (the previous main source of multi-second frame times).
           faces.sort((a,b)=>b.depth-a.depth);
           const lightBoost=flashOn?1.20:(lanternOn?1.08:.76);
-          for(const f of faces){
+          const firstFace=Math.max(0,faces.length-(this._canvasFaceLimit||1200));
+          for(let faceIndex=firstFace;faceIndex<faces.length;faceIndex++){const f=faces[faceIndex];
             const m=f.m||{},hex=m.color!==undefined?m.color:0x334155,em=m.emissive||0;
             const r=(hex>>16)&255,gr=(hex>>8)&255,b=hex&255;
             const er=(em>>16)&255,eg=(em>>8)&255,eb=em&255;

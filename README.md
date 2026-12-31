@@ -1,18 +1,19 @@
-# NEXORA OS v1.7.0 — Modular Codebase
+# NEXORA OS — Engine v2 preview
 
-This experimental branch reorganizes the v1.6.8 application into a static GitHub Pages layout.
+This branch is an experimental, compatibility-first rewrite track for NEXORA OS.
 
-## Structure
+## What changed in this preview
 
-- `index.html`: full application document served directly by GitHub Pages.
-- `assets/css/nexora.css`: consolidated CSS from the original 36 style blocks, in original cascade order.
-- `assets/js/01-*.js` through `17-*.js`: extracted runtime scripts, loaded as classic scripts in their original document positions and order to preserve global functions and inline event handlers.
-- `app.part01`–`app.part20`: retained as legacy source fragments for comparison and recovery; the new page does not load them.
+- Added `assets/js/00-nexora-engine-core.js`: event bus, guarded storage adapter, cleanup lifecycle, window focus service, runtime error reporting, and a lightweight performance sampler.
+- Kept the existing feature UI and script contracts while the migration is in progress.
+- Reworked the offline 3D renderer's WebGL frame buffer to reuse a growing `Float32Array` instead of allocating a fresh JavaScript number array and typed array on every frame.
+- Added Canvas2D fallback quality levels, shorter render-distance and face budgets, and faster adaptive resolution changes when render time is high.
+- Night Ward FPS readout identifies the active renderer backend (`WebGL` or `Canvas2D`), so the UI no longer hides the actual path.
 
-## Deployment
+## Important
 
-The existing GitHub Pages workflow can publish the repository root; no runtime server is required.
+This is **not yet a complete rewrite of every feature**. It is the first engine migration milestone. The UI and many feature routines remain compatible with the v1.6.8 code while their internals are ported into separate services. Do not merge this branch into `main` until the full browser smoke-test matrix passes.
 
-## Compatibility note
+## Test
 
-This is a low-risk source-layout refactor, not a complete Blazor/C# port. Existing JavaScript behavior is retained intentionally while the app is split into maintainable files. A full framework migration should follow only after each feature has an equivalent component and passes tests.
+The validation workflow runs `node --check` over every JavaScript file and verifies that all runtime script and stylesheet references in `index.html` exist.
