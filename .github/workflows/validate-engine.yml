@@ -25,6 +25,8 @@ jobs:
             echo "Checking $file"
             node --check "$file"
           done
+      - name: Test engine services
+        run: node --test tests/engine-core.test.cjs
       - name: Check static asset references
         shell: bash
         run: |
