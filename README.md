@@ -17,3 +17,10 @@ This is **not yet a complete rewrite of every feature**. It is the first engine 
 ## Test
 
 The validation workflow runs `node --check` over every JavaScript file and verifies that all runtime script and stylesheet references in `index.html` exist.
+
+
+## Additional feature extraction
+
+- The Screen Recorder has been moved into `assets/js/features/screen-recorder.js`.
+- Public function names remain unchanged so the existing recorder controls and inline handlers keep their contract.
+- The recorder module loads immediately after the desktop runtime and before user interaction is possible.
