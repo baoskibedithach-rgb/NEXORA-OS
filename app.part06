@@ -894,7 +894,30 @@ for so in range(1, 11):
           const camX=camera.position.x,camY=camera.position.y,camZ=camera.position.z;
           const cameraPoint=(x,y,z)=>{const dx=x-camX,dy=y-camY,dz=z-camZ;const rx=dx*cy-dz*sy,rz1=dx*sy+dz*cy,ry=dy*cp-rz1*sp,rz=dy*sp+rz1*cp;return{x:rx,y:ry,depth:-rz};};
           const toClip=p=>{const inv=1/p.depth;return[(p.x*inv)/(tan*aspect),(p.y*inv)/tan,(far+near)/(far-near)-(2*far*near/(far-near))*inv,1,p.depth];};
-          const clipDepth=(input,limit,keepGreater)=>{let poly=input;for(const threshold of [{value:near,greater:true},{value:far,greater:false}]){const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],ain=threshold.greater?a.depth>=threshold.value:a.depth<=threshold.value,bin=threshold.greater?b.depth>=threshold.value:b.depth<=threshold.value;if(ain&&bin)out.push(b);else if(ain&&!bin){const t=(threshold.value-a.depth)/(b.depth-a.depth);out.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,depth:threshold.value});}else if(!ain&&bin){const t=(threshold.value-a.depth)/(b.depth-a.depth);out.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,depth:threshold.value},b);}}poly=out;if(!poly.length)break;}return poly;};
+          const clipDepth=(input,limit,keepGreater)=>{
+            if(!input||input.length<3)return [];
+            let allInside=true;
+            for(let i=0;i<input.length;i++){
+              const inside=keepGreater?input[i].depth>=limit:input[i].depth<=limit;
+              if(!inside){allInside=false;break;}
+            }
+            if(allInside)return input;
+            const out=[];
+            for(let i=0;i<input.length;i++){
+              const a=input[i],b=input[(i+1)%input.length];
+              const ain=keepGreater?a.depth>=limit:a.depth<=limit;
+              const bin=keepGreater?b.depth>=limit:b.depth<=limit;
+              if(ain&&bin)out.push(b);
+              else if(ain&&!bin){
+                const t=(limit-a.depth)/(b.depth-a.depth);
+                out.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,depth:limit});
+              }else if(!ain&&bin){
+                const t=(limit-a.depth)/(b.depth-a.depth);
+                out.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,depth:limit},b);
+              }
+            }
+            return out;
+          };
           const fogHex=scene.fog?.color?.hex??0x03060a,fogR=(fogHex>>16)&255,fogG=(fogHex>>8)&255,fogB=fogHex&255,fogDensity=scene.fog?.density??.011;
           const bg=(x,y,r,g,b)=>data.push(x,y,1,1,r,g,b,1);
           // Two triangles form a subtle dark sky-to-floor gradient behind all geometry.
@@ -903,31 +926,74 @@ for so in range(1, 11):
           let flashOn=false,lanternOn=false;
           const rotate=(x,y,z,rx,ry,rz)=>{if(rz){const c=Math.cos(rz),s=Math.sin(rz);[x,y]=[x*c-y*s,x*s+y*c];}if(rx){const c=Math.cos(rx),s=Math.sin(rx);[y,z]=[y*c-z*s,y*s+z*c];}if(ry){const c=Math.cos(ry),s=Math.sin(ry);[x,z]=[x*c+z*s,-x*s+z*c];}return[x,y,z];};
           const appendMesh=(obj,wx,wy,wz,wrx,wry,wrz,wsx,wsy,wsz)=>{
-            const mat=obj.material||{},geo=obj.geometry;if(!geo||obj.isGrid)return;
-            const template=this._geometryTemplate(geo),hex=mat.color!==undefined?mat.color:0x526477,em=mat.emissive||0;
-            const baseR=(hex>>16)&255,baseG=(hex>>8)&255,baseB=hex&255,emR=(em>>16)&255,emG=(em>>8)&255,emB=em&255;
+            const mat=obj.material||{},geo=obj.geometry;
+            if(!geo||obj.isGrid)return;
+
+            // Frustum-cull the mesh by a conservative bounding sphere before transforming triangles.
+            // This avoids spending CPU time on every hospital room behind or beside the camera.
+            const hw=Math.abs((geo.w||1)*wsx)*.5;
+            const hh=Math.abs((geo.h||1)*wsy)*.5;
+            const hd=Math.abs((geo.d||1)*wsz)*.5;
+            const radius=geo.shape==='sphere'?Math.max(hw,hh,hd):Math.hypot(hw,hh,hd);
+            const center=cameraPoint(wx,wy,wz);
+            const depth=center.depth;
+            if(depth+radius<near||depth-radius>far)return;
+            const horizontalTan=tan*aspect,verticalTan=tan;
+            const horizontalPad=radius*Math.sqrt(1+horizontalTan*horizontalTan);
+            const verticalPad=radius*Math.sqrt(1+verticalTan*verticalTan);
+            const forward=Math.max(0,depth);
+            if(Math.abs(center.x)>forward*horizontalTan+horizontalPad||
+               Math.abs(center.y)>forward*verticalTan+verticalPad)return;
+
+            const template=this._geometryTemplate(geo),len=template.length;
+            const hex=mat.color!==undefined?mat.color:0x526477,em=mat.emissive||0;
+            const baseR=(hex>>16)&255,baseG=(hex>>8)&255,baseB=hex&255;
+            const emR=(em>>16)&255,emG=(em>>8)&255,emB=em&255;
             const alpha=mat.transparent?Math.max(.32,Math.min(1,mat.opacity??1)):1;
-            const len=template.length;
+            const boost=flashOn?1.18:(lanternOn?1.06:.78);
+            const lightRange=flashOn?150:118;
+
+            // Combine object and camera transforms once per mesh instead of recalculating sin/cos
+            // for every vertex in every triangle.
+            const cameraVector=(x,y,z)=>{
+              const rx=x*cy-z*sy,rz1=x*sy+z*cy;
+              const ry=y*cp-rz1*sp,rz=y*sp+rz1*cp;
+              return{x:rx,y:ry,depth:-rz};
+            };
+            const basis=(x,y,z)=>{
+              const rr=rotate(x*wsx,y*wsy,z*wsz,wrx,wry,wrz);
+              return cameraVector(rr[0],rr[1],rr[2]);
+            };
+            const ax=basis(1,0,0),ay=basis(0,1,0),az=basis(0,0,1);
+            const pointAt=offset=>({
+              x:center.x+ax.x*template[offset]+ay.x*template[offset+1]+az.x*template[offset+2],
+              y:center.y+ax.y*template[offset]+ay.y*template[offset+1]+az.y*template[offset+2],
+              depth:center.depth+ax.depth*template[offset]+ay.depth*template[offset+1]+az.depth*template[offset+2]
+            });
+
             for(let i=0;i<len;i+=12){
-              const tri=[];
-              for(let k=0;k<12;k+=4){
-                const lx=template[i+k]*wsx,ly=template[i+k+1]*wsy,lz=template[i+k+2]*wsz;
-                const rr=rotate(lx,ly,lz,wrx,wry,wrz);tri.push(cameraPoint(wx+rr[0],wy+rr[1],wz+rr[2]));
-              }
+              const tri=[pointAt(i),pointAt(i+4),pointAt(i+8)];
+              // Fast path: clipDepth returns the original triangle when all vertices are inside.
               const poly=clipDepth(tri,near,true);
+              if(poly.length<3)continue;
               const clipped=clipDepth(poly,far,false);
               if(clipped.length<3)continue;
-              const shade=(template[i+3]+template[i+7]+template[i+11])/3,boost=flashOn?1.18:(lanternOn?1.06:.78);
+              const shade=(template[i+3]+template[i+7]+template[i+11])/3;
+              const mulBase=shade*boost;
               for(let fan=1;fan<clipped.length-1;fan++){
-                const triOut=[];
                 for(const p of [clipped[0],clipped[fan],clipped[fan+1]]){
-                  const projected=toClip(p),illum=Math.max(.22,1-p.depth/(flashOn?150:118)),mul=illum*shade*boost;
-                  const litR=Math.min(255,baseR*mul+emR*.72),litG=Math.min(255,baseG*mul+emG*.72),litB=Math.min(255,baseB*mul+emB*.72);
+                  const projected=toClip(p);
+                  const illum=Math.max(.22,1-p.depth/lightRange),mul=illum*mulBase;
+                  const litR=Math.min(255,baseR*mul+emR*.72);
+                  const litG=Math.min(255,baseG*mul+emG*.72);
+                  const litB=Math.min(255,baseB*mul+emB*.72);
                   const fogAmount=Math.max(0,Math.min(.86,1-Math.exp(-Math.pow(fogDensity*p.depth,2))));
-                  const mix=(v,fog)=>Math.round(v*(1-fogAmount)+fog*fogAmount);
-                  triOut.push(projected[0],projected[1],projected[2],1,mix(litR,fogR)/255,mix(litG,fogG)/255,mix(litB,fogB)/255,alpha);
+                  const fogMix=1-fogAmount;
+                  data.push(projected[0],projected[1],projected[2],1,
+                    (litR*fogMix+fogR*fogAmount)/255,
+                    (litG*fogMix+fogG*fogAmount)/255,
+                    (litB*fogMix+fogB*fogAmount)/255,alpha);
                 }
-                data.push(...triOut);
               }
             }
           };
@@ -1405,7 +1471,7 @@ for so in range(1, 11):
       }
       for (const child of Array.from(node.childNodes || [])) scan(child);
     }
-    document.title = 'NEXORA OS v1.6.9 Offline Edition';
+    document.title = 'NEXORA OS v1.6.10 Offline Edition';
     document.documentElement.dataset.brand = 'nexora';
     scan(document.body || document.documentElement);
     const observer = new MutationObserver((records) => {

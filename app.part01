@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta name="ptos-release-version" content="1.6.9">
-  <meta name="ptos-release-notes" content="NEXORA OS v1.6.9: renames image and video libraries to the combined screen background switcher, adds image/video wallpaper with repeatable selected video segments and hidden playback UI, and improves Night Ward fog, wall visibility and 40 FPS pacing.">
+  <meta name="ptos-release-version" content="1.6.10">
+  <meta name="ptos-release-notes" content="NEXORA OS v1.6.10: optimizes Night Ward rendering with frustum culling, cached per-mesh transforms and fast near/far clipping to reduce CPU work while preserving close walls; keeps the 40 FPS target and adaptive quality.">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>NEXORA OS v1.6.9 Offline Edition · Image and Video Wallpaper</title>
+  <title>NEXORA OS v1.6.10 Offline Edition · Image and Video Wallpaper</title>
   <script id="nexora-rare-edition-roll">
     (function () {
       'use strict';
