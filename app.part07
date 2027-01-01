@@ -1,1000 +1,2013 @@
-    function verifyRecoveryHumanChoice(index, event) {
-      if (checkLockout()) return;
-      if (!event || !event.isTrusted) {
-        recordRecoveryFailure('Yêu cầu không đến từ thao tác người dùng hợp lệ.', true);
-        return;
-      }
-      if (performance.now() - recoveryPanelOpenedAt < 900) {
-        recordRecoveryFailure('Thao tác quá nhanh. PTOS đã ghi nhận dấu hiệu tự động hóa.');
-        return;
-      }
-      const buttons = [...document.querySelectorAll('#recovery-challenge-grid button')];
-      const chosen = buttons[index];
-      if (!chosen) return;
-      if (chosen.textContent !== recoveryCorrectSymbol) {
-        recordRecoveryFailure('Xác minh không thành công. Hãy thử lại sau khi tạo yêu cầu mới.');
-        buttons.forEach(button => button.disabled = true);
-        return;
-      }
-      recoveryHumanVerified = true;
-      document.getElementById('recovery-human-step').classList.add('hidden');
-      document.getElementById('recovery-key-step').classList.remove('hidden');
-      document.getElementById('recovery-key-status').textContent = 'Đã qua bước kiểm tra tương tác. Tiếp tục xác minh mã khôi phục của chủ hệ thống.';
-    }
+    margin:0 auto 14px !important; position:relative !important;
+    display:grid !important; place-items:center !important; overflow:visible !important;
+    border:0 !important; border-radius:0 !important; background:transparent !important;
+    box-shadow:none !important; color:transparent !important; font-size:0 !important;
+  }
+  .nx-welcome-orbit {
+    position:absolute; width:clamp(210px,23vw,285px); height:clamp(72px,8.5vw,104px);
+    border:1px solid var(--nx-ref-orbit); border-radius:50%; transform:rotate(-17deg);
+    box-shadow:0 0 23px var(--nx-start-glow); animation:nx149-orbit-spin 32s linear infinite;
+  }
+  .nx-welcome-orbit i { position:absolute; display:block; width:11px;height:11px;border-radius:50%;background:#f7f8ff;box-shadow:0 0 12px 4px var(--nx-start-glow); }
+  .nx-welcome-orbit .satellite-a { left:18%;bottom:-5px; }
+  .nx-welcome-orbit .satellite-b { right:18%;top:-5px;width:10px;height:10px; }
+  .nx-welcome-star {
+    position:relative; z-index:2; width:clamp(68px,7.2vw,88px); height:clamp(68px,7.2vw,88px);
+    clip-path:polygon(50% 0%,59% 39%,100% 50%,59% 61%,50% 100%,41% 61%,0% 50%,41% 39%);
+    background:linear-gradient(145deg,#fff 0%,#e8eaff 48%,var(--nx-start-accent) 100%);
+    filter:drop-shadow(0 0 14px rgba(204,212,255,.9)) drop-shadow(0 0 38px var(--nx-start-glow));
+    animation:nx149-star-breathe 4.5s ease-in-out infinite alternate,nx149-star-turn 48s linear infinite;
+  }
+  .nx-welcome-aura { position:absolute; inset:4%; border-radius:50%; background:radial-gradient(circle,rgba(154,169,255,.25),rgba(103,116,207,.08) 45%,transparent 72%); filter:blur(14px); animation:nx149-aura 5.2s ease-in-out infinite alternate; }
+  .nx-welcome-blackhole { display:none; position:absolute; width:clamp(112px,12vw,145px);height:clamp(78px,8vw,100px);border-radius:50%;transform:rotate(-16deg) skewX(-8deg);background:conic-gradient(from 5deg,transparent 0 7%,rgba(143,91,23,.22) 12%,#9f641b 19%,#ffe9ad 27%,#c78b2c 37%,transparent 47%,rgba(255,231,167,.96) 58%,#b77b23 67%,rgba(239,186,85,.17) 78%,transparent 89%);filter:drop-shadow(0 0 11px rgba(231,174,72,.6)) drop-shadow(0 0 30px rgba(204,145,46,.22));animation:nx149-gold-ring 18s linear infinite; }
+  .nx-welcome-blackhole::before { content:"";position:absolute;left:31%;top:20%;width:39%;height:61%;border-radius:50%;background:radial-gradient(circle at 40% 32%,#000 0 58%,#100b04 78%,rgba(255,219,145,.38) 100%);box-shadow:0 0 0 2px rgba(255,224,151,.32),0 0 20px 8px rgba(0,0,0,.92),0 0 31px rgba(255,206,120,.44); }
+  .nx-welcome-blackhole::after { content:"";position:absolute;inset:8% 3%;border:1px solid rgba(255,229,172,.55);border-radius:50%;transform:rotate(-9deg); }
+  #nexora-welcome-screen .nexora-kicker {
+    display:block !important; margin:7px auto 12px !important;
+    color:#9ca3b8 !important; font:700 9px/1.5 Inter,system-ui,sans-serif !important;
+    letter-spacing:.42em !important; text-indent:.42em !important;
+  }
+  #nexora-welcome-screen h1 {
+    margin:0 0 13px !important; color:#f7f8ff !important;
+    font:500 clamp(35px,5vw,54px)/1.1 Inter,system-ui,sans-serif !important;
+    letter-spacing:.18em !important; text-indent:.18em !important;
+    text-shadow:0 0 26px rgba(159,171,255,.17) !important;
+  }
+  #nexora-welcome-screen #nexora-welcome-card > p:not(.nexora-kicker):not(.nexora-subtitle):not(#nexora-welcome-foot) {
+    margin:0 auto 6px !important; color:#e1e4f4 !important;
+    font:500 clamp(13px,1.35vw,16px)/1.5 Inter,system-ui,sans-serif !important;
+  }
+  #nexora-welcome-screen .nexora-subtitle {
+    max-width:500px !important; margin:0 auto 25px !important;
+    color:#858da8 !important; font:400 12px/1.6 Inter,system-ui,sans-serif !important;
+  }
+  #nexora-welcome-screen #nexora-welcome-continue {
+    min-width:245px; min-height:46px; padding:12px 28px !important;
+    border:1px solid var(--nx-start-accent) !important; border-radius:999px !important;
+    color:#e9ebff !important; background:rgba(8,10,24,.34) !important;
+    font:700 12px/1.2 Inter,system-ui,sans-serif !important; letter-spacing:.09em !important;
+    box-shadow:0 0 20px var(--nx-start-glow),inset 0 0 14px rgba(145,157,255,.045) !important;
+    transition:transform .25s ease,background .25s ease,box-shadow .25s ease !important;
+  }
+  #nexora-welcome-screen #nexora-welcome-continue:hover {
+    transform:translateY(-2px) !important; background:rgba(29,31,65,.48) !important;
+    box-shadow:0 0 30px var(--nx-start-glow),inset 0 0 18px rgba(145,157,255,.08) !important;
+  }
+  #nexora-welcome-screen #nexora-welcome-foot {
+    margin:22px auto 0 !important; color:#626b86 !important;
+    font:700 8px/1.4 Inter,system-ui,sans-serif !important; letter-spacing:.25em !important;
+  }
+  #nexora-golden-badge { display:none !important; }
+  html.nexora-golden-edition #nexora-welcome-screen #nexora-golden-badge {
+    display:flex !important; margin:0 auto 14px !important; padding:7px 13px !important;
+    border-color:rgba(232,189,88,.48) !important; color:#ffe8a3 !important;
+    background:rgba(100,67,16,.18) !important; font-size:9px !important;
+  }
 
-    async function completePasswordRecovery() {
-      if (checkLockout()) return;
-      if (!recoveryHumanVerified) {
-        recordRecoveryFailure('Chưa hoàn tất xác minh người dùng.');
-        return;
+  /* Golden Edition: warm black-hole visual on BOTH loading and Continue screens. */
+  html.nexora-golden-edition {
+    --nx-start-accent:#f0cf83;
+    --nx-start-glow:rgba(232,189,88,.30);
+    --nx-start-orbit:rgba(232,189,88,.50);
+    --nx-start-text:#fff0c2;
+  }
+  html.nexora-golden-edition #nexora-boot-sequence,
+  html.nexora-golden-edition #nexora-welcome-screen {
+    background:
+      radial-gradient(ellipse at 50% 47%,rgba(160,104,24,.20),transparent 36%),
+      radial-gradient(ellipse at 14% 72%,rgba(106,65,14,.15),transparent 28%),
+      radial-gradient(ellipse at 87% 24%,rgba(116,75,15,.14),transparent 29%),
+      #030201 !important;
+  }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-cosmos-nebula,
+  html.nexora-golden-edition #nexora-welcome-screen .nx-cosmos-nebula { opacity:.23; }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-cosmos-nebula.nebula-a,
+  html.nexora-golden-edition #nexora-welcome-screen .nx-cosmos-nebula.nebula-a { background:radial-gradient(ellipse,rgba(146,91,18,.8),rgba(73,44,9,.24) 38%,transparent 70%); }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-cosmos-nebula.nebula-b,
+  html.nexora-golden-edition #nexora-welcome-screen .nx-cosmos-nebula.nebula-b { background:radial-gradient(ellipse,rgba(163,112,30,.72),rgba(68,42,10,.20) 40%,transparent 72%); }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-cosmos-wide-orbit,
+  html.nexora-golden-edition #nexora-welcome-screen .nx-cosmos-wide-orbit { border-color:rgba(225,173,75,.105); }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-ref-emblem-star,
+  html.nexora-golden-edition #nexora-welcome-screen .nx-welcome-star { display:none !important; }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-ref-blackhole,
+  html.nexora-golden-edition #nexora-welcome-screen .nx-welcome-blackhole { display:block !important; }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-ref-emblem-orbit,
+  html.nexora-golden-edition #nexora-welcome-screen .nx-welcome-orbit { border-color:rgba(232,189,88,.5) !important; box-shadow:0 0 25px rgba(232,189,88,.18) !important; }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-ref-emblem-satellite,
+  html.nexora-golden-edition #nexora-welcome-screen .nx-welcome-orbit i { background:#fff0b8 !important; box-shadow:0 0 12px 4px rgba(232,189,88,.65) !important; }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-ref-wordmark b,
+  html.nexora-golden-edition #nexora-welcome-screen h1 { color:#f2cf7d !important; }
+  html.nexora-golden-edition #nexora-boot-sequence .nx-ref-tagline,
+  html.nexora-golden-edition #nexora-welcome-screen .nexora-kicker { color:#bba46c !important; }
+  html.nexora-golden-edition #nexora-boot-sequence .nexora-boot-track { border-color:rgba(232,189,88,.42) !important; background:rgba(80,56,18,.55) !important; box-shadow:0 0 25px rgba(232,189,88,.14) !important; }
+  html.nexora-golden-edition #nexora-boot-sequence .nexora-boot-track i { background:linear-gradient(90deg,#9a681b,#e8bd58 55%,#fff0b8) !important; box-shadow:0 0 17px rgba(232,189,88,.68) !important; }
+  html.nexora-golden-edition #nexora-boot-sequence .nexora-boot-status { color:#d9c58f !important; text-shadow:0 0 12px rgba(232,189,88,.3) !important; }
+  html.nexora-golden-edition #nexora-welcome-screen #nexora-welcome-continue {
+    color:#fff0c2 !important; border-color:rgba(232,189,88,.68) !important;
+    background:rgba(43,29,8,.38) !important; box-shadow:0 0 22px rgba(232,189,88,.23),inset 0 0 14px rgba(232,189,88,.06) !important;
+  }
+  html.nexora-golden-edition #nexora-welcome-screen #nexora-welcome-foot { color:#99814c !important; }
+
+  /* Keep the special unlocked themes coherent without changing their unlock rules. */
+  html.nexora-ruby-edition { --nx-start-accent:#f0a3b5; --nx-start-glow:rgba(227,75,102,.28); --nx-start-orbit:rgba(255,183,196,.44); }
+  html.nexora-amethyst-edition { --nx-start-accent:#d1b2ff; --nx-start-glow:rgba(168,121,232,.28); --nx-start-orbit:rgba(218,194,255,.44); }
+
+  @keyframes nx149-emblem-in { from{opacity:0;transform:translateY(16px) scale(.78) rotate(-12deg)} 72%{opacity:1;transform:translateY(-2px) scale(1.05) rotate(2deg)} to{opacity:1;transform:translateY(0) scale(1) rotate(0)} }
+  @keyframes nx149-wordmark-in { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes nx149-orbit-spin { from{transform:rotate(-17deg)} to{transform:rotate(343deg)} }
+  @keyframes nx149-star-turn { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+  @keyframes nx149-star-breathe { from{opacity:.82;filter:drop-shadow(0 0 10px rgba(190,202,255,.62)) drop-shadow(0 0 24px var(--nx-start-glow))} to{opacity:1;filter:drop-shadow(0 0 17px rgba(245,247,255,.95)) drop-shadow(0 0 42px var(--nx-start-glow))} }
+  @keyframes nx149-aura { from{transform:scale(.82);opacity:.42} to{transform:scale(1.17);opacity:.95} }
+  @keyframes nx149-gold-ring { from{rotate:0deg} to{rotate:360deg} }
+  @keyframes nx149-fade-in { from{opacity:0} to{opacity:1} }
+  @keyframes nx149-boot-exit { to{opacity:0;transform:scale(1.025);filter:blur(5px);visibility:hidden} }
+  @media(max-width:640px) {
+    #nexora-boot-sequence .nx-startup-lockup { top:48% !important; width:98vw !important; padding:16px 8px !important; }
+    #nexora-boot-sequence .nx-startup-emblem { width:112px;height:106px;margin-bottom:14px; }
+    #nexora-boot-sequence .nx-ref-emblem-orbit,.nx-welcome-orbit { width:210px;height:76px; }
+    #nexora-boot-sequence .nx-ref-wordmark { font-size:clamp(30px,8vw,38px);letter-spacing:.14em;text-indent:.14em; }
+    #nexora-boot-sequence .nx-ref-tagline { gap:7px;font-size:6px;letter-spacing:.22em;text-indent:.22em;margin-top:10px; }
+    #nexora-boot-sequence .nx-ref-tagline i { width:14px; }
+    #nexora-boot-sequence .nexora-boot-track { width:min(76vw,300px) !important;margin-top:22px !important; }
+    #nexora-welcome-screen { padding:16px 12px !important; }
+    #nexora-welcome-screen #nexora-welcome-card { width:98vw !important;padding:10px 6px !important; }
+    #nexora-welcome-screen #nexora-welcome-logo { width:112px !important;height:106px !important;margin-bottom:10px !important; }
+    #nexora-welcome-screen h1 { font-size:clamp(31px,8vw,39px) !important;letter-spacing:.13em !important;text-indent:.13em !important; }
+    #nexora-welcome-screen .nexora-kicker { font-size:7px !important;letter-spacing:.22em !important;text-indent:.22em !important; }
+    #nexora-welcome-screen #nexora-welcome-continue { min-width:220px;min-height:44px; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    #nexora-boot-sequence .nx-ref-star,#nexora-welcome-screen .nx-ref-star,
+    #nexora-boot-sequence .nx-ref-emblem-orbit,#nexora-welcome-screen .nx-welcome-orbit,
+    #nexora-boot-sequence .nx-ref-emblem-star,#nexora-welcome-screen .nx-welcome-star,
+    #nexora-boot-sequence .nx-ref-blackhole,#nexora-welcome-screen .nx-welcome-blackhole {
+      animation-duration:30s !important;
+    }
+  }
+</style>
+
+
+<style id="nexora-v151-fixed-star-and-orbit">
+  /* NEXORA OS v1.5.1: lock the emblem; animate only the two satellites. */
+  #nexora-boot-sequence .nx-ref-emblem-orbit,
+  #nexora-ambient-display .nx-ref-emblem-orbit,
+  #nexora-welcome-screen .nx-welcome-orbit {
+    animation: none !important;
+    transform: rotate(-17deg) !important;
+    transform-origin: 50% 50% !important;
+    overflow: visible !important;
+  }
+
+  #nexora-boot-sequence .nx150-orbit-motion,
+  #nexora-ambient-display .nx150-orbit-motion,
+  #nexora-welcome-screen .nx150-orbit-motion {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    transform-origin: 50% 50% !important;
+    animation: nx151-satellite-orbit 12s linear infinite !important;
+    pointer-events: none !important;
+  }
+  #nexora-boot-sequence .nx150-orbit-motion.motion-b,
+  #nexora-ambient-display .nx150-orbit-motion.motion-b,
+  #nexora-welcome-screen .nx150-orbit-motion.motion-b {
+    animation-delay: -6s !important;
+  }
+  #nexora-boot-sequence .nx150-orbit-motion > .nx-ref-emblem-satellite,
+  #nexora-ambient-display .nx150-orbit-motion > .nx-ref-emblem-satellite,
+  #nexora-welcome-screen .nx150-orbit-motion > i {
+    position: absolute !important;
+    left: 100% !important;
+    right: auto !important;
+    top: 50% !important;
+    bottom: auto !important;
+    display: block !important;
+    margin: 0 !important;
+    transform: translate(-50%, -50%) scaleY(2.74) !important;
+    border-radius: 50% !important;
+  }
+
+  /* Central four-point star never rotates or translates; only its glow changes. */
+  #nexora-boot-sequence .nx-ref-emblem-star,
+  #nexora-ambient-display .nx-ref-emblem-star,
+  #nexora-welcome-screen .nx-welcome-star {
+    transform: rotate(0deg) !important;
+    animation: nx151-star-glow 5s linear infinite !important;
+    will-change: filter, opacity;
+  }
+  #nexora-boot-sequence .nx-ref-emblem-aura,
+  #nexora-ambient-display .nx-ref-emblem-aura,
+  #nexora-welcome-screen .nx-welcome-aura {
+    animation: none !important;
+    transform: none !important;
+    opacity: .58 !important;
+  }
+
+  /* Golden black-hole disk remains fixed too; its light pulses on the same cycle. */
+  html.nexora-golden-edition #nexora-boot-sequence .nx-ref-blackhole,
+  html.nexora-golden-edition #nexora-welcome-screen .nx-welcome-blackhole {
+    transform: rotate(-16deg) skewX(-8deg) !important;
+    animation: nx151-golden-glow 5s linear infinite !important;
+    will-change: filter;
+  }
+
+  @keyframes nx151-satellite-orbit {
+    from { transform: scaleY(.365) rotate(0deg); }
+    to   { transform: scaleY(.365) rotate(360deg); }
+  }
+  /* 0.5s rise, 2s bright hold, then a smooth 2.5s fade to the dim state. */
+  @keyframes nx151-star-glow {
+    0% { opacity: .84; filter: drop-shadow(0 0 8px rgba(190,202,255,.48)) drop-shadow(0 0 20px var(--nx-start-glow)); }
+    10%, 50% { opacity: 1; filter: drop-shadow(0 0 20px rgba(250,251,255,.98)) drop-shadow(0 0 52px var(--nx-start-glow)) brightness(1.28); }
+    100% { opacity: .84; filter: drop-shadow(0 0 8px rgba(190,202,255,.48)) drop-shadow(0 0 20px var(--nx-start-glow)); }
+  }
+  @keyframes nx151-golden-glow {
+    0% { filter: drop-shadow(0 0 8px rgba(231,174,72,.35)) drop-shadow(0 0 20px rgba(204,145,46,.16)); }
+    10%, 50% { filter: drop-shadow(0 0 18px rgba(255,224,151,.92)) drop-shadow(0 0 48px rgba(232,189,88,.48)) brightness(1.22); }
+    100% { filter: drop-shadow(0 0 8px rgba(231,174,72,.35)) drop-shadow(0 0 20px rgba(204,145,46,.16)); }
+  }
+</style>
+
+<style id="nexora-v152-true-circular-orbit">
+  /* NEXORA OS v1.5.2 — true circular orbit: round track, no oval distortion. */
+  #nexora-boot-sequence .nx-ref-emblem-orbit,
+  #nexora-ambient-display .nx-ref-emblem-orbit,
+  #nexora-welcome-screen .nx-welcome-orbit {
+    position:absolute !important;
+    left:50% !important;
+    top:50% !important;
+    width:clamp(110px, 12vw, 144px) !important;
+    height:clamp(110px, 12vw, 144px) !important;
+    aspect-ratio:1 / 1 !important;
+    box-sizing:border-box !important;
+    border-radius:50% !important;
+    transform:translate(-50%, -50%) !important;
+    transform-origin:50% 50% !important;
+    animation:none !important;
+    overflow:visible !important;
+  }
+
+  /* Each satellite travels around the same true circle; the second is half a turn apart. */
+  #nexora-boot-sequence .nx150-orbit-motion,
+  #nexora-ambient-display .nx150-orbit-motion,
+  #nexora-welcome-screen .nx150-orbit-motion {
+    position:absolute !important;
+    left:0 !important;
+    top:0 !important;
+    right:auto !important;
+    bottom:auto !important;
+    display:block !important;
+    width:100% !important;
+    height:100% !important;
+    /* Do not set transform here: the keyframe animation must own transform. */
+    transform-origin:50% 50% !important;
+    animation:nx152-circle-orbit 12s linear infinite !important;
+    pointer-events:none !important;
+  }
+  #nexora-boot-sequence .nx150-orbit-motion.motion-b,
+  #nexora-ambient-display .nx150-orbit-motion.motion-b,
+  #nexora-welcome-screen .nx150-orbit-motion.motion-b {
+    animation-delay:-6s !important;
+  }
+
+  #nexora-boot-sequence .nx150-orbit-motion > .nx-ref-emblem-satellite,
+  #nexora-ambient-display .nx150-orbit-motion > .nx-ref-emblem-satellite,
+  #nexora-welcome-screen .nx150-orbit-motion > i {
+    position:absolute !important;
+    left:100% !important;
+    right:auto !important;
+    top:50% !important;
+    bottom:auto !important;
+    width:11px !important;
+    height:11px !important;
+    margin:0 !important;
+    transform:translate(-50%, -50%) !important;
+    border-radius:50% !important;
+  }
+  #nexora-boot-sequence .nx150-orbit-motion .satellite-b,
+  #nexora-ambient-display .nx150-orbit-motion .satellite-b,
+  #nexora-welcome-screen .nx150-orbit-motion .satellite-b {
+    width:10px !important;
+    height:10px !important;
+  }
+
+  @keyframes nx152-circle-orbit {
+    from { transform:rotate(0deg); }
+    to   { transform:rotate(360deg); }
+  }
+
+  /* Keep the already-requested fixed star and 5-second glow pulse unchanged. */
+  #nexora-boot-sequence .nx-ref-emblem-star,
+  #nexora-ambient-display .nx-ref-emblem-star,
+  #nexora-welcome-screen .nx-welcome-star {
+    transform:rotate(0deg) !important;
+    animation:nx151-star-glow 5s linear infinite !important;
+  }
+
+  @media (max-width:640px) {
+    #nexora-boot-sequence .nx-ref-emblem-orbit,
+    #nexora-ambient-display .nx-ref-emblem-orbit,
+    #nexora-welcome-screen .nx-welcome-orbit {
+      width:110px !important;
+      height:110px !important;
+    }
+  }
+</style>
+
+<style id="nexora-v153-loading-and-orbit-fix">
+  /* v1.5.3: ensure the satellites really travel around a circle. */
+  #nexora-boot-sequence .nx-ref-emblem-orbit,
+  #nexora-ambient-display .nx-ref-emblem-orbit,
+  #nexora-welcome-screen .nx-welcome-orbit {
+    left:50% !important;
+    top:50% !important;
+    width:clamp(112px, 13vw, 144px) !important;
+    height:clamp(112px, 13vw, 144px) !important;
+    min-width:112px !important;
+    min-height:112px !important;
+    aspect-ratio:1 / 1 !important;
+    box-sizing:border-box !important;
+    border-radius:50% !important;
+    transform:translate(-50%, -50%) !important;
+    transform-origin:50% 50% !important;
+    animation:none !important;
+    overflow:visible !important;
+  }
+  #nexora-boot-sequence .nx150-orbit-motion,
+  #nexora-ambient-display .nx150-orbit-motion,
+  #nexora-welcome-screen .nx150-orbit-motion {
+    position:absolute !important;
+    left:0 !important;
+    top:0 !important;
+    right:auto !important;
+    bottom:auto !important;
+    display:block !important;
+    width:100% !important;
+    height:100% !important;
+    transform-origin:50% 50% !important;
+    /* Intentionally no transform declaration: nx153-circle-lap animates it. */
+    animation:nx153-circle-lap 10s linear infinite !important;
+    will-change:transform;
+    pointer-events:none !important;
+  }
+  #nexora-boot-sequence .nx150-orbit-motion.motion-b,
+  #nexora-ambient-display .nx150-orbit-motion.motion-b,
+  #nexora-welcome-screen .nx150-orbit-motion.motion-b {
+    animation-delay:-5s !important;
+  }
+  #nexora-boot-sequence .nx150-orbit-motion > .nx-ref-emblem-satellite,
+  #nexora-ambient-display .nx150-orbit-motion > .nx-ref-emblem-satellite,
+  #nexora-welcome-screen .nx150-orbit-motion > i {
+    position:absolute !important;
+    left:100% !important;
+    top:50% !important;
+    right:auto !important;
+    bottom:auto !important;
+    width:11px !important;
+    height:11px !important;
+    margin:0 !important;
+    transform:translate(-50%, -50%) !important;
+    border-radius:50% !important;
+    display:block !important;
+  }
+  #nexora-boot-sequence .nx150-orbit-motion .satellite-b,
+  #nexora-ambient-display .nx150-orbit-motion .satellite-b,
+  #nexora-welcome-screen .nx150-orbit-motion .satellite-b {
+    width:10px !important;
+    height:10px !important;
+  }
+  @keyframes nx153-circle-lap {
+    from { transform:rotate(0deg); }
+    to   { transform:rotate(360deg); }
+  }
+
+  /* Restore the progress bar, without bringing back the removed "Đang khởi động" label. */
+  #nexora-boot-sequence .nx153-startup-progress,
+  #nexora-welcome-screen .nx153-startup-progress {
+    display:block !important;
+    position:relative !important;
+    width:min( min(76vw, 320px), 100%) !important;
+    height:5px !important;
+    margin:16px auto 20px !important;
+    border:1px solid rgba(151,164,255,.24) !important;
+    border-radius:999px !important;
+    overflow:hidden !important;
+    background:rgba(25,31,62,.72) !important;
+    box-shadow:0 0 15px rgba(133,145,255,.12), inset 0 1px 3px rgba(0,0,0,.45) !important;
+    opacity:1 !important;
+    visibility:visible !important;
+  }
+  #nexora-boot-sequence .nx153-startup-progress > span,
+  #nexora-welcome-screen .nx153-startup-progress > span {
+    display:block !important;
+    width:0;
+    height:100% !important;
+    border-radius:inherit !important;
+    background:linear-gradient(90deg,#696be8 0%,#aaaaff 56%,#f6f6ff 100%) !important;
+    box-shadow:0 0 12px rgba(170,174,255,.75), 0 0 24px rgba(140,146,255,.35) !important;
+    animation:nx153-progress-fill 2.15s cubic-bezier(.2,.72,.22,1) .08s forwards !important;
+    position:relative !important;
+  }
+  #nexora-boot-sequence .nx153-startup-progress > span::after,
+  #nexora-welcome-screen .nx153-startup-progress > span::after {
+    content:"";
+    position:absolute;
+    inset:0 auto 0 -35%;
+    width:30%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);
+    animation:nx153-progress-shimmer 1.25s linear infinite;
+  }
+  @keyframes nx153-progress-fill {
+    0% { width:0%; }
+    22% { width:31%; }
+    58% { width:72%; }
+    82% { width:91%; }
+    100% { width:100%; }
+  }
+  @keyframes nx153-progress-shimmer {
+    from { left:-35%; }
+    to { left:110%; }
+  }
+  html.nexora-golden-edition #nexora-boot-sequence .nx153-startup-progress,
+  html.nexora-golden-edition #nexora-welcome-screen .nx153-startup-progress {
+    border-color:rgba(232,189,88,.42) !important;
+    background:rgba(75,51,16,.65) !important;
+    box-shadow:0 0 16px rgba(232,189,88,.16), inset 0 1px 3px rgba(0,0,0,.45) !important;
+  }
+  html.nexora-golden-edition #nexora-boot-sequence .nx153-startup-progress > span,
+  html.nexora-golden-edition #nexora-welcome-screen .nx153-startup-progress > span {
+    background:linear-gradient(90deg,#9a681b 0%,#e8bd58 56%,#fff0b8 100%) !important;
+    box-shadow:0 0 13px rgba(232,189,88,.75), 0 0 24px rgba(232,189,88,.32) !important;
+  }
+  @media(max-width:640px) {
+    #nexora-boot-sequence .nx153-startup-progress,
+    #nexora-welcome-screen .nx153-startup-progress {
+      width:min(76vw,280px) !important;
+      margin:13px auto 17px !important;
+    }
+    #nexora-boot-sequence .nx-ref-emblem-orbit,
+    #nexora-welcome-screen .nx-welcome-orbit {
+      width:112px !important;
+      height:112px !important;
+    }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    #nexora-ambient-display .nx150-orbit-motion,
+    #nexora-boot-sequence .nx150-orbit-motion,
+    #nexora-welcome-screen .nx150-orbit-motion {
+      animation-duration:10s !important;
+    }
+    #nexora-boot-sequence .nx153-startup-progress > span,
+    #nexora-welcome-screen .nx153-startup-progress > span {
+      animation-duration:1ms !important;
+    }
+  }
+</style>
+
+
+<style id="nexora-v154-five-second-real-progress">
+  /* NEXORA OS v1.5.4: real 1% -> 100% progress over five seconds. */
+  #nexora-boot-sequence .nx153-progress-wrap,
+  #nexora-welcome-screen .nx153-progress-wrap {
+    display:flex !important;
+    align-items:center !important;
+    gap:11px !important;
+    width:min( min(76vw, 360px), 100%) !important;
+    margin:17px auto 20px !important;
+    opacity:1 !important;
+    visibility:visible !important;
+  }
+  #nexora-boot-sequence .nx153-startup-progress,
+  #nexora-welcome-screen .nx153-startup-progress {
+    display:block !important;
+    flex:1 1 auto !important;
+    width:auto !important;
+    min-width:0 !important;
+    height:7px !important;
+    margin:0 !important;
+    border:1px solid rgba(151,164,255,.24) !important;
+    border-radius:999px !important;
+    overflow:hidden !important;
+    background:rgba(25,31,62,.72) !important;
+    box-shadow:0 0 15px rgba(133,145,255,.12),inset 0 1px 3px rgba(0,0,0,.45) !important;
+    opacity:1 !important;
+    visibility:visible !important;
+  }
+  #nexora-boot-sequence .nx153-startup-progress > span,
+  #nexora-welcome-screen .nx153-startup-progress > span {
+    display:block !important;
+    height:100% !important;
+    border-radius:inherit !important;
+    background:linear-gradient(90deg,#696be8 0%,#aaaaff 56%,#f6f6ff 100%) !important;
+    box-shadow:0 0 12px rgba(170,174,255,.75),0 0 24px rgba(140,146,255,.35) !important;
+    /* JS updates width smoothly every animation frame. */
+    animation:none !important;
+    transition:width 24ms linear !important;
+    position:relative !important;
+  }
+  #nexora-welcome-screen .nx153-startup-progress > span {
+    width:100% !important;
+  }
+  #nexora-boot-sequence .nx153-startup-progress > span::after,
+  #nexora-welcome-screen .nx153-startup-progress > span::after {
+    content:"";
+    position:absolute;
+    inset:0 auto 0 -35%;
+    width:30%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);
+    animation:nx153-progress-shimmer 1.25s linear infinite;
+  }
+  #nexora-boot-sequence .nx153-progress-value,
+  #nexora-welcome-screen .nx153-progress-value {
+    display:block !important;
+    flex:0 0 37px !important;
+    width:37px !important;
+    color:#c8cbef !important;
+    text-align:right !important;
+    font:700 10px/1.2 Inter,system-ui,sans-serif !important;
+    font-variant-numeric:tabular-nums !important;
+    letter-spacing:.02em !important;
+    text-shadow:0 0 10px rgba(159,171,255,.35) !important;
+  }
+  html.nexora-golden-edition #nexora-boot-sequence .nx153-startup-progress,
+  html.nexora-golden-edition #nexora-welcome-screen .nx153-startup-progress {
+    border-color:rgba(232,189,88,.42) !important;
+    background:rgba(75,51,16,.65) !important;
+    box-shadow:0 0 16px rgba(232,189,88,.16),inset 0 1px 3px rgba(0,0,0,.45) !important;
+  }
+  html.nexora-golden-edition #nexora-boot-sequence .nx153-startup-progress > span,
+  html.nexora-golden-edition #nexora-welcome-screen .nx153-startup-progress > span {
+    background:linear-gradient(90deg,#9a681b 0%,#e8bd58 56%,#fff0b8 100%) !important;
+    box-shadow:0 0 13px rgba(232,189,88,.75),0 0 24px rgba(232,189,88,.32) !important;
+  }
+  html.nexora-golden-edition #nexora-boot-sequence .nx153-progress-value,
+  html.nexora-golden-edition #nexora-welcome-screen .nx153-progress-value {
+    color:#f4d995 !important;
+    text-shadow:0 0 10px rgba(232,189,88,.38) !important;
+  }
+  @media(max-width:640px) {
+    #nexora-boot-sequence .nx153-progress-wrap,
+    #nexora-welcome-screen .nx153-progress-wrap {
+      width:min(76vw, 300px) !important;
+      gap:8px !important;
+      margin:14px auto 17px !important;
+    }
+  }
+</style>
+
+<style id="nexora-v155-white-edition">
+  /* NEXORA OS v1.5.5 — rare White Edition, shown on 2.5% of full launches. */
+  html.nexora-white-edition {
+    --nx-start-accent:#334155;
+    --nx-start-glow:rgba(100,116,139,.22);
+    --nx-start-orbit:rgba(100,116,139,.48);
+    --nx-start-text:#111827;
+  }
+  html.nexora-white-edition #nexora-boot-sequence,
+  html.nexora-white-edition #nexora-welcome-screen {
+    color:#111827 !important;
+    background:
+      radial-gradient(ellipse at 50% 44%,rgba(226,232,240,.95),transparent 42%),
+      radial-gradient(ellipse at 12% 78%,rgba(203,213,225,.42),transparent 31%),
+      radial-gradient(ellipse at 88% 20%,rgba(226,232,240,.62),transparent 30%),
+      linear-gradient(145deg,#ffffff 0%,#f8fafc 52%,#eef2f7 100%) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence::before {
+    background:
+      repeating-linear-gradient(0deg,transparent 0 54px,rgba(51,65,85,.035) 55px 56px),
+      repeating-linear-gradient(90deg,transparent 0 54px,rgba(51,65,85,.035) 55px 56px) !important;
+    opacity:.42 !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-startup-vignette {
+    background:radial-gradient(ellipse at 50% 49%,transparent 18%,rgba(148,163,184,.035) 68%,rgba(100,116,139,.10) 100%) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-cosmos-nebula,
+  html.nexora-white-edition #nexora-welcome-screen .nx-cosmos-nebula { opacity:.085 !important; }
+  html.nexora-white-edition #nexora-boot-sequence .nx-cosmos-nebula.nebula-a,
+  html.nexora-white-edition #nexora-welcome-screen .nx-cosmos-nebula.nebula-a {
+    background:radial-gradient(ellipse,rgba(148,163,184,.42),rgba(203,213,225,.18) 42%,transparent 72%) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-cosmos-nebula.nebula-b,
+  html.nexora-white-edition #nexora-welcome-screen .nx-cosmos-nebula.nebula-b {
+    background:radial-gradient(ellipse,rgba(186,198,214,.42),rgba(226,232,240,.22) 42%,transparent 74%) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-star,
+  html.nexora-white-edition #nexora-welcome-screen .nx-ref-star {
+    background:#64748b !important;
+    box-shadow:0 0 5px 1px rgba(71,85,105,.22) !important;
+    opacity:.25 !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-spark::before,
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-spark::after,
+  html.nexora-white-edition #nexora-welcome-screen .nx-ref-spark::before,
+  html.nexora-white-edition #nexora-welcome-screen .nx-ref-spark::after {
+    background:#64748b !important;
+    box-shadow:0 0 9px rgba(71,85,105,.22) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-cosmos-wide-orbit,
+  html.nexora-white-edition #nexora-welcome-screen .nx-cosmos-wide-orbit {
+    border-color:rgba(71,85,105,.105) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-emblem-orbit,
+  html.nexora-white-edition #nexora-welcome-screen .nx-welcome-orbit {
+    border-color:rgba(71,85,105,.60) !important;
+    box-shadow:0 0 20px rgba(100,116,139,.13),inset 0 0 14px rgba(100,116,139,.05) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-emblem-satellite,
+  html.nexora-white-edition #nexora-welcome-screen .nx-welcome-orbit i {
+    background:#475569 !important;
+    box-shadow:0 0 9px 3px rgba(100,116,139,.24),0 0 18px rgba(100,116,139,.16) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-emblem-star,
+  html.nexora-white-edition #nexora-welcome-screen .nx-welcome-star {
+    display:block !important;
+    background:linear-gradient(145deg,#0f172a 0%,#334155 52%,#64748b 100%) !important;
+    filter:drop-shadow(0 0 10px rgba(51,65,85,.25)) drop-shadow(0 0 28px rgba(100,116,139,.17));
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-blackhole,
+  html.nexora-white-edition #nexora-welcome-screen .nx-welcome-blackhole { display:none !important; }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-emblem-aura,
+  html.nexora-white-edition #nexora-welcome-screen .nx-welcome-aura {
+    background:radial-gradient(circle,rgba(148,163,184,.20),rgba(203,213,225,.08) 45%,transparent 74%) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-wordmark {
+    color:#0f172a !important;
+    text-shadow:0 2px 12px rgba(255,255,255,.72) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-wordmark b,
+  html.nexora-white-edition #nexora-welcome-screen h1 { color:#475569 !important; }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-tagline,
+  html.nexora-white-edition #nexora-welcome-screen .nexora-kicker { color:#64748b !important; }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-tagline i { background:linear-gradient(90deg,transparent,rgba(71,85,105,.48)) !important; }
+  html.nexora-white-edition #nexora-boot-sequence .nx-startup-golden-label { display:none !important; }
+  .nx-startup-white-label {
+    display:none; margin-top:8px; color:#475569;
+    font:800 9px/1.3 Inter,system-ui,sans-serif; letter-spacing:.48em; text-indent:.48em;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-startup-white-label { display:block !important; }
+  #nexora-white-badge {
+    display:none !important; align-items:center; justify-content:center; gap:7px;
+    width:fit-content; margin:0 auto 14px; padding:7px 13px;
+    border:1px solid rgba(71,85,105,.28); border-radius:999px;
+    color:#334155; background:rgba(255,255,255,.72);
+    font:900 9px/1 Inter,system-ui,sans-serif; letter-spacing:.16em;
+    box-shadow:0 5px 18px rgba(71,85,105,.08);
+  }
+  html.nexora-white-edition #nexora-welcome-screen #nexora-white-badge {
+    display:flex !important; animation:nx-golden-badge-in .8s .16s cubic-bezier(.16,1,.3,1) both;
+  }
+  html.nexora-white-edition #nexora-welcome-screen .nexora-kicker { color:#64748b !important; }
+  html.nexora-white-edition #nexora-welcome-screen h1 {
+    color:#0f172a !important; text-shadow:0 2px 16px rgba(255,255,255,.72) !important;
+  }
+  html.nexora-white-edition #nexora-welcome-screen #nexora-welcome-card > p:not(.nexora-kicker):not(.nexora-subtitle):not(#nexora-welcome-foot) {
+    color:#1e293b !important;
+  }
+  html.nexora-white-edition #nexora-welcome-screen .nexora-subtitle { color:#64748b !important; }
+  html.nexora-white-edition #nexora-welcome-screen #nexora-welcome-foot { color:#94a3b8 !important; }
+  html.nexora-white-edition #nexora-welcome-screen #nexora-welcome-continue {
+    color:#0f172a !important; border-color:rgba(71,85,105,.62) !important;
+    background:rgba(255,255,255,.76) !important;
+    box-shadow:0 8px 25px rgba(71,85,105,.10),inset 0 0 12px rgba(255,255,255,.8) !important;
+  }
+  html.nexora-white-edition #nexora-welcome-screen #nexora-welcome-continue:hover {
+    background:#fff !important; box-shadow:0 10px 30px rgba(71,85,105,.15) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx153-startup-progress,
+  html.nexora-white-edition #nexora-welcome-screen .nx153-startup-progress {
+    border-color:rgba(71,85,105,.30) !important;
+    background:rgba(203,213,225,.62) !important;
+    box-shadow:0 0 14px rgba(100,116,139,.10),inset 0 1px 3px rgba(255,255,255,.8) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx153-startup-progress > span,
+  html.nexora-white-edition #nexora-welcome-screen .nx153-startup-progress > span {
+    background:linear-gradient(90deg,#475569 0%,#64748b 56%,#0f172a 100%) !important;
+    box-shadow:0 0 11px rgba(71,85,105,.28) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx153-progress-value,
+  html.nexora-white-edition #nexora-welcome-screen .nx153-progress-value {
+    color:#334155 !important; text-shadow:none !important;
+  }
+  @media(prefers-reduced-motion:reduce) {
+    html.nexora-white-edition #nexora-boot-sequence .nx-ref-emblem-star,
+    html.nexora-white-edition #nexora-welcome-screen .nx-welcome-star { animation:none !important; }
+  }
+</style>
+
+
+<style id="nexora-v156-jade-blue-accent">
+  /* NEXORA OS v1.5.6 — replace harsh pure-white startup highlights with jade-blue. */
+  @keyframes nx156-jade-star-glow {
+    0%, 100% {
+      opacity:.90;
+      filter:drop-shadow(0 0 7px rgba(45,212,191,.34)) drop-shadow(0 0 18px rgba(20,184,166,.18));
+    }
+    10%, 50% {
+      opacity:1;
+      filter:drop-shadow(0 0 16px rgba(94,234,212,.78)) drop-shadow(0 0 42px rgba(45,212,191,.48)) brightness(1.18);
+    }
+  }
+
+  /* Standard dark-cosmic edition: jade-blue star, orbit, satellites and progress. */
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-boot-sequence,
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-welcome-screen {
+    --nx-start-accent:#55d9cf;
+    --nx-start-glow:rgba(45,212,191,.38);
+    --nx-start-orbit:rgba(45,212,191,.42);
+  }
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-boot-sequence .nx-ref-emblem-star,
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-welcome-screen .nx-welcome-star {
+    background:linear-gradient(145deg,#c9fff8 0%,#66e7d9 42%,#16a9b4 100%) !important;
+    transform:rotate(0deg) !important;
+    animation:nx156-jade-star-glow 5s linear infinite !important;
+  }
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-boot-sequence .nx-ref-emblem-orbit,
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-welcome-screen .nx-welcome-orbit {
+    border-color:rgba(45,212,191,.58) !important;
+    box-shadow:0 0 18px rgba(45,212,191,.15),inset 0 0 12px rgba(45,212,191,.06) !important;
+  }
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-boot-sequence .nx-ref-emblem-satellite,
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-welcome-screen .nx-welcome-orbit i {
+    background:#69e9dc !important;
+    box-shadow:0 0 8px 2px rgba(94,234,212,.55),0 0 20px rgba(45,212,191,.34) !important;
+  }
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-boot-sequence .nx-ref-emblem-aura,
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-welcome-screen .nx-welcome-aura {
+    background:radial-gradient(circle,rgba(45,212,191,.23),rgba(20,184,166,.09) 46%,transparent 74%) !important;
+  }
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-boot-sequence .nx-ref-wordmark,
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-welcome-screen h1 {
+    color:#d8fffa !important;
+    text-shadow:0 0 18px rgba(45,212,191,.14) !important;
+  }
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-boot-sequence .nx-ref-wordmark b {
+    color:#55d9cf !important;
+  }
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-boot-sequence .nx-ref-tagline,
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-welcome-screen .nexora-kicker {
+    color:#83dcd4 !important;
+  }
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-boot-sequence .nx153-startup-progress,
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-welcome-screen .nx153-startup-progress {
+    border-color:rgba(45,212,191,.40) !important;
+    box-shadow:0 0 14px rgba(45,212,191,.14),inset 0 1px 3px rgba(0,0,0,.42) !important;
+  }
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-boot-sequence .nx153-startup-progress > span,
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-welcome-screen .nx153-startup-progress > span {
+    background:linear-gradient(90deg,#0f918e 0%,#36cfc4 56%,#a5fff2 100%) !important;
+    box-shadow:0 0 10px rgba(45,212,191,.55),0 0 22px rgba(45,212,191,.28) !important;
+  }
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-boot-sequence .nx153-progress-value,
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-welcome-screen .nx153-progress-value {
+    color:#8feee4 !important;
+    text-shadow:0 0 9px rgba(45,212,191,.25) !important;
+  }
+  html:not(.nexora-golden-edition):not(.nexora-white-edition):not(.nexora-ruby-edition):not(.nexora-amethyst-edition):not(.nexora-custom-colors) #nexora-welcome-screen #nexora-welcome-continue {
+    color:#bafff7 !important;
+    border-color:rgba(45,212,191,.62) !important;
+    box-shadow:0 0 18px rgba(45,212,191,.13),inset 0 0 12px rgba(45,212,191,.04) !important;
+  }
+
+  /* White Edition stays light, but uses a soft jade-tinted white instead of stark white/gray. */
+  html.nexora-white-edition {
+    --nx-start-accent:#0f8f91;
+    --nx-start-glow:rgba(20,184,166,.26);
+    --nx-start-orbit:rgba(13,148,136,.48);
+    --nx-start-text:#164e50;
+  }
+  html.nexora-white-edition #nexora-boot-sequence,
+  html.nexora-white-edition #nexora-welcome-screen {
+    color:#164e50 !important;
+    background:
+      radial-gradient(ellipse at 50% 44%,rgba(153,246,228,.42),transparent 42%),
+      radial-gradient(ellipse at 12% 78%,rgba(94,234,212,.20),transparent 31%),
+      radial-gradient(ellipse at 88% 20%,rgba(165,243,252,.28),transparent 30%),
+      linear-gradient(145deg,#effcfb 0%,#e6f8f6 52%,#dcefed 100%) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence::before {
+    background:
+      repeating-linear-gradient(0deg,transparent 0 54px,rgba(13,148,136,.045) 55px 56px),
+      repeating-linear-gradient(90deg,transparent 0 54px,rgba(13,148,136,.045) 55px 56px) !important;
+    opacity:.48 !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-startup-vignette {
+    background:radial-gradient(ellipse at 50% 49%,transparent 18%,rgba(45,212,191,.025) 68%,rgba(13,148,136,.10) 100%) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-cosmos-nebula,
+  html.nexora-white-edition #nexora-welcome-screen .nx-cosmos-nebula { opacity:.12 !important; }
+  html.nexora-white-edition #nexora-boot-sequence .nx-cosmos-nebula.nebula-a,
+  html.nexora-white-edition #nexora-welcome-screen .nx-cosmos-nebula.nebula-a {
+    background:radial-gradient(ellipse,rgba(45,212,191,.30),rgba(153,246,228,.18) 42%,transparent 72%) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-cosmos-nebula.nebula-b,
+  html.nexora-white-edition #nexora-welcome-screen .nx-cosmos-nebula.nebula-b {
+    background:radial-gradient(ellipse,rgba(103,232,249,.24),rgba(153,246,228,.18) 42%,transparent 74%) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-star,
+  html.nexora-white-edition #nexora-welcome-screen .nx-ref-star {
+    background:#0f9f9a !important;
+    box-shadow:0 0 6px 1px rgba(20,184,166,.22) !important;
+    opacity:.34 !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-spark::before,
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-spark::after,
+  html.nexora-white-edition #nexora-welcome-screen .nx-ref-spark::before,
+  html.nexora-white-edition #nexora-welcome-screen .nx-ref-spark::after {
+    background:#0f9f9a !important;
+    box-shadow:0 0 9px rgba(20,184,166,.24) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-cosmos-wide-orbit,
+  html.nexora-white-edition #nexora-welcome-screen .nx-cosmos-wide-orbit {
+    border-color:rgba(13,148,136,.14) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-emblem-orbit,
+  html.nexora-white-edition #nexora-welcome-screen .nx-welcome-orbit {
+    border-color:rgba(13,148,136,.56) !important;
+    box-shadow:0 0 20px rgba(20,184,166,.16),inset 0 0 14px rgba(20,184,166,.07) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-emblem-satellite,
+  html.nexora-white-edition #nexora-welcome-screen .nx-welcome-orbit i {
+    background:#14a8a0 !important;
+    box-shadow:0 0 9px 3px rgba(45,212,191,.30),0 0 18px rgba(20,184,166,.20) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-emblem-star,
+  html.nexora-white-edition #nexora-welcome-screen .nx-welcome-star {
+    display:block !important;
+    background:linear-gradient(145deg,#0e7490 0%,#0f9f9a 48%,#5eead4 100%) !important;
+    animation:nx156-jade-star-glow 5s linear infinite !important;
+    filter:drop-shadow(0 0 9px rgba(20,184,166,.26)) drop-shadow(0 0 25px rgba(45,212,191,.16));
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-emblem-aura,
+  html.nexora-white-edition #nexora-welcome-screen .nx-welcome-aura {
+    background:radial-gradient(circle,rgba(45,212,191,.22),rgba(153,246,228,.10) 45%,transparent 74%) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-wordmark {
+    color:#164e50 !important;
+    text-shadow:0 2px 12px rgba(153,246,228,.30) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-wordmark b,
+  html.nexora-white-edition #nexora-welcome-screen h1 { color:#0f8f91 !important; }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-tagline,
+  html.nexora-white-edition #nexora-welcome-screen .nexora-kicker { color:#287d7c !important; }
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-tagline i { background:linear-gradient(90deg,transparent,rgba(15,143,145,.48)) !important; }
+  html.nexora-white-edition #nexora-welcome-screen #nexora-white-badge {
+    border-color:rgba(15,143,145,.28) !important;
+    color:#0f7777 !important;
+    background:rgba(240,253,250,.78) !important;
+    box-shadow:0 5px 18px rgba(13,148,136,.08) !important;
+  }
+  html.nexora-white-edition #nexora-welcome-screen h1 {
+    color:#164e50 !important;
+    text-shadow:0 2px 16px rgba(153,246,228,.32) !important;
+  }
+  html.nexora-white-edition #nexora-welcome-screen #nexora-welcome-card > p:not(.nexora-kicker):not(.nexora-subtitle):not(#nexora-welcome-foot) {
+    color:#164e50 !important;
+  }
+  html.nexora-white-edition #nexora-welcome-screen .nexora-subtitle { color:#4c8583 !important; }
+  html.nexora-white-edition #nexora-welcome-screen #nexora-welcome-foot { color:#6b9d99 !important; }
+  html.nexora-white-edition #nexora-welcome-screen #nexora-welcome-continue {
+    color:#0f6667 !important;
+    border-color:rgba(15,143,145,.58) !important;
+    background:rgba(239,252,250,.82) !important;
+    box-shadow:0 8px 25px rgba(13,148,136,.11),inset 0 0 12px rgba(153,246,228,.25) !important;
+  }
+  html.nexora-white-edition #nexora-welcome-screen #nexora-welcome-continue:hover {
+    background:#f5fffd !important;
+    box-shadow:0 10px 30px rgba(13,148,136,.16) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx153-startup-progress,
+  html.nexora-white-edition #nexora-welcome-screen .nx153-startup-progress {
+    border-color:rgba(13,148,136,.30) !important;
+    background:rgba(153,246,228,.34) !important;
+    box-shadow:0 0 14px rgba(20,184,166,.12),inset 0 1px 3px rgba(255,255,255,.72) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx153-startup-progress > span,
+  html.nexora-white-edition #nexora-welcome-screen .nx153-startup-progress > span {
+    background:linear-gradient(90deg,#0f766e 0%,#14b8a6 56%,#67e8d4 100%) !important;
+    box-shadow:0 0 11px rgba(20,184,166,.34) !important;
+  }
+  html.nexora-white-edition #nexora-boot-sequence .nx153-progress-value,
+  html.nexora-white-edition #nexora-welcome-screen .nx153-progress-value {
+    color:#0f7777 !important;
+    text-shadow:none !important;
+  }
+</style>
+
+<style id="nexora-v157-visible-star-pulse">
+  /* v1.5.7: first strong pulse starts at 5s, remains bright for 2s, then fades smoothly for 3s.
+     The cycle repeats every 5s. Before the first pulse, the emblem stays visibly dim. */
+  @keyframes nx157-jade-star-pulse {
+    0%, 40% {
+      opacity: 1;
+      filter:
+        drop-shadow(0 0 22px rgba(94,234,212,1))
+        drop-shadow(0 0 58px rgba(45,212,191,.92))
+        drop-shadow(0 0 104px rgba(20,184,166,.55))
+        brightness(1.72) saturate(1.75);
+    }
+    100% {
+      opacity: .66;
+      filter:
+        drop-shadow(0 0 4px rgba(45,212,191,.16))
+        drop-shadow(0 0 13px rgba(20,184,166,.10))
+        brightness(.78) saturate(1.05);
+    }
+  }
+
+  @keyframes nx157-golden-pulse {
+    0%, 40% {
+      filter:
+        drop-shadow(0 0 24px rgba(255,224,151,1))
+        drop-shadow(0 0 62px rgba(232,189,88,.92))
+        drop-shadow(0 0 108px rgba(205,145,46,.58))
+        brightness(1.68) saturate(1.62);
+    }
+    100% {
+      filter:
+        drop-shadow(0 0 5px rgba(231,174,72,.20))
+        drop-shadow(0 0 14px rgba(204,145,46,.12))
+        brightness(.82) saturate(1.05);
+    }
+  }
+
+  /* Standard and unlocked non-rare themes: clearly jade-blue, not near-white. */
+  html:not(.nexora-golden-edition):not(.nexora-white-edition)
+    #nexora-boot-sequence .nx-ref-emblem-star,
+  html:not(.nexora-golden-edition):not(.nexora-white-edition)
+    #nexora-welcome-screen .nx-welcome-star {
+    background:linear-gradient(145deg,#8df8ee 0%,#2dd4bf 48%,#0e8793 100%) !important;
+    opacity:.66;
+    filter:drop-shadow(0 0 4px rgba(45,212,191,.16)) drop-shadow(0 0 13px rgba(20,184,166,.10)) brightness(.78) saturate(1.05);
+    animation:nx157-jade-star-pulse 5s linear 5s infinite !important;
+    animation-play-state:running !important;
+  }
+
+  /* White Edition keeps the pale background and deep teal emblem, with the same timed pulse. */
+  html.nexora-white-edition #nexora-boot-sequence .nx-ref-emblem-star,
+  html.nexora-white-edition #nexora-welcome-screen .nx-welcome-star {
+    background:linear-gradient(145deg,#0e7490 0%,#0f9f9a 48%,#5eead4 100%) !important;
+    opacity:.66;
+    filter:drop-shadow(0 0 4px rgba(20,184,166,.16)) drop-shadow(0 0 13px rgba(45,212,191,.10)) brightness(.82) saturate(1.05);
+    animation:nx157-jade-star-pulse 5s linear 5s infinite !important;
+    animation-play-state:running !important;
+  }
+
+  /* Golden uses the black-hole light ring as its emblem, pulsing on the same 5s schedule. */
+  html.nexora-golden-edition #nexora-boot-sequence .nx-ref-blackhole,
+  html.nexora-golden-edition #nexora-welcome-screen .nx-welcome-blackhole {
+    filter:drop-shadow(0 0 5px rgba(231,174,72,.20)) drop-shadow(0 0 14px rgba(204,145,46,.12)) brightness(.82);
+    animation:nx157-golden-pulse 5s linear 5s infinite !important;
+    animation-play-state:running !important;
+  }
+
+  @media (prefers-reduced-motion:reduce) {
+    /* Keep this user-requested brief pulse while avoiding unrelated ambient movement. */
+    #nexora-boot-sequence .nx-ref-emblem-star,
+    #nexora-welcome-screen .nx-welcome-star,
+    html.nexora-golden-edition #nexora-boot-sequence .nx-ref-blackhole,
+    html.nexora-golden-edition #nexora-welcome-screen .nx-welcome-blackhole {
+      animation-duration:5s !important;
+      animation-delay:5s !important;
+    }
+  }
+</style>
+
+
+<style id="nexora-v158-compositor-60fps">
+  /* NEXORA OS v1.5.8 — minimize painting; keep the two orbital satellites moving smoothly. */
+  :root { --nexora-render-target-fps:60; --nexora-frame-budget-ms:16.67ms; }
+
+  /* A multi-layer background-position animation forced repeated full-screen repaints. Keep stars static. */
+  #nexora-ambient-display::before { animation:none !important; transform:none !important; }
+
+  /* Large blurred moving nebula layers were the main frame-time cost; retain the gradients without blur/motion. */
+  #nexora-ambient-display .nx-cosmos-nebula,
+  #nexora-boot-sequence .nx-cosmos-nebula,
+  #nexora-welcome-screen .nx-cosmos-nebula {
+    animation:none !important; filter:none !important; opacity:.11 !important;
+    transform:none !important; will-change:auto !important;
+  }
+
+  /* Far-away cosmic orbit lines are decorative; preserve their look without rotating huge surfaces. */
+  #nexora-ambient-display .nx-cosmos-wide-orbit,
+  #nexora-boot-sequence .nx-cosmos-wide-orbit,
+  #nexora-welcome-screen .nx-cosmos-wide-orbit { animation:none !important; will-change:auto !important; }
+
+  /* Keep static background stars/crosses visible without dozens of simultaneous opacity repaints. */
+  #nexora-ambient-display .nx-ref-star,
+  #nexora-ambient-display .nx-ref-spark,
+  #nexora-boot-sequence .nx-ref-star,
+  #nexora-boot-sequence .nx-ref-spark,
+  #nexora-welcome-screen .nx-ref-star,
+  #nexora-welcome-screen .nx-ref-spark { animation:none !important; will-change:auto !important; }
+
+  /* Keep the star glow pulse, but animate opacity only instead of repeatedly recalculating drop-shadow filters. */
+  #nexora-ambient-display .nx-ref-emblem-star,
+  #nexora-boot-sequence .nx-ref-emblem-star,
+  #nexora-welcome-screen .nx-welcome-star {
+    animation:nx158-star-opacity-pulse 5s linear infinite !important;
+    filter:drop-shadow(0 0 8px rgba(45,212,191,.55)) drop-shadow(0 0 22px rgba(45,212,191,.22)) !important;
+    will-change:opacity !important; backface-visibility:hidden !important;
+  }
+  @keyframes nx158-star-opacity-pulse {
+    0%,100% { opacity:.82; }
+    10%,50% { opacity:1; }
+  }
+
+  /* Orbit wrappers animate only transform, allowing the browser compositor to handle the two satellites. */
+  #nexora-ambient-display .nx150-orbit-motion,
+  #nexora-boot-sequence .nx150-orbit-motion,
+  #nexora-welcome-screen .nx150-orbit-motion {
+    will-change:transform !important; backface-visibility:hidden !important;
+    -webkit-backface-visibility:hidden !important;
+  }
+
+  /* Keep the broad aura as a static layer; the star itself provides the pulse. */
+  #nexora-ambient-display .nx-ref-emblem-aura,
+  #nexora-boot-sequence .nx-ref-emblem-aura,
+  #nexora-welcome-screen .nx-welcome-aura {
+    animation:none !important; opacity:.48 !important; transform:scale(1) !important;
+    will-change:auto !important;
+  }
+
+  /* Stop decorative animation work while the browser tab is not visible. */
+  html.nexora-v158-tab-hidden #nexora-ambient-display *,
+  html.nexora-v158-tab-hidden #nexora-boot-sequence *,
+  html.nexora-v158-tab-hidden #nexora-welcome-screen * { animation-play-state:paused !important; }
+
+  @media(max-width:640px) {
+    #nexora-ambient-display .nx-cosmos-nebula,
+    #nexora-boot-sequence .nx-cosmos-nebula,
+    #nexora-welcome-screen .nx-cosmos-nebula { opacity:.075 !important; }
+  }
+</style>
+
+
+<script id="nexora-v158-background-frame-throttle">
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  function syncVisibility() {
+    if (root) root.classList.toggle('nexora-v158-tab-hidden', !!document.hidden);
+  }
+  document.addEventListener('visibilitychange', syncVisibility, { passive:true });
+  window.addEventListener('pagehide', syncVisibility, { passive:true });
+  window.addEventListener('pageshow', syncVisibility, { passive:true });
+  syncVisibility();
+})();
+</script>
+
+
+<style id="nexora-jade-chess-piece-style">
+  /* Chessboard: green/mint alternating tiles. Piece SVG paths remain distinct for all six roles. */
+  #active-game-content .chess-piece-icon {
+    width: 1.3em !important;
+    height: 1.3em !important;
+    flex: 0 0 auto;
+    vertical-align: middle;
+    line-height: 1;
+  }
+  #active-game-content .chess-piece-icon svg {
+    width: 1.3em !important;
+    height: 1.3em !important;
+    overflow: visible;
+    shape-rendering: geometricPrecision;
+  }
+  #active-game-content .chess-piece-white { color: #047857 !important; }
+  #active-game-content .chess-piece-white svg path {
+    fill: currentColor !important;
+    stroke: #ecfdf5;
+    stroke-width: .42px;
+    stroke-linejoin: round;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 1px 1px rgba(6, 78, 59, .62));
+  }
+  #active-game-content .chess-piece-black { color: #071a13 !important; }
+  #active-game-content .chess-piece-black svg path {
+    fill: currentColor !important;
+    stroke: #a7f3d0;
+    stroke-width: .52px;
+    stroke-linejoin: round;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 1px 1px rgba(2, 44, 34, .68));
+  }
+  #active-game-content .chess-sq { min-width: 36px; min-height: 36px; }
+  @media (min-width: 640px) {
+    #active-game-content .chess-sq { min-width: 48px; min-height: 48px; }
+  }
+</style>
+
+
+<script id="nexora-v166-youtube-video-link-library">
+(function () {
+  'use strict';
+  const STORAGE_KEY = 'nexora_saved_video_links_v1';
+  let directPlayerObjectUrl = null;
+
+  function safeStore() { return window.__PTOS_SAFE_STORAGE__ || window.localStorage; }
+  function readLinks() {
+    try {
+      const raw = safeStore().getItem(STORAGE_KEY) || '[]';
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) { console.warn('Không đọc được danh sách liên kết video:', error); return []; }
+  }
+  function writeLinks(records) {
+    try { safeStore().setItem(STORAGE_KEY, JSON.stringify(records)); return true; }
+    catch (error) { console.error('Không lưu được liên kết video:', error); return false; }
+  }
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+  function field(id) { return document.getElementById(id); }
+  function getForm(which) {
+    const prefix = which === 'image' ? 'nexora-image-video-' : 'nexora-video-link-';
+    const urlId = which === 'image' ? 'nexora-image-video-link-input' : 'nexora-video-link-input';
+    const url = String(field(urlId)?.value || '').trim();
+    const start = Number(field(prefix + 'start')?.value);
+    const end = Number(field(prefix + 'end')?.value);
+    if (!url) throw new Error('Hãy dán liên kết YouTube hoặc URL video trước.');
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start) throw new Error('Mốc kết thúc phải lớn hơn mốc bắt đầu.');
+    let parsed;
+    try { parsed = new URL(url); } catch (_) { throw new Error('Liên kết chưa đúng định dạng. Hãy dán URL đầy đủ, bắt đầu bằng https:// hoặc http://.'); }
+    if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Chỉ hỗ trợ liên kết HTTP hoặc HTTPS.');
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+    let videoId = null;
+    const isYoutubeHost = host === 'youtu.be' || host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com' || host === 'youtube-nocookie.com';
+    if (host === 'youtu.be') videoId = parsed.pathname.split('/').filter(Boolean)[0] || null;
+    else if (isYoutubeHost) {
+      videoId = parsed.searchParams.get('v');
+      if (!videoId) {
+        const match = parsed.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{6,})/);
+        if (match) videoId = match[1];
       }
-      const honeypot = document.getElementById('recovery-website');
-      if (honeypot && honeypot.value.trim()) {
-        recordRecoveryFailure('PTOS phát hiện trường bẫy bị điền; yêu cầu bị chặn.', true);
-        return;
-      }
-      if (performance.now() - recoveryPanelOpenedAt < 1800) {
-        recordRecoveryFailure('Yêu cầu khôi phục được gửi quá nhanh; PTOS tạm từ chối.');
-        return;
-      }
-      const key = document.getElementById('recovery-key-input').value.trim();
-      const newPassword = document.getElementById('recovery-new-password').value;
-      const status = document.getElementById('recovery-key-status');
-      if (!key || newPassword.length < 10) {
-        status.textContent = 'Nhập mã khôi phục và mật khẩu mới có ít nhất 10 ký tự.';
-        return;
-      }
-      try {
-        const suppliedHash = await sha256(key);
-        if (checkLockout()) return;
-        if (suppliedHash !== RECOVERY_CODE_HASH) {
-          document.getElementById('recovery-key-input').value = '';
-          recordRecoveryFailure('Mã khôi phục không hợp lệ. Sai 3 lần sẽ khóa đăng nhập 60 giây.');
-          return;
+    }
+    if (isYoutubeHost && (!videoId || !/^[A-Za-z0-9_-]{6,}$/.test(videoId))) throw new Error('Không nhận diện được mã video YouTube trong liên kết này.');
+    return { url, parsed, start, end, videoId, kind: videoId ? 'youtube' : 'direct' };
+  }
+  function formatSeconds(seconds) {
+    const whole = Math.max(0, Math.floor(Number(seconds) || 0));
+    const minutes = Math.floor(whole / 60);
+    const secs = whole % 60;
+    return minutes ? `${minutes}:${String(secs).padStart(2, '0')}` : `${secs}s`;
+  }
+  function setStatus(message, isError, which) {
+    const el = field(which === 'image' ? 'nexora-image-video-status' : 'nexora-video-link-status');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.toggle('text-rose-300', !!isError);
+    el.classList.toggle('text-slate-400', !isError);
+  }
+  function currentImage() {
+    try {
+      if (typeof switcherImages !== 'undefined' && typeof switcherIndex !== 'undefined' && switcherImages[switcherIndex]) return switcherImages[switcherIndex];
+    } catch (_) {}
+    return null;
+  }
+  function setImageSourceLabel() {
+    const el = field('nexora-image-video-source');
+    if (!el) return;
+    const image = currentImage();
+    el.textContent = image ? `Ảnh đang gắn: ${image.name || 'Ảnh đã chọn'}` : 'Chưa chọn ảnh';
+  }
+  function openVideoLibrary() {
+    const app = field('app-video-wallpaper');
+    if (!app) return;
+    if (app.classList.contains('hidden') || app.classList.contains('ptos-app-minimized')) {
+      if (typeof openNexoraVideoLibraryFromImage === 'function') openNexoraVideoLibraryFromImage();
+      else if (typeof toggleApp === 'function') toggleApp('app-video-wallpaper');
+      else app.classList.remove('hidden');
+    }
+    if (typeof nexoraLoadImageVideoLibrary === 'function') nexoraLoadImageVideoLibrary();
+    renderSavedLinks();
+  }
+  function copyImageFormToVideoForm() {
+    const url = field('nexora-image-video-link-input')?.value || '';
+    const start = field('nexora-image-video-start')?.value || '0';
+    const end = field('nexora-image-video-end')?.value || '10';
+    if (field('nexora-video-link-input')) field('nexora-video-link-input').value = url;
+    if (field('nexora-video-link-start')) field('nexora-video-link-start').value = start;
+    if (field('nexora-video-link-end')) field('nexora-video-link-end').value = end;
+  }
+  function updateExternalLink(originalUrl, parsed, videoId, start) {
+    const anchor = field('nexora-video-link-open-external');
+    if (!anchor) return;
+    let href = originalUrl;
+    if (videoId) {
+      const target = new URL('https://www.youtube.com/watch');
+      target.searchParams.set('v', videoId);
+      target.searchParams.set('t', `${Math.floor(start)}s`);
+      href = target.toString();
+    }
+    anchor.href = href;
+    anchor.classList.remove('hidden');
+  }
+
+  window.nexoraConnectVideoLink = function (which, autoplay) {
+    try {
+      const data = getForm(which === 'image' ? 'image' : 'video');
+      const frameWrap = field('nexora-video-link-frame-wrap');
+      const frame = field('nexora-video-link-frame');
+      const video = field('nexora-video-link-player');
+      const empty = field('nexora-video-link-empty');
+      if (!frameWrap || !frame || !video || !empty) throw new Error('Không tìm thấy vùng trình phát video. Hãy mở NEXORA VIDEO LIBRARY rồi thử lại.');
+      empty.classList.add('hidden');
+      updateExternalLink(data.url, data.parsed, data.videoId, data.start);
+      if (data.kind === 'youtube') {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+        video.classList.add('hidden');
+
+        // YouTube error 153 means the embed request arrived without an HTTP Referer.
+        // A local file:// page has no valid HTTP(S) origin, and JavaScript cannot forge
+        // the Referer header. Explain this instead of presenting a broken player.
+        const hasHttpsOrigin = window.location.protocol === 'https:' &&
+          typeof window.location.origin === 'string' &&
+          window.location.origin !== 'null';
+        if (!hasHttpsOrigin) {
+          frame.src = 'about:blank';
+          frameWrap.classList.add('hidden');
+          empty.classList.remove('hidden');
+          empty.innerHTML = '<div class="max-w-md px-4 text-center"><i class="fa-brands fa-youtube text-3xl text-red-400 block mb-2"></i><b class="text-sm text-white">Cần mở NEXORA bằng HTTPS để nhúng YouTube</b><p class="mt-2 text-[10px] leading-relaxed text-slate-400">Nếu mở tệp HTML bằng file://, trình duyệt không gửi HTTP Referer nên YouTube chặn trình phát (lỗi 153). Hãy mở bản NEXORA trên website HTTPS, chẳng hạn GitHub Pages, hoặc dùng nút “Mở video gốc”.</p></div>';
+          setStatus('Chưa thể nhúng YouTube: trang NEXORA hiện không có địa chỉ HTTPS hợp lệ để gửi HTTP Referer. Hãy chạy bản website HTTPS hoặc bấm “Mở video gốc”.', true, 'video');
+          return true;
         }
-        const newHash = await sha256(newPassword);
-        window.__PTOS_SAFE_STORAGE__.setItem(CUSTOM_PASSWORD_HASH_KEY, newHash);
-        failedAttempts = 0;
-        recoveryFailures = 0;
-        isLockedOut = false;
-        lockoutUntil = 0;
-        persistAuthSecurityState();
-        document.getElementById('auth-password-input').value = '';
-        document.getElementById('password-recovery-panel').classList.add('hidden');
-        document.getElementById('auth-error').classList.add('hidden');
-        document.getElementById('lockout-msg').classList.add('hidden');
-        recoveryHumanVerified = false;
-        updateAttemptsDisplay();
-        const button = document.getElementById('auth-btn');
-        button.disabled = false;
-        button.classList.remove('opacity-50', 'cursor-not-allowed');
-        showToast('Đã đặt mật khẩu mới. Hãy đăng nhập bằng mật khẩu vừa tạo.');
-      } catch (error) {
-        status.textContent = 'Không thể hoàn tất khôi phục trên trình duyệt này.';
-      }
-    }
 
-    function scanLoginSession() {
-      // Quét dấu hiệu phiên đăng nhập trong phạm vi trình duyệt; không thu thập mật khẩu hay dữ liệu cá nhân.
-      const flags = [];
-      try { if (navigator.webdriver === true) flags.push('Trình duyệt có cờ tự động hóa'); } catch (_) {}
-      try { if (!window.crypto || !crypto.subtle) flags.push('Thiếu Web Crypto API'); } catch (_) { flags.push('Không đọc được trạng thái Web Crypto'); }
-      try { const key='ptos_login_scan_probe'; window.__PTOS_SAFE_STORAGE__.setItem(key,'1'); window.__PTOS_SAFE_STORAGE__.removeItem(key); } catch (_) { flags.push('Bộ nhớ trình duyệt bị hạn chế'); }
-      if (failedAttempts >= 3) flags.push('Có nhiều lần đăng nhập sai gần đây');
-      const result = flags.length ? 'Cần chú ý: ' + flags.join('; ') : 'Phiên đăng nhập đạt kiểm tra cơ bản';
-      try { window.__PTOS_SAFE_STORAGE__.setItem('ptos_last_login_security_scan_v1', JSON.stringify({at:Date.now(), result, flags})); } catch (_) {}
-      const status = document.getElementById('antivirus-status');
-      if (status) status.textContent = 'Quét phiên đăng nhập: ' + result + '. PTOS chỉ kiểm tra tín hiệu trình duyệt cơ bản, không xác minh danh tính thật.';
-      return {safe: flags.length===0, flags, result};
-    }
-
-    function showAuthScreenAnimated() {
-      const screen = document.getElementById('auth-screen');
-      if (!screen) return;
-      if (screen.__nexoraExitTimer) {
-        window.clearTimeout(screen.__nexoraExitTimer);
-        screen.__nexoraExitTimer = null;
-      }
-      if (screen.__nexoraEnterTimer) {
-        window.clearTimeout(screen.__nexoraEnterTimer);
-        screen.__nexoraEnterTimer = null;
-      }
-      screen.dataset.nexoraLeaving = '0';
-      screen.classList.remove('hidden', 'nexora-auth-exit', 'nexora-auth-enter');
-      screen.setAttribute('aria-hidden', 'false');
-      // Reflow guarantees a fresh opening transition on every lock/unlock cycle.
-      void screen.offsetWidth;
-      screen.classList.add('nexora-auth-enter');
-      screen.__nexoraEnterTimer = window.setTimeout(() => {
-        screen.classList.remove('nexora-auth-enter');
-        screen.__nexoraEnterTimer = null;
-      }, 1120);
-    }
-
-    function hideAuthScreenAnimated() {
-      const screen = document.getElementById('auth-screen');
-      if (!screen || screen.dataset.nexoraLeaving === '1') return;
-      if (screen.__nexoraEnterTimer) {
-        window.clearTimeout(screen.__nexoraEnterTimer);
-        screen.__nexoraEnterTimer = null;
-      }
-      screen.dataset.nexoraLeaving = '1';
-      screen.classList.remove('nexora-auth-enter');
-      void screen.offsetWidth;
-      screen.classList.add('nexora-auth-exit');
-      if (screen.__nexoraExitTimer) window.clearTimeout(screen.__nexoraExitTimer);
-      screen.__nexoraExitTimer = window.setTimeout(() => {
-        screen.classList.add('hidden');
-        screen.classList.remove('nexora-auth-exit');
-        screen.setAttribute('aria-hidden', 'true');
-        screen.dataset.nexoraLeaving = '0';
-        screen.__nexoraExitTimer = null;
-      }, 790);
-    }
-
-    let nexoraWorkspaceEntryTimer = null;
-    let nexoraWorkspaceExitTimer = null;
-    function revealWorkspaceAfterLogin() {
-      const pageBody = document.body;
-      if (!pageBody) return;
-      if (nexoraWorkspaceEntryTimer !== null) window.clearTimeout(nexoraWorkspaceEntryTimer);
-      if (nexoraWorkspaceExitTimer !== null) window.clearTimeout(nexoraWorkspaceExitTimer);
-      nexoraWorkspaceEntryTimer = null;
-      nexoraWorkspaceExitTimer = null;
-      pageBody.classList.remove('nexora-session-exit', 'nexora-session-enter');
-      // Auth has succeeded: unlock the workspace in the same frame as its entrance animation.
-      pageBody.classList.remove('nexora-workspace-locked');
-      void pageBody.offsetWidth;
-      pageBody.classList.add('nexora-session-enter');
-      nexoraWorkspaceEntryTimer = window.setTimeout(function () {
-        pageBody.classList.remove('nexora-session-enter');
-        nexoraWorkspaceEntryTimer = null;
-      }, 1180);
-    }
-
-    async function verifyPassword() {
-      if (isVerifying) return;
-      const errEl = document.getElementById('auth-error');
-      if (!isPTOSPasswordRequired()) {
-        if (typeof checkPTOSConnectivityNow === 'function') checkPTOSConnectivityNow(false);
-        const loginScan = scanLoginSession();
-        revealWorkspaceAfterLogin();
-        hideAuthScreenAnimated();
-        if (errEl) errEl.classList.add('hidden');
-        if (!isTableRendered) { renderPeriodicTable(); isTableRendered = true; }
-        showToast('Đăng nhập thành công! PTOS sẵn sàng.');
-        if (typeof monitorInstalledFiles === 'function') setTimeout(()=>monitorInstalledFiles(true), 250);
-        return;
-      }
-      if (checkLockout()) return;
-      const inputEl = document.getElementById('auth-password-input');
-      const inputVal = inputEl.value.trim();
-      
-      if (!inputVal) { errEl.textContent = 'Vui lòng nhập mật khẩu!'; errEl.classList.remove('hidden'); return; }
-
-      isVerifying = true;
-      document.getElementById('auth-btn-text').classList.add('hidden');
-      document.getElementById('auth-spinner').classList.remove('hidden');
-      errEl.classList.add('hidden');
-
-      try {
-        const inputHash = await sha256(inputVal);
-        // Một lệnh khóa từ PTOS Shield có thể được kích hoạt trong lúc đang băm mật khẩu.
-        if (checkLockout()) return;
-        if (inputHash === getActivePasswordHash()) {
-          const loginScan = scanLoginSession();
-          revealWorkspaceAfterLogin();
-          hideAuthScreenAnimated();
-          inputEl.value = ''; failedAttempts = 0; isLockedOut = false; lockoutUntil = 0;
-          persistAuthSecurityState(); updateAttemptsDisplay();
-          if (!isTableRendered) { renderPeriodicTable(); isTableRendered = true; }
-          showToast(loginScan.safe ? 'Xác thực thành công! Phiên đăng nhập đã qua quét cơ bản.' : 'Đăng nhập thành công, nhưng phiên có dấu hiệu cần chú ý.');
-          if (typeof monitorInstalledFiles === 'function') setTimeout(()=>monitorInstalledFiles(true), 250);
-        } else {
-          failedAttempts++; updateAttemptsDisplay(); inputEl.value = '';
-          persistAuthSecurityState();
-          if (failedAttempts >= MAX_ATTEMPTS) {
-            errEl.classList.add('hidden');
-            activateAuthLockout('Đã nhập sai mật khẩu quá 5 lần.');
-          } else {
-            errEl.textContent = `Mật khẩu sai! Còn ${MAX_ATTEMPTS - failedAttempts} lần thử.`;
-            errEl.classList.remove('hidden');
+        frameWrap.classList.remove('hidden');
+        empty.classList.add('hidden');
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        const embed = new URL(`https://www.youtube.com/embed/${encodeURIComponent(data.videoId)}`);
+        embed.searchParams.set('playsinline', '1');
+        embed.searchParams.set('rel', '0');
+        embed.searchParams.set('start', String(Math.floor(data.start)));
+        embed.searchParams.set('end', String(Math.ceil(data.end)));
+        embed.searchParams.set('autoplay', autoplay ? '1' : '0');
+        // Origin identifies the HTTPS host to the IFrame player; the browser still
+        // supplies the actual HTTP Referer according to the referrer policy above.
+        embed.searchParams.set('origin', window.location.origin);
+        if (autoplay) embed.searchParams.set('mute', '1');
+        frame.src = embed.toString();
+        setStatus(`Đã gửi yêu cầu nhúng YouTube từ ${window.location.origin}. Đoạn được chọn: ${formatSeconds(data.start)} → ${formatSeconds(data.end)}. Nếu vẫn báo lỗi 153, máy chủ website có thể đang chặn HTTP Referer; hãy kiểm tra Referrer-Policy ở máy chủ.`, false, 'video');
+      } else {
+        frame.src = 'about:blank';
+        frameWrap.classList.add('hidden');
+        video.classList.remove('hidden');
+        video.pause();
+        video.onerror = () => setStatus('Không mở được URL video trực tiếp. Hãy kiểm tra liên kết công khai và định dạng được trình duyệt hỗ trợ (MP4/WebM).', true, 'video');
+        video.onloadedmetadata = () => {
+          const duration = Number(video.duration);
+          if (Number.isFinite(duration) && data.end > duration + 0.05) {
+            setStatus(`Đã đọc video dài ${duration.toFixed(1)} giây, nhưng mốc kết thúc đang vượt quá thời lượng. Hãy chỉnh mốc kết thúc xuống ${duration.toFixed(1)} giây hoặc thấp hơn.`, true, 'video');
+            return;
           }
-        }
-      } catch (e) {
-        errEl.textContent = 'Lỗi hệ thống xác thực.'; errEl.classList.remove('hidden');
-      } finally {
-        isVerifying = false;
-        document.getElementById('auth-btn-text').classList.remove('hidden');
-        document.getElementById('auth-spinner').classList.add('hidden');
+          if (data.start >= duration) {
+            setStatus('Mốc bắt đầu nằm ngoài thời lượng video. Hãy chỉnh lại thời gian.', true, 'video');
+            return;
+          }
+          try { video.currentTime = data.start; } catch (_) {}
+          setStatus(`Đã kết nối video trực tiếp. Thời lượng nguồn: ${duration.toFixed(1)} giây · đoạn chọn ${data.start.toFixed(1)}s → ${data.end.toFixed(1)}s.`, false, 'video');
+          if (autoplay) video.play().catch(() => setStatus('Trình duyệt chặn tự phát. Hãy bấm nút Play trên trình phát.', false, 'video'));
+        };
+        video.ontimeupdate = () => {
+          const currentEnd = Number(field('nexora-video-link-end')?.value);
+          if (Number.isFinite(currentEnd) && video.currentTime >= currentEnd) {
+            video.pause();
+            video.ontimeupdate = null;
+            setStatus('Đã phát đến mốc kết thúc đã chọn.', false, 'video');
+          }
+        };
+        video.src = data.url;
+        video.load();
+        setStatus('Đang tải video từ liên kết trực tiếp…', false, 'video');
       }
+      return true;
+    } catch (error) {
+      setStatus(error.message || 'Không thể kết nối liên kết video.', true, which === 'image' ? 'image' : 'video');
+      return false;
     }
+  };
 
-    function lockSystem() {
-      const pageBody = document.body;
-      if (pageBody) {
-        if (nexoraWorkspaceEntryTimer !== null) window.clearTimeout(nexoraWorkspaceEntryTimer);
-        if (nexoraWorkspaceExitTimer !== null) window.clearTimeout(nexoraWorkspaceExitTimer);
-        nexoraWorkspaceEntryTimer = null;
-        nexoraWorkspaceExitTimer = null;
-        pageBody.classList.remove('nexora-session-enter', 'nexora-session-exit');
-        void pageBody.offsetWidth;
-        pageBody.classList.add('nexora-session-exit');
-        nexoraWorkspaceExitTimer = window.setTimeout(function () {
-          pageBody.classList.remove('nexora-session-exit');
-          nexoraWorkspaceExitTimer = null;
-        }, 980);
-      }
-      const passwordInput = document.getElementById('auth-password-input');
-      const authError = document.getElementById('auth-error');
-      if (passwordInput) passwordInput.value = '';
-      if (authError) authError.classList.add('hidden');
-      syncAuthScreenMode();
-      if (!checkLockout()) {
-        const lockoutMessage = document.getElementById('lockout-msg');
-        if (lockoutMessage) lockoutMessage.classList.add('hidden');
-      }
-      closeElementModal();
-      // Let the workspace begin its close motion before the login panel glides back in.
-      window.setTimeout(showAuthScreenAnimated, 110);
-      showToast('Đã khóa hệ thống.');
-    }
+  window.nexoraConnectFromImageLibrary = function () {
+    try { getForm('image'); } catch (error) { setStatus(error.message, true, 'image'); return; }
+    copyImageFormToVideoForm();
+    openVideoLibrary();
+    window.nexoraConnectVideoLink('video', true);
+    setStatus('Đã chuyển liên kết của ảnh đang chọn sang Thư viện video. Liên kết được xem trước ở cửa sổ bên cạnh.', false, 'image');
+  };
 
-    document.getElementById('auth-password-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyPassword(); });
-    setInterval(() => { if (!document.getElementById('auth-screen').classList.contains('hidden')) checkLockout(); }, 1000);
-
-    const ELEMENTS_DATA = [
-      { z: 1, s: "H", n: "Hydrogen", m: 1.008, type: "nonmetal", col: 1, row: 1, cfg: "1s¹", shells: [1] },
-      { z: 2, s: "He", n: "Helium", m: 4.0026, type: "noble", col: 18, row: 1, cfg: "1s²", shells: [2] },
-      { z: 3, s: "Li", n: "Lithium", m: 6.94, type: "metal-regular", col: 1, row: 2, cfg: "[He] 2s¹", shells: [2, 1] },
-      { z: 4, s: "Be", n: "Beryllium", m: 9.0122, type: "metal-regular", col: 2, row: 2, cfg: "[He] 2s²", shells: [2, 2] },
-      { z: 5, s: "B", n: "Boron", m: 10.81, type: "nonmetal", col: 13, row: 2, cfg: "[He] 2s² 2p¹", shells: [2, 3] },
-      { z: 6, s: "C", n: "Carbon", m: 12.011, type: "nonmetal", col: 14, row: 2, cfg: "[He] 2s² 2p²", shells: [2, 4] },
-      { z: 7, s: "N", n: "Nitrogen", m: 14.007, type: "nonmetal", col: 15, row: 2, cfg: "[He] 2s² 2p³", shells: [2, 5] },
-      { z: 8, s: "O", n: "Oxygen", m: 15.999, type: "nonmetal", col: 16, row: 2, cfg: "[He] 2s² 2p⁴", shells: [2, 6] },
-      { z: 9, s: "F", n: "Fluorine", m: 18.998, type: "nonmetal", col: 17, row: 2, cfg: "[He] 2s² 2p⁵", shells: [2, 7] },
-      { z: 10, s: "Ne", n: "Neon", m: 20.180, type: "noble", col: 18, row: 2, cfg: "[He] 2s² 2p⁶", shells: [2, 8] },
-      { z: 11, s: "Na", n: "Sodium", m: 22.990, type: "metal-regular", col: 1, row: 3, cfg: "[Ne] 3s¹", shells: [2, 8, 1] },
-      { z: 12, s: "Mg", n: "Magnesium", m: 24.305, type: "metal-regular", col: 2, row: 3, cfg: "[Ne] 3s²", shells: [2, 8, 2] },
-      { z: 13, s: "Al", n: "Aluminium", m: 26.982, type: "metal-regular", col: 13, row: 3, cfg: "[Ne] 3s² 3p¹", shells: [2, 8, 3] },
-      { z: 14, s: "Si", n: "Silicon", m: 28.085, type: "nonmetal", col: 14, row: 3, cfg: "[Ne] 3s² 3p²", shells: [2, 8, 4] },
-      { z: 15, s: "P", n: "Phosphorus", m: 30.974, type: "nonmetal", col: 15, row: 3, cfg: "[Ne] 3s² 3p³", shells: [2, 8, 5] },
-      { z: 16, s: "S", n: "Sulfur", m: 32.06, type: "nonmetal", col: 16, row: 3, cfg: "[Ne] 3s² 3p⁴", shells: [2, 8, 6] },
-      { z: 17, s: "Cl", n: "Chlorine", m: 35.45, type: "nonmetal", col: 17, row: 3, cfg: "[Ne] 3s² 3p⁵", shells: [2, 8, 7] },
-      { z: 18, s: "Ar", n: "Argon", m: 39.948, type: "noble", col: 18, row: 3, cfg: "[Ne] 3s² 3p⁶", shells: [2, 8, 8] },
-      { z: 19, s: "K", n: "Potassium", m: 39.098, type: "metal-regular", col: 1, row: 4, cfg: "[Ar] 4s¹", shells: [2, 8, 8, 1] },
-      { z: 20, s: "Ca", n: "Calcium", m: 40.078, type: "metal-regular", col: 2, row: 4, cfg: "[Ar] 4s²", shells: [2, 8, 8, 2] },
-      { z: 21, s: "Sc", n: "Scandium", m: 44.956, type: "metal-regular", col: 3, row: 4, cfg: "[Ar] 3d¹ 4s²", shells: [2, 8, 9, 2] },
-      { z: 22, s: "Ti", n: "Titanium", m: 47.867, type: "metal-regular", col: 4, row: 4, cfg: "[Ar] 3d² 4s²", shells: [2, 8, 10, 2] },
-      { z: 23, s: "V", n: "Vanadium", m: 50.942, type: "metal-regular", col: 5, row: 4, cfg: "[Ar] 3d³ 4s²", shells: [2, 8, 11, 2] },
-      { z: 24, s: "Cr", n: "Chromium", m: 51.996, type: "metal-regular", col: 6, row: 4, cfg: "[Ar] 3d⁵ 4s¹", shells: [2, 8, 13, 1] },
-      { z: 25, s: "Mn", n: "Manganese", m: 54.938, type: "metal-regular", col: 7, row: 4, cfg: "[Ar] 3d⁵ 4s²", shells: [2, 8, 13, 2] },
-      { z: 26, s: "Fe", n: "Iron", m: 55.845, type: "metal-regular", col: 8, row: 4, cfg: "[Ar] 3d⁶ 4s²", shells: [2, 8, 14, 2] },
-      { z: 27, s: "Co", n: "Cobalt", m: 58.933, type: "metal-regular", col: 9, row: 4, cfg: "[Ar] 3d⁷ 4s²", shells: [2, 8, 15, 2] },
-      { z: 28, s: "Ni", n: "Nickel", m: 58.693, type: "metal-regular", col: 10, row: 4, cfg: "[Ar] 3d⁸ 4s²", shells: [2, 8, 16, 2] },
-      { z: 29, s: "Cu", n: "Copper", m: 63.546, type: "metal-regular", col: 11, row: 4, cfg: "[Ar] 3d¹⁰ 4s¹", shells: [2, 8, 18, 1] },
-      { z: 30, s: "Zn", n: "Zinc", m: 65.38, type: "metal-regular", col: 12, row: 4, cfg: "[Ar] 3d¹⁰ 4s²", shells: [2, 8, 18, 2] },
-      { z: 31, s: "Ga", n: "Gallium", m: 69.723, type: "metal-regular", col: 13, row: 4, cfg: "[Ar] 3d¹⁰ 4s² 4p¹", shells: [2, 8, 18, 3] },
-      { z: 32, s: "Ge", n: "Germanium", m: 72.630, type: "nonmetal", col: 14, row: 4, cfg: "[Ar] 3d¹⁰ 4s² 4p²", shells: [2, 8, 18, 4] },
-      { z: 33, s: "As", n: "Arsenic", m: 74.922, type: "nonmetal", col: 15, row: 4, cfg: "[Ar] 3d¹⁰ 4s² 4p³", shells: [2, 8, 18, 5] },
-      { z: 34, s: "Se", n: "Selenium", m: 78.971, type: "nonmetal", col: 16, row: 4, cfg: "[Ar] 3d¹⁰ 4s² 4p⁴", shells: [2, 8, 18, 6] },
-      { z: 35, s: "Br", n: "Bromine", m: 79.904, type: "nonmetal", col: 17, row: 4, cfg: "[Ar] 3d¹⁰ 4s² 4p⁵", shells: [2, 8, 18, 7] },
-      { z: 36, s: "Kr", n: "Krypton", m: 83.798, type: "noble", col: 18, row: 4, cfg: "[Ar] 3d¹⁰ 4s² 4p⁶", shells: [2, 8, 18, 8] },
-      { z: 37, s: "Rb", n: "Rubidium", m: 85.468, type: "metal-regular", col: 1, row: 5, cfg: "[Kr] 5s¹", shells: [2, 8, 18, 8, 1] },
-      { z: 38, s: "Sr", n: "Strontium", m: 87.62, type: "metal-regular", col: 2, row: 5, cfg: "[Kr] 5s²", shells: [2, 8, 18, 8, 2] },
-      { z: 39, s: "Y", n: "Yttrium", m: 88.906, type: "metal-regular", col: 3, row: 5, cfg: "[Kr] 4d¹ 5s²", shells: [2, 8, 18, 9, 2] },
-      { z: 40, s: "Zr", n: "Zirconium", m: 91.224, type: "metal-regular", col: 4, row: 5, cfg: "[Kr] 4d² 5s²", shells: [2, 8, 18, 10, 2] },
-      { z: 41, s: "Nb", n: "Niobium", m: 92.906, type: "metal-regular", col: 5, row: 5, cfg: "[Kr] 4d⁴ 5s¹", shells: [2, 8, 18, 12, 1] },
-      { z: 42, s: "Mo", n: "Molybdenum", m: 95.95, type: "metal-regular", col: 6, row: 5, cfg: "[Kr] 4d⁵ 5s¹", shells: [2, 8, 18, 13, 1] },
-      { z: 43, s: "Tc", n: "Technetium", m: 98, type: "metal-radioactive", col: 7, row: 5, cfg: "[Kr] 4d⁵ 5s²", shells: [2, 8, 18, 13, 2] },
-      { z: 44, s: "Ru", n: "Ruthenium", m: 101.07, type: "metal-regular", col: 8, row: 5, cfg: "[Kr] 4d⁷ 5s¹", shells: [2, 8, 18, 15, 1] },
-      { z: 45, s: "Rh", n: "Rhodium", m: 102.91, type: "metal-regular", col: 9, row: 5, cfg: "[Kr] 4d⁸ 5s¹", shells: [2, 8, 18, 16, 1] },
-      { z: 46, s: "Pd", n: "Palladium", m: 106.42, type: "metal-regular", col: 10, row: 5, cfg: "[Kr] 4d¹⁰", shells: [2, 8, 18, 18] },
-      { z: 47, s: "Ag", n: "Silver", m: 107.87, type: "metal-regular", col: 11, row: 5, cfg: "[Kr] 4d¹⁰ 5s¹", shells: [2, 8, 18, 18, 1] },
-      { z: 48, s: "Cd", n: "Cadmium", m: 112.41, type: "metal-regular", col: 12, row: 5, cfg: "[Kr] 4d¹⁰ 5s²", shells: [2, 8, 18, 18, 2] },
-      { z: 49, s: "In", n: "Indium", m: 114.82, type: "metal-regular", col: 13, row: 5, cfg: "[Kr] 4d¹⁰ 5s² 5p¹", shells: [2, 8, 18, 18, 3] },
-      { z: 50, s: "Sn", n: "Tin", m: 118.71, type: "metal-regular", col: 14, row: 5, cfg: "[Kr] 4d¹⁰ 5s² 5p²", shells: [2, 8, 18, 18, 4] },
-      { z: 51, s: "Sb", n: "Antimony", m: 121.76, type: "nonmetal", col: 15, row: 5, cfg: "[Kr] 4d¹⁰ 5s² 5p³", shells: [2, 8, 18, 18, 5] },
-      { z: 52, s: "Te", n: "Tellurium", m: 127.60, type: "nonmetal", col: 16, row: 5, cfg: "[Kr] 4d¹⁰ 5s² 5p⁴", shells: [2, 8, 18, 18, 6] },
-      { z: 53, s: "I", n: "Iodine", m: 126.90, type: "nonmetal", col: 17, row: 5, cfg: "[Kr] 4d¹⁰ 5s² 5p⁵", shells: [2, 8, 18, 18, 7] },
-      { z: 54, s: "Xe", n: "Xenon", m: 131.29, type: "noble", col: 18, row: 5, cfg: "[Kr] 4d¹⁰ 5s² 5p⁶", shells: [2, 8, 18, 18, 8] },
-      { z: 55, s: "Cs", n: "Caesium", m: 132.91, type: "metal-regular", col: 1, row: 6, cfg: "[Xe] 6s¹", shells: [2, 8, 18, 18, 8, 1] },
-      { z: 56, s: "Ba", n: "Barium", m: 137.33, type: "metal-regular", col: 2, row: 6, cfg: "[Xe] 6s²", shells: [2, 8, 18, 18, 8, 2] },
-      { z: 57, s: "La", n: "Lanthanum", m: 138.91, type: "metal-regular", col: 3, row: 6, cfg: "[Xe] 5d¹ 6s²", shells: [2, 8, 18, 18, 9, 2] },
-      { z: 58, s: "Ce", n: "Cerium", m: 140.12, type: "metal-regular", cfg: "[Xe] 4f¹ 5d¹ 6s²", shells: [2, 8, 18, 19, 9, 2] },
-      { z: 59, s: "Pr", n: "Praseodymium", m: 140.91, type: "metal-regular", cfg: "[Xe] 4f³ 6s²", shells: [2, 8, 18, 21, 8, 2] },
-      { z: 60, s: "Nd", n: "Neodymium", m: 144.24, type: "metal-regular", cfg: "[Xe] 4f⁴ 6s²", shells: [2, 8, 18, 22, 8, 2] },
-      { z: 61, s: "Pm", n: "Promethium", m: 145, type: "metal-radioactive", cfg: "[Xe] 4f⁵ 6s²", shells: [2, 8, 18, 23, 8, 2] },
-      { z: 62, s: "Sm", n: "Samarium", m: 150.36, type: "metal-regular", cfg: "[Xe] 4f⁶ 6s²", shells: [2, 8, 18, 24, 8, 2] },
-      { z: 63, s: "Eu", n: "Europium", m: 151.96, type: "metal-regular", cfg: "[Xe] 4f⁷ 6s²", shells: [2, 8, 18, 25, 8, 2] },
-      { z: 64, s: "Gd", n: "Gadolinium", m: 157.25, type: "metal-regular", cfg: "[Xe] 4f⁷ 5d¹ 6s²", shells: [2, 8, 18, 25, 9, 2] },
-      { z: 65, s: "Tb", n: "Terbium", m: 158.93, type: "metal-regular", cfg: "[Xe] 4f⁹ 6s²", shells: [2, 8, 18, 27, 8, 2] },
-      { z: 66, s: "Dy", n: "Dysprosium", m: 162.50, type: "metal-regular", cfg: "[Xe] 4f¹⁰ 6s²", shells: [2, 8, 18, 28, 8, 2] },
-      { z: 67, s: "Ho", n: "Holmium", m: 164.93, type: "metal-regular", cfg: "[Xe] 4f¹¹ 6s²", shells: [2, 8, 18, 29, 8, 2] },
-      { z: 68, s: "Er", n: "Erbium", m: 167.26, type: "metal-regular", cfg: "[Xe] 4f¹² 6s²", shells: [2, 8, 18, 30, 8, 2] },
-      { z: 69, s: "Tm", n: "Thulium", m: 168.93, type: "metal-regular", cfg: "[Xe] 4f¹³ 6s²", shells: [2, 8, 18, 31, 8, 2] },
-      { z: 70, s: "Yb", n: "Ytterbium", m: 173.05, type: "metal-regular", cfg: "[Xe] 4f¹⁴ 6s²", shells: [2, 8, 18, 32, 8, 2] },
-      { z: 71, s: "Lu", n: "Lutetium", m: 174.97, type: "metal-regular", cfg: "[Xe] 4f¹⁴ 5d¹ 6s²", shells: [2, 8, 18, 32, 9, 2] },
-      { z: 72, s: "Hf", n: "Hafnium", m: 178.49, type: "metal-regular", col: 4, row: 6, cfg: "[Xe] 4f¹⁴ 5d² 6s²", shells: [2, 8, 18, 32, 10, 2] },
-      { z: 73, s: "Ta", n: "Tantalum", m: 180.95, type: "metal-regular", col: 5, row: 6, cfg: "[Xe] 4f¹⁴ 5d³ 6s²", shells: [2, 8, 18, 32, 11, 2] },
-      { z: 74, s: "W", n: "Tungsten", m: 183.84, type: "metal-regular", col: 6, row: 6, cfg: "[Xe] 4f¹⁴ 5d⁴ 6s²", shells: [2, 8, 18, 32, 12, 2] },
-      { z: 75, s: "Re", n: "Rhenium", m: 186.21, type: "metal-regular", col: 7, row: 6, cfg: "[Xe] 4f¹⁴ 5d⁵ 6s²", shells: [2, 8, 18, 32, 13, 2] },
-      { z: 76, s: "Os", n: "Osmium", m: 190.23, type: "metal-regular", col: 8, row: 6, cfg: "[Xe] 4f¹⁴ 5d⁶ 6s²", shells: [2, 8, 18, 32, 14, 2] },
-      { z: 77, s: "Ir", n: "Iridium", m: 192.22, type: "metal-regular", col: 9, row: 6, cfg: "[Xe] 4f¹⁴ 5d⁷ 6s²", shells: [2, 8, 18, 32, 15, 2] },
-      { z: 78, s: "Pt", n: "Platinum", m: 195.08, type: "metal-regular", col: 10, row: 6, cfg: "[Xe] 4f¹⁴ 5d⁹ 6s¹", shells: [2, 8, 18, 32, 17, 1] },
-      { z: 79, s: "Au", n: "Gold", m: 196.97, type: "metal-regular", col: 11, row: 6, cfg: "[Xe] 4f¹⁴ 5d¹⁰ 6s¹", shells: [2, 8, 18, 32, 18, 1] },
-      { z: 80, s: "Hg", n: "Mercury", m: 200.59, type: "metal-regular", col: 12, row: 6, cfg: "[Xe] 4f¹⁴ 5d¹⁰ 6s²", shells: [2, 8, 18, 32, 18, 2] },
-      { z: 81, s: "Tl", n: "Thallium", m: 204.38, type: "metal-regular", col: 13, row: 6, cfg: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p¹", shells: [2, 8, 18, 32, 18, 3] },
-      { z: 82, s: "Pb", n: "Lead", m: 207.2, type: "metal-regular", col: 14, row: 6, cfg: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²", shells: [2, 8, 18, 32, 18, 4] },
-      { z: 83, s: "Bi", n: "Bismuth", m: 208.98, type: "metal-radioactive", col: 15, row: 6, cfg: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p³", shells: [2, 8, 18, 32, 18, 5] },
-      { z: 84, s: "Po", n: "Polonium", m: 209, type: "metal-radioactive", col: 16, row: 6, cfg: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁴", shells: [2, 8, 18, 32, 18, 6] },
-      { z: 85, s: "At", n: "Astatine", m: 210, type: "metal-radioactive", col: 17, row: 6, cfg: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁵", shells: [2, 8, 18, 32, 18, 7] },
-      { z: 86, s: "Rn", n: "Radon", m: 222, type: "noble", col: 18, row: 6, cfg: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁶", shells: [2, 8, 18, 32, 18, 8] },
-      { z: 87, s: "Fr", n: "Francium", m: 223, type: "metal-radioactive", col: 1, row: 7, cfg: "[Rn] 7s¹", shells: [2, 8, 18, 32, 18, 8, 1] },
-      { z: 88, s: "Ra", n: "Radium", m: 226, type: "metal-radioactive", col: 2, row: 7, cfg: "[Rn] 7s²", shells: [2, 8, 18, 32, 18, 8, 2] },
-      { z: 89, s: "Ac", n: "Actinium", m: 227, type: "metal-radioactive", col: 3, row: 7, cfg: "[Rn] 6d¹ 7s²", shells: [2, 8, 18, 32, 18, 9, 2] },
-      { z: 90, s: "Th", n: "Thorium", m: 232.04, type: "metal-radioactive", cfg: "[Rn] 6d² 7s²", shells: [2, 8, 18, 32, 18, 10, 2] },
-      { z: 91, s: "Pa", n: "Protactinium", m: 231.04, type: "metal-radioactive", cfg: "[Rn] 5f² 6d¹ 7s²", shells: [2, 8, 18, 32, 20, 9, 2] },
-      { z: 92, s: "U", n: "Uranium", m: 238.03, type: "metal-radioactive", cfg: "[Rn] 5f³ 6d¹ 7s²", shells: [2, 8, 18, 32, 21, 9, 2] },
-      { z: 93, s: "Np", n: "Neptunium", m: 237, type: "metal-radioactive", cfg: "[Rn] 5f⁴ 6d¹ 7s²", shells: [2, 8, 18, 32, 22, 9, 2] },
-      { z: 94, s: "Pu", n: "Plutonium", m: 244, type: "metal-radioactive", cfg: "[Rn] 5f⁶ 7s²", shells: [2, 8, 18, 32, 24, 8, 2] },
-      { z: 95, s: "Am", n: "Americium", m: 243, type: "metal-radioactive", cfg: "[Rn] 5f⁷ 7s²", shells: [2, 8, 18, 32, 25, 8, 2] },
-      { z: 96, s: "Cm", n: "Curium", m: 247, type: "metal-radioactive", cfg: "[Rn] 5f⁷ 6d¹ 7s²", shells: [2, 8, 18, 32, 25, 9, 2] },
-      { z: 97, s: "Bk", n: "Berkelium", m: 247, type: "metal-radioactive", cfg: "[Rn] 5f⁹ 7s²", shells: [2, 8, 18, 32, 27, 8, 2] },
-      { z: 98, s: "Cf", n: "Californium", m: 251, type: "metal-radioactive", cfg: "[Rn] 5f¹⁰ 7s²", shells: [2, 8, 18, 32, 28, 8, 2] },
-      { z: 99, s: "Es", n: "Einsteinium", m: 252, type: "metal-radioactive", cfg: "[Rn] 5f¹¹ 7s²", shells: [2, 8, 18, 32, 29, 8, 2] },
-      { z: 100, s: "Fm", n: "Fermium", m: 257, type: "metal-radioactive", cfg: "[Rn] 5f¹² 7s²", shells: [2, 8, 18, 32, 30, 8, 2] },
-      { z: 101, s: "Md", n: "Mendelevium", m: 258, type: "metal-radioactive", cfg: "[Rn] 5f¹³ 7s²", shells: [2, 8, 18, 32, 31, 8, 2] },
-      { z: 102, s: "No", n: "Nobelium", m: 259, type: "metal-radioactive", cfg: "[Rn] 5f¹⁴ 7s²", shells: [2, 8, 18, 32, 32, 8, 2] },
-      { z: 103, s: "Lr", n: "Lawrencium", m: 266, type: "metal-radioactive", cfg: "[Rn] 5f¹⁴ 7s² 7p¹", shells: [2, 8, 18, 32, 32, 8, 3] },
-      { z: 104, s: "Rf", n: "Rutherfordium", m: 267, type: "metal-radioactive", col: 4, row: 7, cfg: "[Rn] 5f¹⁴ 6d² 7s²", shells: [2, 8, 18, 32, 32, 10, 2] },
-      { z: 105, s: "Db", n: "Dubnium", m: 268, type: "metal-radioactive", col: 5, row: 7, cfg: "[Rn] 5f¹⁴ 6d³ 7s²", shells: [2, 8, 18, 32, 32, 11, 2] },
-      { z: 106, s: "Sg", n: "Seaborgium", m: 269, type: "metal-radioactive", col: 6, row: 7, cfg: "[Rn] 5f¹⁴ 6d⁴ 7s²", shells: [2, 8, 18, 32, 32, 12, 2] },
-      { z: 107, s: "Bh", n: "Bohrium", m: 270, type: "metal-radioactive", col: 7, row: 7, cfg: "[Rn] 5f¹⁴ 6d⁵ 7s²", shells: [2, 8, 18, 32, 32, 13, 2] },
-      { z: 108, s: "Hs", n: "Hassium", m: 270, type: "metal-radioactive", col: 8, row: 7, cfg: "[Rn] 5f¹⁴ 6d⁶ 7s²", shells: [2, 8, 18, 32, 32, 14, 2] },
-      { z: 109, s: "Mt", n: "Meitnerium", m: 278, type: "metal-radioactive", col: 9, row: 7, cfg: "[Rn] 5f¹⁴ 6d⁷ 7s²", shells: [2, 8, 18, 32, 32, 15, 2] },
-      { z: 110, s: "Ds", n: "Darmstadtium", m: 281, type: "metal-radioactive", col: 10, row: 7, cfg: "[Rn] 5f¹⁴ 6d⁹ 7s¹", shells: [2, 8, 18, 32, 32, 17, 1] },
-      { z: 111, s: "Rg", n: "Roentgenium", m: 282, type: "metal-radioactive", col: 11, row: 7, cfg: "[Rn] 5f¹⁴ 6d¹⁰ 7s¹", shells: [2, 8, 18, 32, 32, 18, 1] },
-      { z: 112, s: "Cn", n: "Copernicium", m: 285, type: "metal-radioactive", col: 12, row: 7, cfg: "[Rn] 5f¹⁴ 6d¹⁰ 7s²", shells: [2, 8, 18, 32, 32, 18, 2] },
-      { z: 113, s: "Nh", n: "Nihonium", m: 286, type: "metal-radioactive", col: 13, row: 7, cfg: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p¹", shells: [2, 8, 18, 32, 32, 18, 3] },
-      { z: 114, s: "Fl", n: "Flerovium", m: 289, type: "metal-radioactive", col: 14, row: 7, cfg: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p²", shells: [2, 8, 18, 32, 32, 18, 4] },
-      { z: 115, s: "Mc", n: "Moscovium", m: 290, type: "metal-radioactive", col: 15, row: 7, cfg: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p³", shells: [2, 8, 18, 32, 32, 18, 5] },
-      { z: 116, s: "Lv", n: "Livermorium", m: 293, type: "metal-radioactive", col: 16, row: 7, cfg: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁴", shells: [2, 8, 18, 32, 32, 18, 6] },
-      { z: 117, s: "Ts", n: "Tennessine", m: 294, type: "metal-radioactive", col: 17, row: 7, cfg: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁵", shells: [2, 8, 18, 32, 32, 18, 7] },
-      { z: 118, s: "Og", n: "Oganesson", m: 294, type: "noble", col: 18, row: 7, cfg: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁶", shells: [2, 8, 18, 32, 32, 18, 8] }
-    ];
-
-    const TYPE_STYLES = {
-      'metal-radioactive': { bg: 'bg-green-950/70', border: 'border-green-500', text: 'text-green-300', glow: 'glow-green', name: 'Kim loại phóng xạ' },
-      'metal-regular': { bg: 'bg-blue-950/70', border: 'border-blue-500', text: 'text-blue-300', glow: 'glow-blue', name: 'Kim loại thường' },
-      'nonmetal': { bg: 'bg-purple-950/70', border: 'border-purple-500', text: 'text-purple-300', glow: 'glow-purple', name: 'Phi kim' },
-      'noble': { bg: 'bg-red-950/70', border: 'border-red-500', text: 'text-red-300', glow: 'glow-red', name: 'Khí hiếm' }
+  function saveVideoLink(which) {
+    const data = getForm(which);
+    const image = which === 'image' ? currentImage() : null;
+    if (which === 'image' && !image) throw new Error('Hãy chọn một ảnh trong Thư viện ảnh trước khi gắn liên kết.');
+    const record = {
+      id: 'nxl-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+      url: data.url,
+      kind: data.kind,
+      videoId: data.videoId || null,
+      start: data.start,
+      end: data.end,
+      sourceImageId: image?.id || null,
+      sourceImageName: image?.name || null,
+      createdAt: Date.now()
     };
+    const records = readLinks();
+    records.unshift(record);
+    if (!writeLinks(records)) throw new Error('Không thể lưu liên kết trên thiết bị này. Hãy kiểm tra dung lượng lưu trữ.');
+    if (image) {
+      image.linkedVideoIds = Array.from(new Set([...(image.linkedVideoIds || []), record.id]));
+      try { if (typeof saveSwitcherImages === 'function') saveSwitcherImages(); } catch (_) {}
+      setStatus(`Đã lưu liên kết ${data.kind === 'youtube' ? 'YouTube' : 'video'} cho ảnh “${image.name || 'đã chọn'}”.`, false, 'image');
+    } else {
+      setStatus('Đã lưu liên kết vào danh sách video trên thiết bị.', false, 'video');
+    }
+    renderSavedLinks();
+    return record;
+  }
+  window.nexoraSaveVideoLinkFromImageLibrary = function () {
+    try { saveVideoLink('image'); openVideoLibrary(); }
+    catch (error) { setStatus(error.message, true, 'image'); }
+  };
+  window.nexoraSaveVideoLinkFromVideoLibrary = function () {
+    try { saveVideoLink('video'); }
+    catch (error) { setStatus(error.message, true, 'video'); }
+  };
 
-    let selectedElement = null;
+  function renderSavedLinks() {
+    const list = field('nexora-saved-video-links-list');
+    if (!list) return;
+    const records = readLinks().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if (!records.length) {
+      list.innerHTML = '<p class="text-[10px] text-slate-500">Chưa có liên kết nào. Dán URL ở trên rồi bấm “Lưu liên kết”.</p>';
+      return;
+    }
+    list.innerHTML = records.map(record => {
+      const id = esc(record.id);
+      const type = record.kind === 'youtube' ? 'YouTube' : 'Video URL';
+      const source = record.sourceImageName ? ` · Ảnh: ${esc(record.sourceImageName)}` : '';
+      const start = Number(record.start || 0);
+      const end = Number(record.end || 0);
+      const external = record.videoId ? `https://www.youtube.com/watch?v=${encodeURIComponent(record.videoId)}&t=${Math.floor(start)}s` : record.url;
+      return `<article class="rounded-xl border border-slate-700 bg-slate-950/70 p-3 flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
+        <div class="min-w-0"><b class="block text-[10px] text-white">${type}${source}</b><span class="block truncate text-[9px] text-slate-400 mt-1">${esc(record.url)}</span><span class="block text-[9px] text-sky-200 mt-1">Đoạn ${start.toFixed(1)}s → ${end.toFixed(1)}s · ${Math.max(0, end - start).toFixed(1)} giây</span></div>
+        <div class="flex shrink-0 flex-wrap gap-2"><button type="button" onclick="nexoraLoadSavedVideoLink('${id}')" class="rounded-lg bg-sky-600 hover:bg-sky-500 px-3 py-2 text-[9px] font-bold text-white">Nạp & xem</button><a href="${esc(external)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-2 text-[9px] font-bold text-slate-200">Mở gốc ↗</a><button type="button" onclick="nexoraDeleteSavedVideoLink('${id}')" class="rounded-lg bg-rose-950/70 hover:bg-rose-800 px-3 py-2 text-[9px] font-bold text-rose-200">Xóa</button></div>
+      </article>`;
+    }).join('');
+  }
+  window.nexoraRenderSavedVideoLinks = renderSavedLinks;
+  window.nexoraLoadSavedVideoLink = function (id) {
+    const record = readLinks().find(item => item.id === id);
+    if (!record) { setStatus('Không tìm thấy liên kết đã lưu.', true, 'video'); return; }
+    if (field('nexora-video-link-input')) field('nexora-video-link-input').value = record.url;
+    if (field('nexora-video-link-start')) field('nexora-video-link-start').value = record.start;
+    if (field('nexora-video-link-end')) field('nexora-video-link-end').value = record.end;
+    window.nexoraConnectVideoLink('video', true);
+    if (record.sourceImageName) setStatus(`Đã nạp liên kết từng gắn với ảnh “${record.sourceImageName}”.`, false, 'video');
+  };
+  window.nexoraDeleteSavedVideoLink = function (id) {
+    const remaining = readLinks().filter(item => item.id !== id);
+    if (!writeLinks(remaining)) { setStatus('Không thể xóa liên kết khỏi bộ nhớ.', true, 'video'); return; }
+    try {
+      if (typeof switcherImages !== 'undefined') switcherImages.forEach(image => { image.linkedVideoIds = (image.linkedVideoIds || []).filter(videoId => videoId !== id); });
+      if (typeof saveSwitcherImages === 'function') saveSwitcherImages();
+    } catch (_) {}
+    renderSavedLinks();
+    setStatus('Đã xóa liên kết video đã lưu.', false, 'video');
+  };
 
-    function renderPeriodicTable() {
-      const grid = document.getElementById('periodic-grid');
-      const lanthRow = document.getElementById('lanthanides-row');
-      const actRow = document.getElementById('actinides-row');
-      if (!grid || !lanthRow || !actRow) return;
-      grid.innerHTML = ''; lanthRow.innerHTML = ''; actRow.innerHTML = '';
+  // Keep the selected image label in sync with the photo carousel.
+  const originalRender = window.renderSwitcherImages;
+  if (typeof originalRender === 'function' && !originalRender.__nexoraLinkWrapped) {
+    const wrapped = function () { const result = originalRender.apply(this, arguments); setImageSourceLabel(); return result; };
+    wrapped.__nexoraLinkWrapped = true;
+    window.renderSwitcherImages = wrapped;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderSavedLinks, { once: true });
+  else renderSavedLinks();
+  setImageSourceLabel();
+})();
+</script>
 
-      const frag = document.createDocumentFragment();
+</body>
 
-      for (let r = 1; r <= 7; r++) {
-        for (let c = 1; c <= 18; c++) {
-          if (r === 6 && c === 3) {
-            const place = document.createElement('div');
-            place.className = 'rounded-lg p-1 border border-white/50 bg-slate-900/60 flex flex-col items-center justify-center text-center text-white glow-white';
-            place.innerHTML = `<span class="text-[9px] font-mono leading-none">57-71</span><span class="text-[10px] font-bold">La-Lu</span>`;
-            frag.appendChild(place); continue;
-          }
-          if (r === 7 && c === 3) {
-            const place = document.createElement('div');
-            place.className = 'rounded-lg p-1 border border-white/50 bg-slate-900/60 flex flex-col items-center justify-center text-center text-white glow-white';
-            place.innerHTML = `<span class="text-[9px] font-mono leading-none">89-103</span><span class="text-[10px] font-bold">Ac-Lr</span>`;
-            frag.appendChild(place); continue;
-          }
+<style id="nexora-v159-chess-white-squares-white-pieces-fullscreen">
+  /* White squares are truly white; dark squares retain the jade-green accent. */
+  #active-game-content .chess-board-grid { background:#ffffff !important; border-color:#14532d !important; }
+  #active-game-content .chess-piece-white { color:#ffffff !important; }
+  #active-game-content .chess-piece-white path,
+  #active-game-content svg.chess-piece-white path,
+  #active-game-content .chess-piece-white svg path {
+    fill:#ffffff !important;
+    stroke:#334155 !important;
+    stroke-width:.9px !important;
+    stroke-linejoin:round;
+    paint-order:stroke fill;
+    filter:drop-shadow(0 1px 1px rgba(15,23,42,.58));
+  }
+  #active-game-content .chess-piece-black { color:#10231d !important; }
+  #active-game-content .chess-piece-black path,
+  #active-game-content svg.chess-piece-black path,
+  #active-game-content .chess-piece-black svg path {
+    fill:#10231d !important;
+    stroke:#bbf7d0 !important;
+    stroke-width:.72px !important;
+    stroke-linejoin:round;
+    paint-order:stroke fill;
+    filter:drop-shadow(0 1px 1px rgba(2,44,34,.55));
+  }
+  #active-game-content .chess-sq { box-sizing:border-box; }
+  #active-game-content:fullscreen,
+  #active-game-content.chess-fullscreen-fallback {
+    position:fixed !important;
+    inset:0 !important;
+    z-index:2147483000 !important;
+    width:100vw !important;
+    height:100vh !important;
+    height:100dvh !important;
+    max-width:none !important;
+    margin:0 !important;
+    padding:clamp(8px,2vmin,24px) !important;
+    overflow:auto !important;
+    box-sizing:border-box !important;
+    background:radial-gradient(ellipse at center,#102b25 0%,#07140f 68%,#020806 100%) !important;
+    color:#f8fafc !important;
+  }
+  body.chess-fullscreen-fallback-body { overflow:hidden !important; }
+  #active-game-content:fullscreen > div:first-child,
+  #active-game-content.chess-fullscreen-fallback > div:first-child {
+    width:100%;
+    min-height:100%;
+    justify-content:center;
+    gap:clamp(8px,1.4vh,18px);
+  }
+  #active-game-content:fullscreen .chess-board-grid,
+  #active-game-content.chess-fullscreen-fallback .chess-board-grid {
+    width:min(92vw,78vh,92vmin) !important;
+    max-width:100% !important;
+    aspect-ratio:1 / 1;
+    grid-template-columns:repeat(8,minmax(0,1fr)) !important;
+    flex:0 0 auto;
+  }
+  #active-game-content:fullscreen .chess-sq,
+  #active-game-content.chess-fullscreen-fallback .chess-sq {
+    width:100% !important;
+    height:auto !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    aspect-ratio:1 / 1;
+    font-size:clamp(1.35rem,4.7vmin,4rem) !important;
+    padding:0 !important;
+  }
+  #active-game-content:fullscreen .chess-piece-icon,
+  #active-game-content.chess-fullscreen-fallback .chess-piece-icon {
+    width:1.42em !important;
+    height:1.42em !important;
+  }
+  #active-game-content:fullscreen .chess-piece-icon svg,
+  #active-game-content.chess-fullscreen-fallback .chess-piece-icon svg {
+    width:100% !important;
+    height:100% !important;
+  }
+  @media (max-width:640px) {
+    #active-game-content:fullscreen .chess-board-grid,
+    #active-game-content.chess-fullscreen-fallback .chess-board-grid {
+      width:min(94vw,76vh,94vmin) !important;
+    }
+  }
+</style>
 
-          const elem = ELEMENTS_DATA.find(e => e.row === r && e.col === c);
-          if (elem) frag.appendChild(createElementCell(elem));
-          else {
-            const empty = document.createElement('div'); empty.className = 'pointer-events-none'; frag.appendChild(empty);
-          }
-        }
+
+<style id="nexora-v163-chess-smooth-sidebar-distinct-pieces">
+  #active-game-content .chess-layout-root {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:16px;
+    align-items:start;
+    width:100%;
+    max-width:1180px;
+    margin-inline:auto;
+  }
+  #active-game-content .chess-board-column { width:100%; }
+  #active-game-content .chess-board-grid {
+    display:grid !important;
+    grid-template-columns:repeat(8,minmax(0,1fr)) !important;
+    width:min(100%,640px,72vh) !important;
+    max-width:640px !important;
+    aspect-ratio:1 / 1;
+    flex:0 0 auto;
+    contain:layout paint;
+    touch-action:manipulation;
+    border-width:4px;
+  }
+  #active-game-content .chess-sq {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    width:100% !important;
+    height:auto !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    aspect-ratio:1 / 1;
+    box-sizing:border-box;
+    padding:0;
+    border:0;
+    font-size:clamp(1.5rem,4vmin,2.7rem);
+    transition:background-color 120ms ease-out;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none;
+  }
+  #active-game-content .chess-sq:hover { filter:brightness(1.045); }
+  #active-game-content .chess-piece-icon {
+    display:block;
+    width:76% !important;
+    height:76% !important;
+    max-width:52px;
+    max-height:52px;
+    overflow:visible;
+    flex:0 0 auto;
+    shape-rendering:geometricPrecision;
+    transform:translateZ(0);
+  }
+  #active-game-content .chess-piece-white { color:#f8fafc !important; }
+  #active-game-content .chess-piece-white .piece-shape {
+    fill:#f8fafc !important;
+    stroke:#0f172a !important;
+    stroke-width:2.6px !important;
+    paint-order:stroke fill;
+  }
+  #active-game-content .chess-piece-white .piece-detail {
+    fill:none !important;
+    stroke:#0f172a !important;
+    stroke-width:2.2px !important;
+  }
+  #active-game-content .chess-piece-black { color:#0b1720 !important; }
+  #active-game-content .chess-piece-black .piece-shape {
+    fill:#0b1720 !important;
+    stroke:#a7f3d0 !important;
+    stroke-width:2.6px !important;
+    paint-order:stroke fill;
+  }
+  #active-game-content .chess-piece-black .piece-detail {
+    fill:none !important;
+    stroke:#a7f3d0 !important;
+    stroke-width:2.2px !important;
+  }
+  #active-game-content .chess-piece-moving {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    height:100%;
+    animation:chessPieceTravel 260ms cubic-bezier(.2,.75,.25,1) both;
+    will-change:transform;
+    backface-visibility:hidden;
+    transform:translateZ(0);
+  }
+  #active-game-content .chess-legal-dot {
+    width:18%;
+    height:18%;
+    background:#facc15;
+    box-shadow:0 0 0 3px rgba(15,23,42,.13),0 0 10px rgba(250,204,21,.8);
+    pointer-events:none;
+  }
+  #active-game-content .chess-capture-ring {
+    border:3px solid rgba(251,113,133,.92);
+    box-shadow:inset 0 0 0 2px rgba(15,23,42,.18);
+  }
+  #active-game-content .chess-rank-label,
+  #active-game-content .chess-file-label {
+    font-size:clamp(8px,1.1vmin,11px);
+    line-height:1;
+    font-weight:900;
+    color:rgba(15,23,42,.58);
+    pointer-events:none;
+  }
+  #active-game-content .chess-bot-sidebar { width:100%; min-width:0; }
+  #active-game-content .chess-bot-chat-card {
+    max-width:none;
+    position:relative;
+    overflow:hidden;
+    contain:layout paint;
+  }
+  #active-game-content .chess-bot-avatar {
+    width:48px;
+    height:48px;
+    box-shadow:0 0 24px rgba(34,211,238,.1);
+  }
+  #active-game-content .chess-bot-chat-feed { overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#155e75 #0f172a; }
+  #active-game-content .chess-chat-message { overflow-wrap:anywhere; }
+  @media (min-width:980px) {
+    #active-game-content .chess-layout-root {
+      grid-template-columns:minmax(0,1fr) minmax(285px,340px);
+      gap:20px;
+    }
+    #active-game-content .chess-bot-sidebar {
+      position:sticky;
+      top:12px;
+      align-self:start;
+    }
+  }
+  @media (max-width:979px) {
+    #active-game-content .chess-layout-root { grid-template-columns:minmax(0,1fr); }
+    #active-game-content .chess-bot-sidebar { order:2; }
+  }
+  #active-game-content:fullscreen .chess-layout-root,
+  #active-game-content.chess-fullscreen-fallback .chess-layout-root {
+    width:100%;
+    max-width:1500px;
+  }
+  #active-game-content:fullscreen .chess-board-grid,
+  #active-game-content.chess-fullscreen-fallback .chess-board-grid {
+    width:min(100%,640px,72vh) !important;
+  }
+  @media (prefers-reduced-motion:reduce) {
+    #active-game-content .chess-sq { transition:none; }
+    #active-game-content .chess-piece-moving { animation-duration:1ms; }
+  }
+</style>
+
+<style id="nexora-v169-media-wallpaper-style">
+  #nexora-ambient-display { position:relative !important; overflow:hidden !important; }
+  #nexora-media-wallpaper-layer {
+    position:absolute; inset:0; z-index:9999; display:none; overflow:hidden;
+    background:#03060a; pointer-events:none;
+  }
+  #nexora-ambient-display.nexora-media-wallpaper-active > :not(#nexora-media-wallpaper-layer) {
+    visibility:hidden !important; opacity:0 !important; animation:none !important;
+  }
+  #nexora-ambient-display.nexora-media-wallpaper-active #nexora-media-wallpaper-layer { display:block; }
+  #nexora-media-wallpaper-layer > img,
+  #nexora-media-wallpaper-layer > video,
+  #nexora-media-wallpaper-layer > iframe {
+    position:absolute; inset:0; display:block; width:100%; height:100%;
+    border:0; object-fit:cover; background:#03060a;
+  }
+  #nexora-media-wallpaper-layer > iframe { pointer-events:none; }
+  #nexora-media-wallpaper-layer video::-webkit-media-controls,
+  #nexora-media-wallpaper-layer video::-webkit-media-controls-panel,
+  #nexora-media-wallpaper-layer video::-webkit-media-controls-timeline { display:none !important; }
+</style>
+<script id="nexora-v169-media-wallpaper">
+(function () {
+  'use strict';
+  const STORAGE_KEY = 'nexora_media_wallpaper_v169';
+  const root = document.getElementById('nexora-ambient-display');
+  if (!root) return;
+  const layer = document.createElement('div');
+  layer.id = 'nexora-media-wallpaper-layer';
+  layer.setAttribute('aria-hidden', 'true');
+  const image = document.createElement('img');
+  image.alt = '';
+  image.draggable = false;
+  const video = document.createElement('video');
+  video.autoplay = true;
+  video.muted = true;
+  video.defaultMuted = true;
+  video.playsInline = true;
+  video.setAttribute('playsinline', '');
+  video.setAttribute('webkit-playsinline', '');
+  video.controls = false;
+  video.disablePictureInPicture = true;
+  video.preload = 'auto';
+  const frame = document.createElement('iframe');
+  frame.title = 'NEXORA video background';
+  frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  frame.setAttribute('allowfullscreen', '');
+  frame.style.display = 'none';
+  layer.append(image, video, frame);
+  root.appendChild(layer);
+
+  let youtubePlayer = null;
+  let youtubePoll = null;
+  let videoFrameCallback = null;
+  let wallpaperState = null;
+  let videoLoopCleanup = null;
+
+  function storage() { return window.__PTOS_SAFE_STORAGE__ || window.localStorage; }
+  function readState() {
+    try { return JSON.parse(storage().getItem(STORAGE_KEY) || 'null'); }
+    catch (_) { return null; }
+  }
+  function saveState(value) {
+    try {
+      if (value) storage().setItem(STORAGE_KEY, JSON.stringify(value));
+      else storage().removeItem(STORAGE_KEY);
+      wallpaperState = value;
+      return true;
+    } catch (error) {
+      console.warn('NEXORA wallpaper preference could not be saved:', error);
+      return false;
+    }
+  }
+  function status(message, isError) {
+    const preferred = layer.dataset.kind === 'image' ? 'nexora-image-video-status' :
+      (layer.dataset.kind === 'local' ? 'ptos-wallpaper-status' : 'nexora-video-link-status');
+    const el = document.getElementById(preferred) || document.getElementById('nexora-video-link-status');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.toggle('text-rose-300', !!isError);
+    el.classList.toggle('text-slate-400', !isError);
+  }
+  function toast(message) {
+    try { if (typeof showToast === 'function') showToast(message); } catch (_) {}
+  }
+  function stopYouTube() {
+    if (youtubePoll) { clearInterval(youtubePoll); youtubePoll = null; }
+    if (youtubePlayer) {
+      try { youtubePlayer.destroy(); } catch (_) {}
+      youtubePlayer = null;
+    }
+    frame.src = 'about:blank';
+    frame.style.display = 'none';
+  }
+  function clearMedia() {
+    stopYouTube();
+    if (videoLoopCleanup) { try { videoLoopCleanup(); } catch (_) {} videoLoopCleanup = null; }
+    if (videoFrameCallback !== null && video.cancelVideoFrameCallback) {
+      try { video.cancelVideoFrameCallback(videoFrameCallback); } catch (_) {}
+      videoFrameCallback = null;
+    }
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    video.style.display = 'none';
+    image.removeAttribute('src');
+    image.style.display = 'none';
+  }
+  function activateLayer(kind) {
+    clearMedia();
+    layer.dataset.kind = kind;
+    layer.style.display = 'block';
+    root.classList.add('nexora-media-wallpaper-active');
+  }
+  function closeMediaApps() {
+    ['app-image-switcher', 'app-video-wallpaper'].forEach(id => {
+      const app = document.getElementById(id);
+      if (app) app.classList.add('hidden');
+    });
+  }
+  function parseVideoUrl(raw) {
+    let u;
+    try { u = new URL(String(raw || '').trim()); }
+    catch (_) { throw new Error('Hãy nhập một địa chỉ video hợp lệ.'); }
+    if (!['https:', 'http:'].includes(u.protocol)) throw new Error('Liên kết video phải dùng HTTP hoặc HTTPS.');
+    const host = u.hostname.toLowerCase().replace(/^www\./, '');
+    let id = null;
+    if (host === 'youtu.be') id = u.pathname.split('/').filter(Boolean)[0] || null;
+    else if (host.endsWith('youtube.com') || host === 'youtube-nocookie.com') {
+      id = u.searchParams.get('v') || (u.pathname.match(/\/(?:embed|shorts|live)\/([^/?]+)/) || [])[1] || null;
+    }
+    return { url: u.href, youtube: !!id, videoId: id };
+  }
+  function selectedTimeRange(prefix) {
+    const start = Number(document.getElementById(prefix + '-start')?.value ?? 0);
+    const end = Number(document.getElementById(prefix + '-end')?.value ?? 10);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start) {
+      throw new Error('Mốc kết thúc phải lớn hơn mốc bắt đầu.');
+    }
+    return { start, end };
+  }
+  function attachSegmentLoop(media, start, end) {
+    let locked = false;
+    let active = true;
+    const rewind = () => {
+      if (!active || locked || media.paused || media.seeking) return;
+      if (media.currentTime >= end - 0.055) {
+        locked = true;
+        try { media.currentTime = start; } catch (_) { locked = false; return; }
+        const unlock = () => { locked = false; if (active && media.paused) media.play().catch(() => {}); };
+        media.addEventListener('seeked', unlock, { once:true });
+        setTimeout(() => { locked = false; }, 260);
       }
-      grid.appendChild(frag);
-
-      const lanthFrag = document.createDocumentFragment();
-      ELEMENTS_DATA.filter(e => e.z >= 57 && e.z <= 71).forEach(e => lanthFrag.appendChild(createElementCell(e)));
-      lanthRow.appendChild(lanthFrag);
-
-      const actFrag = document.createDocumentFragment();
-      ELEMENTS_DATA.filter(e => e.z >= 89 && e.z <= 103).forEach(e => actFrag.appendChild(createElementCell(e)));
-      actRow.appendChild(actFrag);
-    }
-
-    function createElementCell(elem) {
-      const cell = document.createElement('div');
-      const style = TYPE_STYLES[elem.type] || { bg: 'bg-slate-900', border: 'border-slate-700', text: 'text-slate-300', glow: 'glow-blue', name: 'Khác' };
-      const radIcon = elem.type === 'metal-radioactive' ? `<i class="fa-solid fa-radiation text-[8px] text-green-400"></i>` : '';
-
-      cell.className = `element-card relative cursor-pointer rounded-lg p-1 border flex flex-col justify-between ${style.bg} ${style.border} ${style.text} ${style.glow}`;
-      cell.setAttribute('data-z', elem.z); cell.setAttribute('data-symbol', elem.s.toLowerCase()); cell.setAttribute('data-name', elem.n.toLowerCase()); cell.setAttribute('data-type', elem.type);
-      cell.style.aspectRatio = '1 / 1.05';
-
-      cell.innerHTML = `
-        <div class="flex items-center justify-between w-full leading-none"><span class="text-[8px] font-mono text-slate-400">${elem.z}</span>${radIcon}</div>
-        <div class="text-center"><span class="text-xs sm:text-sm font-black tracking-tight block leading-tight text-white">${elem.s}</span><span class="text-[7.5px] truncate block text-slate-300 leading-none">${elem.n}</span></div>
-        <div class="text-[7px] font-mono text-slate-400 text-center leading-none">${typeof elem.m === 'number' ? (elem.m % 1 !== 0 ? elem.m.toFixed(1) : elem.m) : elem.m}</div>
-      `;
-      cell.onclick = () => openElementModal(elem);
-      return cell;
-    }
-
-    function filterElements() {
-      clearTimeout(filterTimeout);
-      filterTimeout = setTimeout(() => {
-        const query = document.getElementById('pt-search').value.trim().toLowerCase();
-        const typeFilter = document.getElementById('pt-category-filter').value;
-        const allCards = document.querySelectorAll('.element-card');
-
-        allCards.forEach(card => {
-          const z = card.getAttribute('data-z'); const sym = card.getAttribute('data-symbol'); const name = card.getAttribute('data-name'); const cType = card.getAttribute('data-type');
-          const matchQuery = !query || z === query || sym.includes(query) || name.includes(query);
-          const matchType = typeFilter === 'all' || cType === typeFilter;
-
-          if (matchQuery && matchType) {
-            card.style.opacity = '1'; card.style.filter = 'none'; card.style.transform = 'scale(1)';
-          } else {
-            card.style.opacity = '0.2'; card.style.filter = 'grayscale(1)'; card.style.transform = 'scale(0.95)';
-          }
-        });
-      }, 120);
-    }
-
-    document.getElementById('pt-search')?.addEventListener('input', filterElements);
-    document.getElementById('pt-category-filter')?.addEventListener('change', filterElements);
-
-    function openElementModal(elem) {
-      selectedElement = elem; const modal = document.getElementById('element-modal');
-      const style = TYPE_STYLES[elem.type] || { name: 'Khác' };
-      
-      document.getElementById('modal-name').textContent = elem.n; document.getElementById('modal-symbol').textContent = elem.s;
-      document.getElementById('modal-number').textContent = `#${elem.z}`; document.getElementById('modal-mass').textContent = elem.m;
-      document.getElementById('modal-group-name').textContent = style.name; document.getElementById('modal-electron-config').textContent = elem.cfg;
-
-      const radWarn = document.getElementById('modal-radiation-warning');
-      if (elem.type === 'metal-radioactive') { radWarn.classList.remove('hidden'); radWarn.classList.add('flex'); } 
-      else { radWarn.classList.add('hidden'); radWarn.classList.remove('flex'); }
-
-      const shells = elem.shells || [elem.z]; const totalElectrons = shells.reduce((a, b) => a + b, 0);
-      document.getElementById('modal-e-count').textContent = `Tổng e⁻: ${totalElectrons}`;
-      document.getElementById('nuc-symbol').textContent = elem.s; document.getElementById('nuc-z').textContent = `${elem.z}p⁺`;
-
-      buildBohrOrbits(shells);
-      modal.classList.remove('hidden'); modal.classList.add('flex');
-    }
-
-    function closeElementModal() {
-      document.getElementById('element-modal').classList.add('hidden'); document.getElementById('element-modal').classList.remove('flex');
-      document.getElementById('bohr-orbits-container').innerHTML = '';
-    }
-
-    function buildBohrOrbits(shells) {
-      const container = document.getElementById('bohr-orbits-container'); container.innerHTML = '';
-      const baseRadius = 36; const step = 13; const MAX_VISIBLE_E = 12;
-
-      shells.forEach((count, idx) => {
-        const radius = baseRadius + (idx * step); const diameter = radius * 2;
-        const orbit = document.createElement('div');
-        orbit.className = `electron-orbit ${idx % 2 === 0 ? 'orbit-cw' : 'orbit-ccw'}`;
-        orbit.style.width = `${diameter}px`; orbit.style.height = `${diameter}px`; orbit.style.setProperty('--orbit-speed', `${7 + idx * 2.5}s`);
-
-        const visible = Math.min(count, MAX_VISIBLE_E);
-        for (let i = 0; i < visible; i++) {
-          const angle = (2 * Math.PI / visible) * i;
-          const x = radius + radius * Math.cos(angle); const y = radius + radius * Math.sin(angle);
-          const el = document.createElement('div');
-          el.className = 'electron-particle'; el.style.left = `${x}px`; el.style.top = `${y}px`;
-          orbit.appendChild(el);
-        }
-        container.appendChild(orbit);
-      });
-    }
-
-    function copyElementData() {
-      if (!selectedElement) return;
-      const text = `${selectedElement.n} (${selectedElement.s})\nZ = ${selectedElement.z}\nKhối lượng: ${selectedElement.m} u\nCấu hình: ${selectedElement.cfg}`;
-      navigator.clipboard?.writeText(text).catch(() => {});
-      showToast(`Đã sao chép thông tin ${selectedElement.n}`);
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast-modal'); document.getElementById('toast-message').textContent = msg;
-      t.style.transform = 'translateY(0)';
-      setTimeout(() => { t.style.transform = 'translateY(-150%)'; }, 2000);
-    }
-
-    // ==================== NEXORA CONTINUOUS DISPLAY ====================
-    // The home display is now a CSS-driven animation; no touch-screen carousel is initialized.
-    // This local video library stores clips for preview only and never replaces the NEXORA animation.
-    let ptosWallpaperSelectedFile = null;
-    let ptosWallpaperPreviewUrl = null;
-    let ptosWallpaperScreenUrl = null;
-    let ptosWallpaperRecord = null;
-    let ptosWallpaperDBPromise = null;
-    let ptosWallpaperPreviewReady = false;
-
-    // ==================== PTOS VIDEO WALLPAPER — LƯU VIDEO TRONG INDEXEDDB ====================
-    const PTOS_WALLPAPER_DB_NAME='ptos-novaos-wallpaper-db';
-    const PTOS_WALLPAPER_DB_VERSION=1;
-    function ptosOpenWallpaperDB(){
-      if(ptosWallpaperDBPromise)return ptosWallpaperDBPromise;
-      ptosWallpaperDBPromise=new Promise((resolve,reject)=>{
-        if(!window.indexedDB){reject(new Error('IndexedDB không được hỗ trợ'));return;}
-        const req=indexedDB.open(PTOS_WALLPAPER_DB_NAME,PTOS_WALLPAPER_DB_VERSION);
-        req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('wallpapers'))db.createObjectStore('wallpapers',{keyPath:'id'});};
-        req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Không mở được kho video'));
-      });return ptosWallpaperDBPromise;
-    }
-    async function ptosWallpaperDBRequest(mode,record){
-      const db=await ptosOpenWallpaperDB();return new Promise((resolve,reject)=>{
-        const tx=db.transaction('wallpapers',mode),store=tx.objectStore('wallpapers');let req;
-        if(mode==='readonly')req=store.get('active');else if(record===null)req=store.delete('active');else req=store.put(record);
-        tx.oncomplete=()=>resolve(req?.result??true);tx.onerror=()=>reject(tx.error||new Error('Lỗi khi lưu video'));tx.onabort=()=>reject(tx.error||new Error('Đã hủy thao tác lưu video'));
-        if(req){req.onerror=()=>reject(req.error||new Error('Không đọc/ghi được video'));if(mode==='readonly')req.onsuccess=()=>resolve(req.result||null);}
-      });
-    }
-    function ptosSetWallpaperStatus(message,isError=false){const el=document.getElementById('ptos-wallpaper-status');if(el){el.textContent=message;el.classList.toggle('text-rose-300',isError);el.classList.toggle('text-slate-400',!isError);}}
-    function ptosFormatClock(seconds){if(!Number.isFinite(seconds))return '—';return Number(seconds).toFixed(1)+' giây';}
-    function ptosRevokeWallpaperUrls(){if(ptosWallpaperPreviewUrl){URL.revokeObjectURL(ptosWallpaperPreviewUrl);ptosWallpaperPreviewUrl=null;}if(ptosWallpaperScreenUrl){URL.revokeObjectURL(ptosWallpaperScreenUrl);ptosWallpaperScreenUrl=null;}}
-    function ptosHandleWallpaperVideoInput(event){
-      const file=event.target.files?.[0];if(!file)return;
-      const looksLikeVideo=(file.type||'').startsWith('video/')||/\.(mp4|webm|ogg|ogv|mov|m4v|avi)$/i.test(file.name||'');
-      if(!looksLikeVideo){ptosSetWallpaperStatus('Tệp đã chọn không phải video. Hãy chọn một tệp video hợp lệ.',true);event.target.value='';return;}
-      if(typeof checkPTOSFileSize==='function'&&!checkPTOSFileSize(file,'lưu clip video')){event.target.value='';return;}
-      if(ptosWallpaperPreviewUrl)URL.revokeObjectURL(ptosWallpaperPreviewUrl);
-      ptosWallpaperSelectedFile=file;ptosWallpaperPreviewReady=false;ptosWallpaperPreviewUrl=URL.createObjectURL(file);
-      const preview=document.getElementById('ptos-wallpaper-preview');const name=document.getElementById('ptos-wallpaper-file-name');if(name)name.textContent=file.name+' · '+formatBytes(file.size);
-      if(preview){preview.src=ptosWallpaperPreviewUrl;preview.onloadedmetadata=()=>{ptosWallpaperPreviewReady=true;const duration=Number(preview.duration)||0;const start=document.getElementById('ptos-wallpaper-start'),end=document.getElementById('ptos-wallpaper-end'),durationEl=document.getElementById('ptos-wallpaper-duration');if(start)start.value='0';if(end)end.value=duration.toFixed(1);if(durationEl)durationEl.textContent='Thời lượng video: '+ptosFormatClock(duration);ptosSetWallpaperStatus('Đã đọc video. Hãy chọn thời điểm bắt đầu và kết thúc.');};preview.onerror=()=>ptosSetWallpaperStatus('Trình duyệt không đọc được định dạng video này.',true);}
-    }
-    function ptosGetSelectedClip(){
-      const preview=document.getElementById('ptos-wallpaper-preview');const duration=Number(preview?.duration)||Number(ptosWallpaperRecord?.duration)||0;
-      const start=Number(document.getElementById('ptos-wallpaper-start')?.value),end=Number(document.getElementById('ptos-wallpaper-end')?.value);
-      if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start){ptosSetWallpaperStatus('Thời điểm kết thúc phải lớn hơn thời điểm bắt đầu.',true);return null;}
-      if(duration>0&&end>duration+.05){ptosSetWallpaperStatus('Thời điểm kết thúc vượt quá thời lượng video ('+ptosFormatClock(duration)+').',true);return null;}
-      return {start,end,duration};
-    }
-    function ptosPreviewWallpaperClip(){
-      const preview=document.getElementById('ptos-wallpaper-preview');if(!preview||!preview.src){ptosSetWallpaperStatus('Hãy chọn video trước.',true);return;}
-      const clip=ptosGetSelectedClip();if(!clip)return;preview.pause();preview.currentTime=clip.start;preview.ontimeupdate=()=>{if(preview.currentTime>=clip.end-.04){preview.currentTime=clip.start;preview.play().catch(()=>{});}};preview.play().then(()=>ptosSetWallpaperStatus('Đang xem thử đoạn '+ptosFormatClock(clip.start)+' – '+ptosFormatClock(clip.end)+'.')).catch(()=>ptosSetWallpaperStatus('Không thể phát thử video. Hãy bấm phát trực tiếp trên khung xem trước.',true));
-    }
-    function initPTOSVideoWallpaperApp(){
-      const start=document.getElementById('ptos-wallpaper-start'),end=document.getElementById('ptos-wallpaper-end');
-      if(ptosWallpaperRecord){
-        if(start)start.value=String(ptosWallpaperRecord.start);if(end)end.value=String(ptosWallpaperRecord.end);
-        const name=document.getElementById('ptos-wallpaper-file-name');if(name)name.textContent=ptosWallpaperRecord.name+' · Đã lưu trong PTOS';
-        const duration=document.getElementById('ptos-wallpaper-duration');if(duration)duration.textContent='Thời lượng video: '+ptosFormatClock(ptosWallpaperRecord.duration);
-        const preview=document.getElementById('ptos-wallpaper-preview');if(preview&&ptosWallpaperScreenUrl&&preview.src!==ptosWallpaperScreenUrl){preview.src=ptosWallpaperScreenUrl;preview.muted=true;}
-      }
-      if(!ptosWallpaperDBPromise)ptosRestoreVideoWallpaper();
-    }
-    async function ptosApplyVideoWallpaper(){
-      const file=ptosWallpaperSelectedFile||ptosWallpaperRecord?.blob;
-      if(!file){ptosSetWallpaperStatus('Hãy chọn video trước khi lưu clip vào thư viện.',true);return;}
-      const clip=ptosGetSelectedClip();if(!clip)return;
-      try{
-        ptosSetWallpaperStatus('Đang lưu video trong bộ nhớ PTOS…');
-        const fileName=file.name||ptosWallpaperRecord?.name||'NEXORA-video-clip';
-        const record={id:'active',blob:file,name:fileName,type:file.type||ptosWallpaperRecord?.type||'video/mp4',size:file.size||ptosWallpaperRecord?.size||0,duration:clip.duration,start:clip.start,end:clip.end,savedAt:Date.now()};
-        let persisted=true;
-        try{await ptosWallpaperDBRequest('readwrite',record);}catch(storageError){persisted=false;console.warn('PTOS không lưu bền vững được video; sử dụng trong phiên hiện tại:',storageError);}
-        ptosWallpaperRecord=record;
-        const preview=document.getElementById('ptos-wallpaper-preview');if(preview){preview.pause();preview.ontimeupdate=null;}
-        if(ptosWallpaperScreenUrl)URL.revokeObjectURL(ptosWallpaperScreenUrl);
-        ptosWallpaperScreenUrl=URL.createObjectURL(file);
-        ptosSetWallpaperStatus(persisted?'Đã lưu clip vào thư viện video trên thiết bị. Hoạt ảnh NEXORA vẫn tiếp tục chạy.':'Đã lưu clip trong phiên hiện tại. Trình duyệt đang chặn lưu trữ lâu dài, vì vậy cần chọn lại video sau khi tải lại trang.');
-        const app=document.getElementById('app-video-wallpaper');if(app)app.classList.add('hidden');showToast('Đã lưu clip video.');
-      }catch(error){ptosSetWallpaperStatus('Không thể lưu clip: '+(error?.message||'lỗi không xác định')+'.',true);}
-    }
-    async function ptosRestoreVideoWallpaper(){
-      try{
-        const record=await ptosWallpaperDBRequest('readonly');if(!record?.blob)return;
-        ptosWallpaperRecord=record;if(ptosWallpaperScreenUrl)URL.revokeObjectURL(ptosWallpaperScreenUrl);ptosWallpaperScreenUrl=URL.createObjectURL(record.blob);
-        const preview=document.getElementById('ptos-wallpaper-preview');if(preview){preview.src=ptosWallpaperScreenUrl;preview.muted=true;}
-        const startInput=document.getElementById('ptos-wallpaper-start'),endInput=document.getElementById('ptos-wallpaper-end');if(startInput)startInput.value=String(record.start);if(endInput)endInput.value=String(record.end);
-        const fileName=document.getElementById('ptos-wallpaper-file-name');if(fileName)fileName.textContent=record.name+' · Đã lưu trong PTOS';
-        const duration=document.getElementById('ptos-wallpaper-duration');if(duration)duration.textContent='Thời lượng video: '+ptosFormatClock(record.duration);
-      }catch(error){console.warn('PTOS video wallpaper restore:',error);}
-    }
-    async function ptosClearVideoWallpaper(){
-      let storageCleared=true;try{await ptosWallpaperDBRequest('readwrite',null);}catch(error){storageCleared=false;console.warn('PTOS không xóa được dữ liệu IndexedDB trong môi trường bị giới hạn:',error);}
-      const preview=document.getElementById('ptos-wallpaper-preview');if(preview){preview.pause();preview.removeAttribute('src');preview.load();}
-      ptosRevokeWallpaperUrls();ptosWallpaperRecord=null;ptosWallpaperSelectedFile=null;ptosWallpaperPreviewReady=false;
-      const fileInput=document.getElementById('ptos-wallpaper-file');if(fileInput)fileInput.value='';const name=document.getElementById('ptos-wallpaper-file-name');if(name)name.textContent='Chưa chọn video';const duration=document.getElementById('ptos-wallpaper-duration');if(duration)duration.textContent='Thời lượng video: chưa xác định';
-      ptosSetWallpaperStatus(storageCleared?'Đã xóa clip và dữ liệu video đã lưu.':'Đã xóa clip khỏi phiên hiện tại. Trình duyệt không cho xóa dữ liệu lưu trữ cũ trong môi trường này.');showToast('Đã xóa clip video.');
-    }
-
-    // ==================== HỆ ĐIỀU HÀNH & ỨNG DỤNG MỞ RỘNG ====================
-
-    const PTOS_WINDOW_TITLES = {
-      'app-premium-center':'PTOS Premium', 'app-plus-center':'PTOS Plus', 'app-pro-center':'PTOS Pro',
-      'app-ai':'PTOS AI', 'app-weather':'Thời tiết MAX',
-      'app-programming':'Code Lab', 'app-animation-draw':'Vẽ Animation', 'app-animator':'Animator',
-      'app-download-center':'Kho ứng dụng', 'app-world-map':'Bản đồ thế giới', 'app-world-sim':'Mô phỏng thế giới',
-      'app-file-viewer':'Trình xem tệp', 'app-chem':'Phòng thí nghiệm', 'app-games':'Thư viện trò chơi',
-      'app-files':'Tệp PTOS', 'app-antivirus':'PTOS Shield', 'app-storage':'Dung lượng',
-      'app-image-switcher':'Thư viện ảnh', 'app-video-wallpaper':'Thư viện video',
-      'app-video-recorder':'Quay Video', 'app-security':'Bảo mật', 'app-connectivity':'Kết nối', 'app-device':'Thiết bị',
-      'app-settings':'Cài đặt NEXORA OS', 'app-achievements':'Thành tựu NEXORA', 'app-theme-changer':'Đổi màu màn hình', 'app-color-studio':'Chỉnh màu màn hình', 'app-color-vision':'Mù màu · Kiểm tra & mô phỏng'
     };
-
-    function ensurePTOSWindowChrome(appId) {
-      const app = document.getElementById(appId);
-      if (!app || appId === 'app-drawer-panel') return;
-      const surface = app.firstElementChild;
-      if (!surface) return;
-      app.classList.add('ptos-app-window');
-      surface.classList.add('ptos-window-surface');
-      if (surface.querySelector(':scope > .ptos-window-chrome')) {
-        attachPTOSWindowResizers(appId, app, surface);
-        applySavedPTOSWindowSize(appId, surface);
+    media.addEventListener('timeupdate', rewind);
+    media.addEventListener('ended', () => {
+      if (!active) return;
+      try { media.currentTime = start; media.play().catch(() => {}); } catch (_) {}
+    });
+    if (media.requestVideoFrameCallback) {
+      const frameCheck = () => {
+        if (!active) return;
+        rewind();
+        videoFrameCallback = media.requestVideoFrameCallback(frameCheck);
+      };
+      videoFrameCallback = media.requestVideoFrameCallback(frameCheck);
+    }
+    videoLoopCleanup = () => { active = false; media.removeEventListener('timeupdate', rewind); };
+  }
+  function applyDirectVideo(url, start, end, persist) {
+    activateLayer('video');
+    video.style.display = 'block';
+    video.controls = false;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.loop = false;
+    video.src = url;
+    video.onloadedmetadata = () => {
+      const duration = Number(video.duration);
+      if (Number.isFinite(duration) && (start >= duration || end > duration + 0.06)) {
+        root.classList.remove('nexora-media-wallpaper-active'); layer.style.display = 'none';
+        saveState(null);
+        status('Video dài ' + duration.toFixed(1) + ' giây; hãy chỉnh lại đoạn ' + start + '–' + end + ' giây. Đã khôi phục hoạt ảnh.', true);
         return;
       }
-
-      // Remove any legacy close-only button so the titlebar owns all window controls.
-      surface.querySelectorAll('button[onclick]').forEach(btn => {
-        const action = (btn.getAttribute('onclick') || '').replace(/\s+/g, '');
-        if ((action.includes(`toggleApp('${appId}')`) || action.includes(`toggleApp("${appId}")`)) &&
-            (btn.querySelector('.fa-xmark') || /đóng|close/i.test(btn.getAttribute('aria-label') || btn.title || ''))) {
-          btn.remove();
-        }
-      });
-
-      if (appId === 'app-file-viewer') {
-        surface.querySelectorAll(':scope > button').forEach(btn => {
-          if (btn.querySelector('.fa-xmark')) btn.remove();
-        });
+      try { video.currentTime = start; } catch (_) {}
+      attachSegmentLoop(video, start, end);
+      video.play().then(() => status('Đã đặt video làm màn hình. Đang lặp đoạn ' + start + '–' + end + ' giây; đã ẩn nội dung và thanh thời gian.', false))
+        .catch(() => status('Trình duyệt chưa tự phát được video. Hãy kiểm tra liên kết công khai hoặc quyền phát video.', true));
+    };
+    video.onerror = () => {
+      root.classList.remove('nexora-media-wallpaper-active'); layer.style.display = 'none';
+      saveState(null);
+      status('Không phát được liên kết này. Hãy dùng URL MP4/WebM công khai; hoạt ảnh NEXORA đã được khôi phục.', true);
+    };
+    video.src = url;
+    video.load();
+    if (persist !== false) saveState({ kind:'direct', url, start, end });
+  }
+  function ensureYouTubeApi() {
+    if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+    return new Promise((resolve, reject) => {
+      const previous = window.onYouTubeIframeAPIReady;
+      const timeout = setTimeout(() => reject(new Error('YouTube không tải được trình phát nhúng.')), 15000);
+      window.onYouTubeIframeAPIReady = function () {
+        try { if (typeof previous === 'function') previous(); } catch (_) {}
+        clearTimeout(timeout);
+        resolve(window.YT);
+      };
+      let script = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
+      if (!script) {
+        script = document.createElement('script');
+        script.src = 'https://www.youtube.com/iframe_api';
+        script.async = true;
+        script.onerror = () => { clearTimeout(timeout); reject(new Error('Không thể tải YouTube IFrame API.')); };
+        document.head.appendChild(script);
       }
-      const titleText = PTOS_WINDOW_TITLES[appId] ||
-        (surface.querySelector('h1,h2,h3')?.textContent || appId.replace(/^app-/, '').replace(/-/g, ' ')).trim();
-      const bar = document.createElement('div');
-      bar.className = 'ptos-window-chrome';
-      bar.title = 'Kéo thanh này để di chuyển cửa sổ';
-      bar.setAttribute('role', 'toolbar');
-      bar.setAttribute('aria-label', `Điều khiển cửa sổ ${titleText}`);
-
-      const title = document.createElement('div');
-      title.className = 'ptos-window-title';
-      title.textContent = titleText;
-      const icon = document.createElement('span');
-      icon.className = 'ptos-window-title-mark';
-      icon.innerHTML = '<i class="fa-solid fa-window-maximize" aria-hidden="true"></i>';
-      title.prepend(icon);
-
-      const controls = document.createElement('div');
-      controls.className = 'ptos-window-controls';
-      controls.innerHTML = `
-        <button type="button" class="ptos-window-control ptos-window-min" title="Thu nhỏ" aria-label="Thu nhỏ cửa sổ">&#x2212;</button>
-        <button type="button" class="ptos-window-control ptos-window-max" title="Phóng to / Khôi phục" aria-label="Phóng to hoặc khôi phục cửa sổ">
-          <svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".9"/></svg>
-        </button>
-        <button type="button" class="ptos-window-control ptos-window-close" title="Đóng" aria-label="Đóng cửa sổ">&#x00D7;</button>`;
-      bar.append(title, controls);
-
-      const minBtn = controls.querySelector('.ptos-window-min');
-      const maxBtn = controls.querySelector('.ptos-window-max');
-      const closeBtn = controls.querySelector('.ptos-window-close');
-      minBtn.addEventListener('click', ev => {
-        ev.preventDefault(); ev.stopPropagation();
-        app.classList.add('ptos-app-minimized');
-        app.classList.remove('ptos-window-open', 'ptos-app-maximized');
-        surface.classList.remove('ptos-window-maximized');
-        app.dataset.ptosMinimized = '1';
-      });
-      maxBtn.addEventListener('click', ev => {
-        ev.preventDefault(); ev.stopPropagation();
-        const maximized = app.classList.toggle('ptos-app-maximized');
-        surface.classList.toggle('ptos-window-maximized', maximized);
-        if (maximized) {
-          surface.style.removeProperty('width'); surface.style.removeProperty('height');
-          surface.style.removeProperty('max-width'); surface.style.removeProperty('max-height');
-          surface.style.removeProperty('min-width'); surface.style.removeProperty('min-height');
-        } else {
-          applySavedPTOSWindowSize(appId, surface);
+    });
+  }
+  async function applyYouTube(url, videoId, start, end, persist) {
+    if (!(window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+      throw new Error('YouTube cần NEXORA chạy trên HTTPS để nhúng video.');
+    }
+    activateLayer('youtube');
+    frame.style.display = 'block';
+    frame.src = 'https://www.youtube.com/embed/' + encodeURIComponent(videoId) +
+      '?enablejsapi=1&autoplay=1&mute=1&controls=0&disablekb=1&playsinline=1&rel=0&modestbranding=1&origin=' + encodeURIComponent(window.location.origin);
+    if (persist !== false) saveState({ kind:'youtube', url, videoId, start, end });
+    const YT = await ensureYouTubeApi();
+    youtubePlayer = new YT.Player(frame, {
+      events: {
+        onReady: event => {
+          try {
+            event.target.mute();
+            event.target.loadVideoById({ videoId, startSeconds:Math.floor(start), endSeconds:Math.ceil(end) });
+            event.target.playVideo();
+          } catch (_) {}
+        },
+        onStateChange: event => {
+          if (event.data === YT.PlayerState.ENDED && youtubePlayer) {
+            try { youtubePlayer.seekTo(start, true); youtubePlayer.playVideo(); } catch (_) {}
+          }
+        },
+        onError: () => {
+          root.classList.remove('nexora-media-wallpaper-active'); layer.style.display = 'none';
+          saveState(null);
+          status('Video YouTube này không cho phép nhúng. Hoạt ảnh NEXORA đã được khôi phục.', true);
         }
-        maxBtn.title = maximized ? 'Khôi phục kích thước' : 'Phóng to';
-        maxBtn.setAttribute('aria-label', maxBtn.title);
-      });
-      closeBtn.addEventListener('click', ev => {
-        ev.preventDefault(); ev.stopPropagation();
-        app.classList.remove('ptos-app-minimized');
-        delete app.dataset.ptosMinimized;
-        if (appId === 'app-file-viewer') closeFileApp();
-        else toggleApp(appId);
-      });
-
-      // Drag by the titlebar; the three window buttons remain clickable.
-      let drag = null;
-      bar.addEventListener('pointerdown', ev => {
-        if (ev.target.closest('button') || app.classList.contains('ptos-app-maximized') || ev.button !== 0) return;
-        const rect = surface.getBoundingClientRect();
-        const currentX = Number.parseFloat(surface.dataset.ptosDragX || '0') || 0;
-        const currentY = Number.parseFloat(surface.dataset.ptosDragY || '0') || 0;
-        drag = { pointerId: ev.pointerId, startX: ev.clientX, startY: ev.clientY, x: currentX, y: currentY, width: rect.width, height: rect.height, baseLeft: rect.left - currentX, baseTop: rect.top - currentY };
-        try { bar.setPointerCapture(ev.pointerId); } catch (_) {}
-        ev.preventDefault();
-      });
-      bar.addEventListener('pointermove', ev => {
-        if (!drag || ev.pointerId !== drag.pointerId) return;
-        const dx = ev.clientX - drag.startX;
-        const dy = ev.clientY - drag.startY;
-        // Keep at least 120px of the window and the full titlebar height reachable while dragging.
-        const minX = 120 - drag.width - drag.baseLeft;
-        const maxX = window.innerWidth - 120 - drag.baseLeft;
-        const minY = 12 - drag.baseTop;
-        const maxY = window.innerHeight - 54 - drag.baseTop;
-        const x = Math.max(minX, Math.min(maxX, drag.x + dx));
-        const y = Math.max(minY, Math.min(maxY, drag.y + dy));
-        surface.dataset.ptosDragX = String(x);
-        surface.dataset.ptosDragY = String(y);
-        surface.style.setProperty('--ptos-window-drag-x', `${x}px`);
-        surface.style.setProperty('--ptos-window-drag-y', `${y}px`);
-      });
-      const stopDrag = ev => { if (!drag || (ev && ev.pointerId !== drag.pointerId)) return; drag = null; };
-      bar.addEventListener('pointerup', stopDrag);
-      bar.addEventListener('pointercancel', stopDrag);
-      bar.addEventListener('lostpointercapture', stopDrag);
-
-      // Bring the selected app window to the foreground.
-      surface.addEventListener('pointerdown', () => {
-        window.__PTOS_WINDOW_Z__ = Math.max(60, Number(window.__PTOS_WINDOW_Z__ || 60)) + 1;
-        app.style.zIndex = String(window.__PTOS_WINDOW_Z__);
-      }, { passive: true });
-
-      surface.insertBefore(bar, surface.firstChild);
-      attachPTOSWindowResizers(appId, app, surface);
-      applySavedPTOSWindowSize(appId, surface);
-    }
-
-    // Kích thước cửa sổ được lưu riêng theo từng ứng dụng trên thiết bị hiện tại.
-    function readPTOSWindowSizes() {
-      try { return JSON.parse(window.__PTOS_SAFE_STORAGE__.getItem('ptos_window_sizes_v1') || '{}') || {}; }
-      catch (_) { return {}; }
-    }
-    function savePTOSWindowSize(appId, width, height) {
+      }
+    });
+    youtubePoll = setInterval(() => {
+      if (!youtubePlayer) return;
       try {
-        const all = readPTOSWindowSizes();
-        all[appId] = { width: Math.round(width), height: Math.round(height) };
-        window.__PTOS_SAFE_STORAGE__.setItem('ptos_window_sizes_v1', JSON.stringify(all));
+        const t = youtubePlayer.getCurrentTime();
+        if (Number.isFinite(t) && t >= end - 0.18) {
+          youtubePlayer.seekTo(start, true);
+          youtubePlayer.playVideo();
+        }
       } catch (_) {}
-    }
-    function applySavedPTOSWindowSize(appId, surface) {
-      if (!surface || surface.closest('.ptos-app-maximized')) return;
-      const size = readPTOSWindowSizes()[appId];
-      if (!size) return;
-      const minW = Math.min(360, Math.max(280, window.innerWidth - 24));
-      const minH = Math.min(260, Math.max(220, window.innerHeight - 24));
-      const width = Math.max(minW, Math.min(Number(size.width) || 0, window.innerWidth - 24));
-      const height = Math.max(minH, Math.min(Number(size.height) || 0, window.innerHeight - 24));
-      if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
-      surface.style.setProperty('width', `${width}px`, 'important');
-      surface.style.setProperty('height', `${height}px`, 'important');
-      surface.style.setProperty('max-width', `calc(100vw - 24px)`, 'important');
-      surface.style.setProperty('max-height', `calc(100dvh - 24px)`, 'important');
-      surface.style.setProperty('min-width', `${minW}px`, 'important');
-      surface.style.setProperty('min-height', `${minH}px`, 'important');
-      surface.style.setProperty('box-sizing', 'border-box', 'important');
-    }
-    function attachPTOSWindowResizers(appId, app, surface) {
-      if (!surface || surface.dataset.ptosResizeBound === '1') return;
-      surface.dataset.ptosResizeBound = '1';
-      const dirs = ['n','s','e','w','ne','nw','se','sw'];
-      dirs.forEach(dir => {
-        const handle = document.createElement('div');
-        handle.className = `ptos-window-resize-handle ptos-resize-${dir}`;
-        handle.dataset.direction = dir;
-        handle.setAttribute('role','separator');
-        handle.setAttribute('aria-label', `Kéo để thay đổi kích thước cửa sổ ${dir}`);
-        handle.addEventListener('pointerdown', ev => {
-          if (app.classList.contains('ptos-app-maximized') || app.classList.contains('ptos-app-minimized') || ev.button !== 0) return;
-          ev.preventDefault(); ev.stopPropagation();
-          const rect = surface.getBoundingClientRect();
-          const start = {
-            pointerId: ev.pointerId, x: ev.clientX, y: ev.clientY,
-            width: rect.width, height: rect.height,
-            offsetX: Number.parseFloat(surface.dataset.ptosDragX || '0') || 0,
-            offsetY: Number.parseFloat(surface.dataset.ptosDragY || '0') || 0
-          };
-          try { handle.setPointerCapture(ev.pointerId); } catch (_) {}
-          const move = e => {
-            if (e.pointerId !== start.pointerId) return;
-            e.preventDefault();
-            const dx = e.clientX - start.x, dy = e.clientY - start.y;
-            const minW = Math.min(360, Math.max(280, window.innerWidth - 24));
-            const minH = Math.min(260, Math.max(220, window.innerHeight - 24));
-            const maxW = Math.max(minW, window.innerWidth - 24);
-            const maxH = Math.max(minH, window.innerHeight - 24);
-            let width = start.width, height = start.height;
-            if (dir.includes('e')) width = Math.max(minW, Math.min(maxW, start.width + dx));
-            if (dir.includes('w')) width = Math.max(minW, Math.min(maxW, start.width - dx));
-            if (dir.includes('s')) height = Math.max(minH, Math.min(maxH, start.height + dy));
-            if (dir.includes('n')) height = Math.max(minH, Math.min(maxH, start.height - dy));
-            let offsetX = start.offsetX, offsetY = start.offsetY;
-            if (dir.includes('e')) offsetX += (width - start.width) / 2;
-            if (dir.includes('w')) offsetX += (start.width - width) / 2;
-            if (dir.includes('s')) offsetY += (height - start.height) / 2;
-            if (dir.includes('n')) offsetY += (start.height - height) / 2;
-            surface.style.setProperty('width', `${width}px`, 'important');
-            surface.style.setProperty('height', `${height}px`, 'important');
-            surface.style.setProperty('max-width', `calc(100vw - 24px)`, 'important');
-            surface.style.setProperty('max-height', `calc(100dvh - 24px)`, 'important');
-            surface.style.setProperty('min-width', `${minW}px`, 'important');
-            surface.style.setProperty('min-height', `${minH}px`, 'important');
-            surface.dataset.ptosDragX = String(offsetX);
-            surface.dataset.ptosDragY = String(offsetY);
-            surface.style.setProperty('--ptos-window-drag-x', `${offsetX}px`);
-            surface.style.setProperty('--ptos-window-drag-y', `${offsetY}px`);
-            surface.dataset.ptosLiveWidth = String(width);
-            surface.dataset.ptosLiveHeight = String(height);
-          };
-          const finish = e => {
-            if (e.pointerId !== start.pointerId) return;
-            handle.removeEventListener('pointermove', move);
-            handle.removeEventListener('pointerup', finish);
-            handle.removeEventListener('pointercancel', finish);
-            const width = Number(surface.dataset.ptosLiveWidth || start.width);
-            const height = Number(surface.dataset.ptosLiveHeight || start.height);
-            savePTOSWindowSize(appId, width, height);
-            delete surface.dataset.ptosLiveWidth; delete surface.dataset.ptosLiveHeight;
-          };
-          handle.addEventListener('pointermove', move);
-          handle.addEventListener('pointerup', finish);
-          handle.addEventListener('pointercancel', finish);
-        });
-        surface.appendChild(handle);
-      });
-    }
-
-    // Mở hoặc đưa Kho ứng dụng lên trước; chỉ nút Đóng trên thanh cửa sổ mới đóng cửa hàng.
-    function openPTOSAppStore() {
-      const app = document.getElementById('app-download-center');
-      if (!app) return;
-      const isHidden = app.classList.contains('hidden') || app.classList.contains('ptos-app-minimized');
-      if (isHidden || app.classList.contains('ptos-window-closing')) {
-        if (app.__ptosWindowCloseTimer) {
-          clearTimeout(app.__ptosWindowCloseTimer);
-          app.__ptosWindowCloseTimer = null;
-        }
-        if (app.classList.contains('ptos-window-closing')) {
-          app.classList.remove('ptos-window-closing');
-          app.classList.remove('hidden');
-          app.classList.remove('ptos-app-minimized');
-          delete app.dataset.ptosMinimized;
-          ensurePTOSWindowChrome('app-download-center');
-          app.classList.add('ptos-window-overlay');
-          requestAnimationFrame(() => requestAnimationFrame(() => app.classList.add('ptos-window-open')));
-        } else {
-          toggleApp('app-download-center');
-        }
-      } else {
-        // Already open: focus it without toggling it closed or resetting search/scroll position.
-        ensurePTOSWindowChrome('app-download-center');
+    }, 100);
+    status('Đang mở YouTube làm màn hình. Đoạn ' + start + '–' + end + ' giây sẽ được lặp; đã tắt thanh điều khiển.', false);
+  }
+  window.nexoraSetImageWallpaper = function () {
+    try {
+      if (typeof switcherImages === 'undefined' || !Array.isArray(switcherImages) || !switcherImages.length) {
+        throw new Error('Hãy thêm và chọn một ảnh trước.');
       }
-      window.__PTOS_WINDOW_Z__ = Math.max(60, Number(window.__PTOS_WINDOW_Z__ || 60)) + 1;
-      app.style.zIndex = String(window.__PTOS_WINDOW_Z__);
-    }
-
-    function toggleApp(appId) {
-      const app = document.getElementById(appId);
-      if (!app) return;
-      const paidRequirement = { 'app-ai':'plus', 'app-animation-draw':'pro', 'app-animator':'pro' };
-      const requiredTier = paidRequirement[appId];
-      const isOpening = app.classList.contains('hidden') || app.classList.contains('ptos-app-minimized');
-      if (isOpening && requiredTier && !hasMembership(requiredTier)) {
-        showToast(`Ứng dụng này cần gói ${requiredTier.toUpperCase()}.`);
-        openMembershipApp(requiredTier);
-        return;
-      }
-      if (isOpening) {
-        app.classList.remove('ptos-app-minimized');
-        delete app.dataset.ptosMinimized;
-        ensurePTOSWindowChrome(appId);
-        if (app.__ptosWindowCloseTimer) {
-          clearTimeout(app.__ptosWindowCloseTimer);
-          app.__ptosWindowCloseTimer = null;
+      const item = switcherImages[switcherIndex] || switcherImages[0];
+      activateLayer('image');
+      image.style.display = 'block';
+      image.src = item.data;
+      saveState({ kind:'image', id:item.id });
+      closeMediaApps();
+      status('Đã thay hoạt ảnh NEXORA bằng ảnh “' + (item.name || 'đã chọn') + '”.', false);
+      toast('Đã đặt ảnh làm màn hình NEXORA.');
+    } catch (error) { status(error.message, true); toast(error.message); }
+  };
+  window.nexoraApplyVideoWallpaperFromLink = async function () {
+    try {
+      const parsed = parseVideoUrl(document.getElementById('nexora-video-link-input')?.value);
+      const { start, end } = selectedTimeRange('nexora-video-link');
+      if (parsed.youtube) await applyYouTube(parsed.url, parsed.videoId, start, end, true);
+      else applyDirectVideo(parsed.url, start, end, true);
+      closeMediaApps();
+      toast('Đã đặt video làm màn hình và bật lặp đoạn.');
+    } catch (error) { status(error.message || 'Không thể đặt video làm màn hình.', true); toast(error.message || 'Không thể đặt video làm màn hình.'); }
+  };
+  window.nexoraApplyLocalVideoWallpaper = async function () {
+    try {
+      const { start, end } = selectedTimeRange('ptos-wallpaper');
+      const file = (typeof ptosWallpaperSelectedFile !== 'undefined' && ptosWallpaperSelectedFile) ||
+        (typeof ptosWallpaperRecord !== 'undefined' && ptosWallpaperRecord && ptosWallpaperRecord.blob);
+      if (!file) throw new Error('Hãy chọn video từ thiết bị trước.');
+      if (typeof ptosApplyVideoWallpaper === 'function') await ptosApplyVideoWallpaper();
+      if (typeof ptosWallpaperScreenUrl === 'undefined' || !ptosWallpaperScreenUrl) throw new Error('Không thể lưu video để dùng làm màn hình.');
+      applyDirectVideo(ptosWallpaperScreenUrl, start, end, false);
+      saveState({ kind:'local', start, end });
+      closeMediaApps();
+      toast('Đã đặt video trong thiết bị làm màn hình.');
+    } catch (error) { status(error.message || 'Không thể đặt video cục bộ.', true); toast(error.message || 'Không thể đặt video cục bộ.'); }
+  };
+  window.nexoraRestoreAmbientAnimation = function () {
+    clearMedia();
+    layer.style.display = 'none';
+    root.classList.remove('nexora-media-wallpaper-active');
+    layer.removeAttribute('data-kind');
+    saveState(null);
+    status('Đã khôi phục hoạt ảnh NEXORA.', false);
+    toast('Đã khôi phục hoạt ảnh NEXORA.');
+  };
+  async function restoreWallpaper() {
+    const state = readState();
+    if (!state || !state.kind) return;
+    try {
+      if (state.kind === 'image') {
+        if (typeof switcherImages === 'undefined' || !Array.isArray(switcherImages)) return;
+        const item = switcherImages.find(x => x.id === state.id);
+        if (!item) { saveState(null); return; }
+        activateLayer('image'); image.style.display = 'block'; image.src = item.data;
+      } else if (state.kind === 'direct') {
+        applyDirectVideo(state.url, Number(state.start) || 0, Number(state.end) || 10, false);
+      } else if (state.kind === 'youtube') {
+        await applyYouTube(state.url, state.videoId, Number(state.start) || 0, Number(state.end) || 10, false);
+      } else if (state.kind === 'local') {
+        if (typeof ptosRestoreVideoWallpaper === 'function') await ptosRestoreVideoWallpaper();
+        if (typeof ptosWallpaperScreenUrl !== 'undefined' && ptosWallpaperScreenUrl) {
+          applyDirectVideo(ptosWallpaperScreenUrl, Number(state.start) || 0, Number(state.end) || 10, false);
         }
-        if (appId === 'app-download-center') initializePTOSDownloadStore();
-        if (appId === 'app-chem' && document.getElementById('chem-el-1').options.length === 1) initChemApp();
-        if (appId === 'app-games' && document.getElementById('games-grid').children.length === 0) initGamesApp();
-        if (appId === 'app-files') renderFileList();
-        if (appId === 'app-storage') refreshStorageApp();
-        if (appId === 'app-antivirus') renderAntivirusResults();
-        if (appId === 'app-ai') aiChatInit();
-        if (appId === 'app-world-map') worldMapInit();
-        if (appId === 'app-world-sim') worldSimInit();
-        if (appId === 'app-animation-draw') initAnimationStudio();
-        if (appId === 'app-animator') refreshAnimatorFrames();
-        if (appId === 'app-video-recorder') initVideoRecorderApp();
-        if (appId === 'app-video-wallpaper') { initPTOSVideoWallpaperApp(); nexoraLoadImageVideoLibrary(); }
-        if (appId === 'app-security') renderSecurityApp();
-        if (appId === 'app-connectivity') renderConnectivityApp();
-        if (appId === 'app-device') renderDeviceApp();
-        if (appId === 'app-settings' && typeof window.initNexoraSettingsApp === 'function') window.initNexoraSettingsApp();
-        if (appId === 'app-achievements' && typeof window.renderNexoraAchievements === 'function') window.renderNexoraAchievements();
-        if (appId === 'app-theme-changer' && typeof window.renderNexoraThemeChanger === 'function') window.renderNexoraThemeChanger();
-        if (appId === 'app-color-studio' && typeof window.renderNexoraColorStudio === 'function') window.renderNexoraColorStudio();
-        if (appId === 'app-color-vision' && typeof window.renderNexoraColorVisionApp === 'function') window.renderNexoraColorVisionApp();
-        app.classList.remove('hidden', 'ptos-window-closing');
-        app.classList.add('ptos-window-overlay');
-        // Newly opened/restored windows appear above the store and all older windows.
-        window.__PTOS_WINDOW_Z__ = Math.max(60, Number(window.__PTOS_WINDOW_Z__ || 60)) + 1;
-        app.style.zIndex = String(window.__PTOS_WINDOW_Z__);
-        app.classList.remove('ptos-window-open');
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          if (!app.classList.contains('hidden')) app.classList.add('ptos-window-open');
-        }));
-        if (appId === 'app-world-map') requestAnimationFrame(() => worldRenderGeoMap('worldmap-stage','atlas'));
-        if (appId === 'app-world-sim') requestAnimationFrame(() => worldRenderGeoMap('worldsim-map-stage','sim'));
-        if (appId === 'app-animator') activateAnimatorWorkspace();
-      } else {
-        app.classList.remove('ptos-app-maximized');
-        if (app.firstElementChild) app.firstElementChild.classList.remove('ptos-window-maximized');
-        app.classList.remove('ptos-window-open');
-        app.classList.add('ptos-window-closing');
-        if (app.__ptosWindowCloseTimer) clearTimeout(app.__ptosWindowCloseTimer);
-        app.__ptosWindowCloseTimer = setTimeout(() => {
-          if (app.classList.contains('ptos-window-closing')) {
-            app.classList.add('hidden');
-            app.classList.remove('ptos-window-closing');
+      }
+    } catch (error) {
+      console.warn('NEXORA wallpaper restore failed:', error);
+      status('Không thể khôi phục hình nền đã chọn. Hãy mở ứng dụng và chọn lại nguồn media.', true);
+    }
+  }
+  // Make the direct-link preview itself loop the selected range too, without changing its controls.
+  const originalConnect = window.nexoraConnectVideoLink;
+  if (typeof originalConnect === 'function' && !originalConnect.__nexoraSegmentLoopWrapped) {
+    const wrappedConnect = function (which, autoplay) {
+      const result = originalConnect.apply(this, arguments);
+      const player = document.getElementById('nexora-video-link-player');
+      const start = Number(document.getElementById('nexora-video-link-start')?.value || 0);
+      const end = Number(document.getElementById('nexora-video-link-end')?.value || 0);
+      const attach = () => {
+        if (!player || !player.src || player.classList.contains('hidden') || !Number.isFinite(end) || end <= start) return;
+        player.ontimeupdate = () => {
+          if (player.currentTime >= end - 0.04) {
+            try { player.currentTime = start; if (autoplay && player.paused) player.play().catch(() => {}); } catch (_) {}
           }
-          app.__ptosWindowCloseTimer = null;
-        }, 240);
-        if (appId === 'app-ai') { aiChatVoiceMode=false; clearTimeout(aiChatVoiceResumeTimer); if (aiChatRecognition) { try { aiChatRecognition.stop(); } catch (_) {} } if (window.speechSynthesis) window.speechSynthesis.cancel(); aiChatIsListening=false; aiChatRecognition=null; aiChatUpdateVoiceUI(); }
-        if (appId === 'app-games') closeActiveGame();
-        if (appId === 'app-animator') stopAnimationPlayback();
-        if (appId === 'app-video-recorder') stopPTOSVideoRecording();
+        };
+      };
+      if (player) {
+        player.addEventListener('loadedmetadata', attach, { once:true });
+        if (player.readyState >= 1) attach();
       }
-    }
+      return result;
+    };
+    wrappedConnect.__nexoraSegmentLoopWrapped = true;
+    window.nexoraConnectVideoLink = wrappedConnect;
+  }
+  const previousClearImages = window.clearSwitcherImages;
+  if (typeof previousClearImages === 'function' && !previousClearImages.__nexoraWallpaperWrapped) {
+    const wrappedClear = function () {
+      const state = readState();
+      const result = previousClearImages.apply(this, arguments);
+      if (state?.kind === 'image') window.nexoraRestoreAmbientAnimation();
+      return result;
+    };
+    wrappedClear.__nexoraWallpaperWrapped = true;
+    window.clearSwitcherImages = wrappedClear;
+  }
+  wallpaperState = readState();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => { restoreWallpaper(); }, { once:true });
+  } else {
+    restoreWallpaper();
+  }
+})();
+</script>
 
-    // ----- APP 1: PHÒNG THÍ NGHIỆM (Hỗ trợ tỉ lệ đúng / stoichiometry) -----
-    function initChemApp() {
-      const selects = ['chem-el-1', 'chem-el-2', 'chem-el-3'];
-      ELEMENTS_DATA.forEach(el => {
-        selects.forEach(id => {
-          const opt = document.createElement('option');
-          opt.value = el.s;
-          opt.textContent = `${el.z} - ${el.n} (${el.s})`;
-          document.getElementById(id).appendChild(opt);
-        });
-      });
-      renderChemHistory();
-    }
-
-    // Công thức có hệ số (tỉ lệ). Cho phép bội số nguyên của tỉ lệ.
-    // Ví dụ: { H:2, O:1 } → nước. Người dùng nhập 4H + 2O cũng đúng (gấp đôi).
-    const CHEM_RECIPES = [
-      { ratio: { H: 2, O: 1 }, result: 'Nước (H₂O)', equation: '2H₂ + O₂ → 2H₂O' },
-      { ratio: { Na: 1, Cl: 1 }, result: 'Muối ăn (NaCl)', equation: '2Na + Cl₂ → 2NaCl' },
-      { ratio: { C: 1, O: 2 }, result: 'Carbon dioxide (CO₂)', equation: 'C + O₂ → CO₂' },
-      { ratio: { C: 1, O: 1 }, result: 'Carbon monoxide (CO)', equation: '2C + O₂ → 2CO' },
-      { ratio: { N: 1, H: 3 }, result: 'Amoniac (NH₃)', equation: 'N₂ + 3H₂ → 2NH₃' },
-      { ratio: { Fe: 2, O: 3 }, result: 'Rỉ sét / Iron(III) oxide (Fe₂O₃)', equation: '4Fe + 3O₂ → 2Fe₂O₃' },
-      { ratio: { Fe: 3, O: 4 }, result: 'Magnetite (Fe₃O₄)', equation: '3Fe + 2O₂ → Fe₃O₄' },
-      { ratio: { S: 1, O: 2 }, result: 'Lưu huỳnh dioxide (SO₂)', equation: 'S + O₂ → SO₂' },
-      { ratio: { S: 1, O: 3 }, result: 'Lưu huỳnh trioxide (SO₃)', equation: '2SO₂ + O₂ → 2SO₃' },
-      { ratio: { H: 2, S: 1, O: 4 }, result: 'Axit sulfuric (H₂SO₄)', equation: 'H₂SO₄' },
-      { ratio: { H: 1, Cl: 1 }, result: 'Axit clohidric (HCl)', equation: 'H₂ + Cl₂ → 2HCl' },
-      { ratio: { H: 1, F: 1 }, result: 'Axit flohidric (HF)', equation: 'H₂ + F₂ → 2HF' },
-      { ratio: { H: 1, Br: 1 }, result: 'Axit bromhidric (HBr)', equation: 'H₂ + Br₂ → 2HBr' },
-      { ratio: { H: 1, I: 1 }, result: 'Axit iodhidric (HI)', equation: 'H₂ + I₂ → 2HI' },
-      { ratio: { C: 1, H: 4 }, result: 'Metan (CH₄)', equation: 'C + 2H₂ → CH₄' },
-      { ratio: { C: 2, H: 6 }, result: 'Etan (C₂H₆)', equation: '2C + 3H₂ → C₂H₆' },
-      { ratio: { C: 2, H: 4 }, result: 'Etylen (C₂H₄)', equation: '2C + 2H₂ → C₂H₄' },
-      { ratio: { C: 2, H: 2 }, result: 'Axetylen (C₂H₂)', equation: '2C + H₂ → C₂H₂' },
-      { ratio: { C: 1, H: 4, O: 1 }, result: 'Metanol (CH₃OH)', equation: 'CO + 2H₂ → CH₃OH' },
-      { ratio: { C: 2, H: 6, O: 1 }, result: 'Etanol (C₂H₅OH)', equation: 'C₂H₄ + H₂O → C₂H₅OH' },
-      { ratio: { C: 6, H: 12, O: 6 }, result: 'Glucose (C₆H₁₂O₆)', equation: 'C₆H₁₂O₆' },
-      { ratio: { Ca: 1, C: 1, O: 3 }, result: 'Canxi carbonate / Đá vôi (CaCO₃)', equation: 'CaO + CO₂ → CaCO₃' },
+</html>
